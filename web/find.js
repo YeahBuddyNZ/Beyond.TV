@@ -36,7 +36,7 @@ var Find = (function () {
     town: ['plan a town', 'town', 'city', 'build a town'],
     karaoke: ['karaoke', 'sing', 'singing', 'sing a song'],
     party: ['party', 'disco', 'dance party', 'birthday', 'dancing'],
-    lights: ['light show', 'lights', 'music lights'],
+    lights: ['light show', 'lights', 'music lights', 'shape of light', 'projector', 'projection'],
     quiz: ['quiz', 'quiz night', 'trivia'],
     dinner: ['dinner question', 'dinner', 'question of the day'],
     lunch: ['school lunches', 'lunch', 'lunches', 'lunch box', 'school lunch'],
