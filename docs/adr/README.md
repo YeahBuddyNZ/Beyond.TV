@@ -89,3 +89,4 @@ Each file is one decision: what we chose, why, and what it rules out. Short, pla
 | [0079](0079-family-hq-on-the-tv.md) | The Family wall looks like Family HQ: lists, menu, notes, this week and the month, ticked and added to with the remote |
 | [0080](0080-phone-game-controllers.md) | Phones as game controllers beside the remote: A is OK, B is Back, and Paddle for two |
 | [0081](0081-streaming-apps-always-open.md) | Netflix, Disney+ and the other streaming apps always open: Sony's app buttons open them, and a missing launcher is looked for |
+| [0082](0082-shape-of-light-for-projectors.md) | Shape of light: trace the couch with the remote on a projector and light up just that shape |

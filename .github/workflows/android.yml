@@ -66,6 +66,7 @@ jobs:
           node tests/week.test.js
           node tests/setup.test.js
           node tests/pads.test.js
+          node tests/lightshape.test.js
       - name: Signing key
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}

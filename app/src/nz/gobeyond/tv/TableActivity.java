@@ -464,7 +464,7 @@ public class TableActivity extends Activity {
         // Android's own question about the camera or microphone covers the page for a moment: that isn't leaving.
         if (asking) return;
         if (web != null) {
-            web.evaluateJavascript("window.Lights && Lights.away && Lights.away()", null);
+            web.evaluateJavascript("window.Lights && Lights.away && Lights.away(); window.LightShape && LightShape.away && LightShape.away()", null);
             web.onPause();
         }
         tvSound.stop();

@@ -15,6 +15,7 @@
  * LG and Samsung run it on the home screen; Google TV in TableActivity's WebView (start "lights"), where the music
  * comes through the TV's own relay (BeyondTable.music), the microphone and the TV's sound are asked for by the app
  * (BeyondTable.ask) and the TV's sound comes from Android's Visualizer (TvSound.java, BeyondTable.tvFft and tvWave).
+ * Shape of light (lightshape.js, ADR 0082), for a projector, starts from this picker too.
  * Plain ES5, one canvas.
  */
 var Lights = (function () {
@@ -1395,6 +1396,8 @@ var Lights = (function () {
         if (canListen()) add('🎙', say('Ouvir a sala', 'Listen to the room', 'Escuchar la sala'), 'room');
         add('🥁', say('Manter o ritmo', 'Keep the beat', 'Llevar el ritmo'), 'beat');
         add('🌙', say('Luzes calmas', 'Calm lights', 'Luces tranquilas'), 'lights');
+        // Shape of light (lightshape.js, ADR 0082): for a projector, trace the couch and light up just that.
+        if (window.LightShape) a.add(UI.button(row, '🛋  ' + say('Forma de luz', 'Shape of light', 'Forma de luz')), function () { LightShape.open(); });
         if (canWatch()) {
           var waveBtn = UI.button(row, waveLabel());
           a.add(waveBtn, function () { waveOn = !waveOn; waveBtn.lastChild.textContent = waveLabel(); });
