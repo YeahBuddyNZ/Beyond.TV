@@ -701,6 +701,35 @@
     // A kid with a screen time limit sees what's left, as part of the day (ADR 0060).
     var left = ScreenTime.line();
     if (left) el('span', 'left', info, '  ·  ' + left);
+    // Christmas (festive.js, ADR 0083): the sleeps till Christmas, and fairy lights along the top.
+    var xmas = Festive.on(d);
+    if (xmas) el('span', 'xmas', info, '  ·  ' + Festive.line(d, I18N.lang, Prefs.kupu()));
+    renderFairyLights(xmas);
+  }
+
+  /** Fairy lights hung along the top of the home screen in Beyond's four colours, twinkling slowly (CSS only). */
+  var fairyOn = false;
+  function renderFairyLights(show) {
+    var box = $('fairy');
+    if (!box || show === fairyOn) return;
+    fairyOn = show;
+    box.innerHTML = '';
+    setClass(box, 'on', show);
+    if (!show) return;
+    // The wire: one dip between each pair of hooks, through the tops of the bulbs.
+    var d = 'M0 4';
+    for (var h = 1; h <= 6; h++) d += ' Q' + (h * 320 - 160) + ' 72 ' + (h * 320) + ' 4';
+    box.innerHTML = '<svg width="1920" height="80" viewBox="0 0 1920 80"><path d="' + d + '" fill="none" stroke="#55534B" stroke-width="3" stroke-opacity="0.6"/></svg>';
+    var list = Festive.bulbs(28);
+    for (var i = 0; i < list.length; i++) {
+      var b = el('i', 'c' + list[i].c, box);
+      b.style.left = (list[i].x - 9) + 'px';
+      b.style.top = list[i].y + 'px';
+      // Each its own slow beat, so they never flash together.
+      var delay = '-' + ((i * 1.7) % 6).toFixed(1) + 's', dur = (4 + (i % 5) * 0.9).toFixed(1) + 's';
+      b.style.webkitAnimationDelay = b.style.animationDelay = delay;
+      b.style.webkitAnimationDuration = b.style.animationDuration = dur;
+    }
   }
 
   // MARK: - Tonight at home
@@ -992,6 +1021,9 @@
         step: function (d) { cycle('theme', ['auto', 'light', 'dark'], theme, d); checkNight(); }},
       {label: tr('Widget do clima', 'Weather widget', 'Widget del clima'), toggle: Prefs.weather(),
         step: function () { Prefs.set('weather', !Prefs.weather()); renderPanels(); }},
+      // Christmas (festive.js, ADR 0083): the countdown, fairy lights and Christmas notes from 1 to 26 December.
+      {label: tr('Toques de Natal', 'Christmas touches', 'Toques navideños'), toggle: Prefs.festive(),
+        step: function () { Prefs.set('festive', !Prefs.festive()); renderClock(); }},
       {label: tr('Sons', 'Sounds', 'Sonidos'), toggle: Prefs.sounds(),
         step: function () { Prefs.set('sounds', !Prefs.sounds()); if (Prefs.sounds()) Chime.play(); }},
       {label: tr('Protetor de tela após', 'Screensaver after', 'Salvapantallas tras'), value: Prefs.saverAfter() + ' min',

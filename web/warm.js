@@ -100,8 +100,41 @@ var Warm = (function () {
     '{g} hat dir die Auszeichnung {a} gegeben, {n}', 'Награда «{a}» от {g}, {n}'];
   var AWARD_NOTE = ['L', '{n}, de {g}: {m}', '{n}, from {g}: {m}', '{n}, de {g}: {m}', '{n}, von {g}: {m}', '{n}, от {g}: {m}'];
 
+  // Christmas (ADR 0083): from 1 to 26 December, a Christmas line comes up about a third of the time.
+  var XMAS_KID = [
+    ['F', 'Você está no topo da lista dos bonzinhos, {n}', "You're right at the top of the nice list, {n}", 'Estás arriba del todo en la lista de los buenos, {n}',
+      'Du stehst ganz oben auf der Liste der Braven, {n}', 'Ты на самом верху списка хороших детей, {n}'],
+    ['L', 'Feliz Natal, {n}! Te amamos muito', 'Merry Christmas, {n}! We love you heaps', '¡Feliz Navidad, {n}! Te queremos muchísimo',
+      'Frohe Weihnachten, {n}! Wir haben dich riesig lieb', 'С Рождеством, {n}! Мы очень тебя любим'],
+    ['F', 'Ho ho ho, {n}!', 'Ho ho ho, {n}!', '¡Jo jo jo, {n}!', 'Ho ho ho, {n}!', 'Хо-хо-хо, {n}!'],
+    ['C', 'O Papai Noel acha você incrível, {n}', 'Santa thinks you are awesome, {n}', 'Papá Noel cree que eres genial, {n}',
+      'Der Weihnachtsmann findet dich super, {n}', 'Дед Мороз считает, что ты супер, {n}']
+  ];
+  var XMAS_GROWN_UP = [
+    ['L', 'Feliz Natal, {n}. Obrigado por deixar tudo mágico', 'Merry Christmas, {n}. Thanks for making it magic', 'Feliz Navidad, {n}. Gracias por hacerla mágica',
+      'Frohe Weihnachten, {n}. Danke, dass du sie zauberhaft machst', 'С Рождеством, {n}. Спасибо, что делаешь праздник волшебным'],
+    ['F', 'Pés para cima e um docinho de Natal, {n}', 'Feet up with a mince pie, {n}', 'Pies en alto y un dulce navideño, {n}',
+      'Füße hoch und ein Plätzchen, {n}', 'Ноги повыше и рождественское печенье, {n}']
+  ];
+  var XMAS_MUM = [
+    ['P', 'A verdadeira magia do Natal: {n}', 'The real magic of Christmas: {n}', 'La verdadera magia de la Navidad: {n}',
+      'Der wahre Zauber von Weihnachten: {n}', 'Настоящее волшебство Рождества: {n}'],
+    ['L', 'Feliz Natal para a rainha da casa, {n}', 'Merry Christmas to the queen of the house, {n}', 'Feliz Navidad a la reina de la casa, {n}',
+      'Frohe Weihnachten der Königin des Hauses, {n}', 'С Рождеством королеву этого дома, {n}']
+  ];
+
   function lang(l) { return l === 'pt' ? 1 : l === 'es' ? 3 : l === 'de' ? 4 : l === 'ru' ? 5 : 2; }
   function clean(s) { return String(s || '').replace(/[{}]/g, '').trim(); }
+
+  /** The Christmas lines for this person, in the same order every time. */
+  function xmasLines(p, l) {
+    var out = [], i;
+    function add(key, line) { out.push({key: key, tone: line[0], text: line[l].split('{n}').join(p.name)}); }
+    if (p.kid) { for (i = 0; i < XMAS_KID.length; i++) add('xk' + i, XMAS_KID[i]); return out; }
+    if (p.parent === 'mum') for (i = 0; i < XMAS_MUM.length; i++) add('xm' + i, XMAS_MUM[i]);
+    for (i = 0; i < XMAS_GROWN_UP.length; i++) add('xg' + i, XMAS_GROWN_UP[i]);
+    return out;
+  }
 
   /** Everything that could be said to this person: [{key, tone, text}], always in the same order. */
   function lines(p, people, l) {
@@ -150,9 +183,9 @@ var Warm = (function () {
   /**
    * The next note: {who, text}, who being an index into people ({name, kid, stage, parent, awards: [{title, from, note}]},
    * Family left out). memory is changed in place; rand gives numbers from 0 up to 1 (Math.random on the TV).
-   * null for nobody.
+   * null for nobody. festive: in the Christmas season (Festive.on), when Christmas lines come up too.
    */
-  function next(people, mem, rand, language) {
+  function next(people, mem, rand, language, festive) {
     var n = people ? people.length : 0;
     if (!n) return null;
     var l = lang(language), i, names = [];
@@ -174,6 +207,7 @@ var Warm = (function () {
     // A fresh award comes up about half the time, the rest of the time it's one of the everyday lines.
     var won = awardLines(p, l);
     var pool = won.length && rand() < 0.5 ? won : lines(p, people, l).concat(won);
+    if (festive && rand() < 0.35) pool = xmasLines(p, l);
     var fresh = pool.filter(function (x) { return mem.recent.indexOf(name + '|' + x.key) < 0; });
     if (!fresh.length) fresh = pool;
     var toned = fresh.filter(function (x) { return x.tone !== mem.tone; });

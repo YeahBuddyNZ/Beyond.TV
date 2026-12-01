@@ -116,6 +116,8 @@ final class Spanish {
             case "Quotes widget": return "Widget de cotizaciones";
             case "Te reo Māori": return "Te reo maorí";
             case "Help fix problems": return "Ayudar a corregir problemas";
+            case "Christmas touches": return "Toques navideños";
+            case "1 to 26 December: the sleeps till Christmas, fairy lights and Christmas notes.": return "Del 1 al 26 de diciembre: la cuenta atrás para Navidad, lucecitas y notas navideñas.";
             case "Couldn't check just now. It tries again by itself": return "No se pudo buscar ahora. Lo vuelve a intentar solo";
             case "Taking a short break. They'll be back by themselves.": return "Una pequeña pausa. Vuelven solas.";
             case "Updates come straight from Beyond, and only the real Beyond™ TV ever installs.": return "Las actualizaciones vienen directo de Beyond, y solo se instala el Beyond™ TV de verdad.";

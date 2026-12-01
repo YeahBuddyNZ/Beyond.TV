@@ -146,6 +146,10 @@ final class Prefs {
     }
     static void setKupu(boolean on) { put("kupu", on); }
 
+    /** Christmas touches from 1 to 26 December (Festive, ADR 0083). On unless they turn it off. */
+    static boolean festive() { return sp().getBoolean("festive", true); }
+    static void setFestive(boolean on) { put("festive", on); }
+
     /** The Morning board opens by itself the first time each morning (ADR 0069); its own button turns that off. */
     /** Kea the coach (web/guides.js, ADR 0075): whether this TV has already offered a game's guide, by guide id. */
     static boolean coached(String id) { return ("," + sp().getString("coached", "") + ",").contains("," + id + ","); }

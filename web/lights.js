@@ -7,8 +7,8 @@
  * The sound is only read as how loud each pitch is and the shape of the wave, frame by frame, on the TV: never
  * recorded, kept or sent.
  *
- * Eleven looks, changed with left and right: Bars, Sound wave, Ring of light, Shooting stars, and since ADR 0070
- * Fireworks, Dance floor, Tunnel, Kaleidoscope, Lava lamp and Galaxy, and Piano notes (ADR 0071). Up hearts a look for whoever is watching (their
+ * Twelve looks, changed with left and right: Bars, Sound wave, Ring of light, Shooting stars, and since ADR 0070
+ * Fireworks, Dance floor, Tunnel, Kaleidoscope, Lava lamp and Galaxy, Piano notes (ADR 0071) and Christmas tree (ADR 0083). Up hearts a look for whoever is watching (their
  * favourites come first), down shows every look in a row. OK skips to the next song, Back leaves. A TV that can't keep up drops to the light mode by itself (half the pixels, fewer bars, no glow);
  * Google TV says so up front on its older and 1 GB TVs.
  *
@@ -1006,6 +1006,49 @@ var Lights = (function () {
       }
       c2.globalAlpha = 0.5;
       disc(cx, cy, 30 + b.bass * 50, PAPER);
+      c2.globalAlpha = 1;
+    }},
+    // ADR 0083: a Christmas tree of fairy lights. Each row of bulbs is a pitch (the lows at the bottom), so the tree
+    // lights up from its roots to the star; the star glows with the beat. Dim and still in silence, like the others.
+    {id: 'tree', icon: '🎄', name: function () { return say('Árvore de Natal', 'Christmas tree', 'Árbol de Navidad'); }, draw: function (f) {
+      clear(1);
+      var rows = 9, cx = W / 2, top = 230, bottom = 900, b = f.b, r = light ? 11 : 13;
+      bars(f, rows);
+      // The tree's outline, faint, so it reads as a tree even with the music off.
+      c2.globalAlpha = 0.16;
+      c2.fillStyle = '#2F7D6D';
+      c2.beginPath();
+      c2.moveTo(cx, top - 40);
+      c2.lineTo(cx + 430, bottom + 20);
+      c2.lineTo(cx - 430, bottom + 20);
+      c2.closePath();
+      c2.fill();
+      c2.fillRect(cx - 45, bottom + 20, 90, 80);
+      for (var row = 0; row < rows; row++) {
+        // Row 0 is the bottom of the tree and the lowest pitch.
+        var up = row / (rows - 1), y = bottom - up * (bottom - top), half = 20 + 380 * (1 - up), v = val[row];
+        var n = Math.round(half / 55) * 2 + 1;
+        for (var i = 0; i < n; i++) {
+          var x = n === 1 ? cx : cx - half + i * (half * 2 / (n - 1)), col = DOTS[(i + row) % 4];
+          if (!light && v > 0.05) { c2.globalAlpha = v * 0.3; disc(x, y, r * 2, col); }
+          c2.globalAlpha = 0.22 + v * 0.78;
+          disc(x, y, r, col);
+        }
+      }
+      // The star on top: ember, bigger and brighter with the music, a white flash on the beat.
+      if (f.hit) flash = f.t;
+      var glow = b.level, sr = 34 + glow * 30, sy = top - 70;
+      if (!light && glow > 0.02) { c2.globalAlpha = glow * 0.3; disc(cx, sy, sr * 1.6, EMBER); }
+      c2.globalAlpha = 0.45 + glow * 0.55;
+      c2.fillStyle = f.t - flash < 120 && flash ? PAPER : EMBER;
+      c2.beginPath();
+      for (var p = 0; p < 10; p++) {
+        var a = -Math.PI / 2 + p * Math.PI / 5, rad = p % 2 ? sr * 0.45 : sr;
+        if (p === 0) c2.moveTo(cx + Math.cos(a) * rad, sy + Math.sin(a) * rad);
+        else c2.lineTo(cx + Math.cos(a) * rad, sy + Math.sin(a) * rad);
+      }
+      c2.closePath();
+      c2.fill();
       c2.globalAlpha = 1;
     }}
   ];

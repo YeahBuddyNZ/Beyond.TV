@@ -96,6 +96,22 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #sky .sparks i.s2 { width: 10px; height: 10px; background: #FFF; box-shadow: 0 0 12px 3px rgba(158, 123, 255, 0.6); -webkit-animation-duration: 15s; animation-duration: 15s; }
 .night #sky .sparks i { background: #FFF; }
 .night #sky .sparks i.s1 { background: #C9B6FF; }
+/* Christmas fairy lights along the top (festive.js, ADR 0083): a wire of bulbs in the four dots' colours. Only opacity moves. */
+#fairy { position: absolute; left: 0; top: 0; width: 1920px; height: 80px; display: none; pointer-events: none; }
+#fairy.on { display: block; }
+#fairy svg { position: absolute; left: 0; top: 0; }
+.night #fairy path { stroke: #C9B6FF; }
+#fairy i {
+  position: absolute; width: 18px; height: 24px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  -webkit-animation: btv-twinkle 5s ease-in-out infinite; animation: btv-twinkle 5s ease-in-out infinite;
+}
+#fairy i:before { content: ''; position: absolute; left: 5px; top: -6px; width: 8px; height: 7px; border-radius: 2px; background: #55534B; }
+#fairy i.c0 { background: #2F7D6D; box-shadow: 0 0 18px 4px rgba(47, 125, 109, 0.55); }
+#fairy i.c1 { background: #E8A33D; box-shadow: 0 0 18px 4px rgba(232, 163, 61, 0.55); }
+#fairy i.c2 { background: #D85A30; box-shadow: 0 0 18px 4px rgba(216, 90, 48, 0.55); }
+#fairy i.c3 { background: #378ADD; box-shadow: 0 0 18px 4px rgba(55, 138, 221, 0.55); }
+@-webkit-keyframes btv-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+@keyframes btv-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 @-webkit-keyframes btv-spark {
   0% { opacity: 0; -webkit-transform: translate3d(0, 0, 0) scale(0.6); }
   30% { opacity: 0.75; }

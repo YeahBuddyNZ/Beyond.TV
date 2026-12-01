@@ -247,7 +247,8 @@ public class WhoActivity extends Activity {
             cast[i] = new WarmNotes.Who(p.name, p.kid, p.school(), p.kid ? awards(p) : null, p.parent);
         }
         String lang = Ui.de ? "de" : Ui.ru ? "ru" : Ui.es ? "es" : Ui.en ? "en" : "pt";
-        WarmNotes.Note note = WarmNotes.next(cast, warmMemory, dice::nextDouble, lang);
+        boolean festive = Prefs.festive() && Festive.season(System.currentTimeMillis());
+        WarmNotes.Note note = WarmNotes.next(cast, warmMemory, dice::nextDouble, lang, festive);
         if (note == null) return;
         saveWarm(warmMemory);
         People.Person who = warmPeople.get(note.who);
