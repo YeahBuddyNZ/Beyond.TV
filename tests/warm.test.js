@@ -138,5 +138,22 @@ if (process.argv[2] === '--twin') console.log(TWIN);
 var javaTest = fs.readFileSync(path.join(__dirname, 'WarmNotesTest.java'), 'utf8');
 check('the same as WarmNotes.java says', javaTest.indexOf(JSON.stringify(TWIN)) >= 0);
 
+// Christmas (ADR 0083): in the season, Christmas lines come up too, Mum's own only for Mum, and the same as Java.
+var xm = W.memory(), rx = dice(1225), xmas = [], xmasSaid = 0;
+for (var x = 0; x < 300; x++) {
+  var xn = W.next(house, xm, rx, 'en', true), xt = xn.text;
+  if (/Christmas|nice list|Ho ho ho|Santa|mince pie/.test(xt)) xmasSaid++;
+  if (house[xn.who].kid) check('kids never get Mum lines: ' + xt, !/queen|real magic/.test(xt));
+  check('no em dash', xt.indexOf(String.fromCharCode(0x2014)) < 0);
+  if (x < 12) xmas.push(xt);
+}
+check('Christmas lines come up', xmasSaid > 60 && xmasSaid < 200);
+var noXmas = W.memory(), rn = dice(1225), plain = 0;
+for (x = 0; x < 300; x++) if (/Christmas|nice list|Ho ho ho|Santa|mince pie/.test(W.next(house, noXmas, rn, 'en').text)) plain++;
+check('none out of season', plain === 0);
+var XMAS_TWIN = xmas.join(' / ');
+if (process.argv[2] === '--twin') console.log(XMAS_TWIN);
+check('Christmas the same as WarmNotes.java says', javaTest.indexOf(JSON.stringify(XMAS_TWIN)) >= 0);
+
 console.log(passed + ' passed' + (failed ? ', ' + failed + ' failed' : ''));
 process.exit(failed ? 1 : 0);

@@ -684,9 +684,9 @@ public class SettingsActivity extends Activity {
                 SAVERS = {"auto", "art", "photos", "family"};
         private static final int[] SAVER_MINUTES = {1, 3, 5, 10, 15, 30};
         /** Home Settings: language, temperature, theme, sounds (the remote's clicks and the start chime), weather, city, screensaver after, screensaver, kind of art,
-         *  family photos (opens PhotosActivity), help fix problems, then (only in a build with show_crypto=true) the quotes widget and one row per coin. */
+         *  family photos (opens PhotosActivity), help fix problems, Christmas touches (ADR 0083), then (only in a build with show_crypto=true) the quotes widget and one row per coin. */
         private static final int CITY_ROW = 5, SAVER_AFTER_ROW = 6, SAVER_ROW = 7, ART_ROW = 8, PHOTOS_ROW = 9, HELP_ROW = 10,
-                QUOTES_ROW = 11, COIN_ROWS = 12;
+                FESTIVE_ROW = 11, QUOTES_ROW = 12, COIN_ROWS = 13;
 
         private static String languageChoice() {
             String lang = Prefs.language();
@@ -710,6 +710,7 @@ public class SettingsActivity extends Activity {
             l.add(Ui.tr("Tipo de arte", "Kind of art"));
             l.add(Ui.tr("Fotos da família", "Family photos"));
             l.add(Ui.tr("Ajudar a corrigir problemas", "Help fix problems"));
+            l.add(Ui.tr("Toques de Natal", "Christmas touches"));
             if (Config.SHOW_CRYPTO) l.add(Ui.tr("Widget de cotações", "Quotes widget"));
             // The coins only while the quotes widget is on: off, they would be a list of switches that do nothing.
             if (Prefs.quotes()) {
@@ -744,6 +745,7 @@ public class SettingsActivity extends Activity {
             v[PHOTOS_ROW] = photos == 0 ? Ui.tr("Enviar do celular", "Send from a phone")
                     : photos == 1 ? Ui.tr("1 foto", "1 photo") : photos + Ui.tr(" fotos", " photos");
             v[HELP_ROW] = onOff(Checkin.on(getContext()));
+            v[FESTIVE_ROW] = onOff(Prefs.festive());
             if (Config.SHOW_CRYPTO) v[QUOTES_ROW] = onOff(Prefs.quotes());
             // No quotes widget, nowhere to show prices: the coins read as off (and stay locked) until it is back on.
             for (int i = COIN_ROWS; i < v.length; i++) v[i] = onOff(Prefs.quotes() && Prefs.coin(i - COIN_ROWS));
@@ -854,6 +856,7 @@ public class SettingsActivity extends Activity {
                     break;
                 }
                 case HELP_ROW: Checkin.setOn(getContext(), !Checkin.on(getContext())); invalidate(); return;
+                case FESTIVE_ROW: Prefs.setFestive(!Prefs.festive()); break;
                 case QUOTES_ROW: Prefs.setQuotes(!Prefs.quotes()); break;
                 default:
                     if (!Prefs.quotes()) return;
@@ -1092,6 +1095,9 @@ public class SettingsActivity extends Activity {
             } else if (focus == HELP_ROW) {
                 c.drawText(Ui.tr("Uma vez por dia: cidade, modelo da TV e erros. Nunca o que você assiste.",
                         "Once a day: your city, the TV's model and its errors. Never what you watch."), LIST_X * k + 30 * k, hy + 38 * k, hint);
+            } else if (focus == FESTIVE_ROW) {
+                c.drawText(Ui.tr("De 1 a 26 de dezembro: a contagem para o Natal, luzinhas e recados de Natal.",
+                        "1 to 26 December: the sleeps till Christmas, fairy lights and Christmas notes."), LIST_X * k + 30 * k, hy + 38 * k, hint);
             }
         }
 

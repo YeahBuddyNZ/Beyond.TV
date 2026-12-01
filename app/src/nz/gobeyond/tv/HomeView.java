@@ -1457,6 +1457,13 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         // A kid with a screen time limit sees what's left, as part of the day (ADR 0060). Once a minute, never per frame.
         String left = ScreenTimeService.line(getContext());
         if (!left.isEmpty()) rest.append("  ·  ").append(left);
+        // Christmas (Festive, ADR 0083): the sleeps till Christmas, and the fairy lights on the sky. Once a minute.
+        boolean xmas = Prefs.festive() && Festive.season(now);
+        if (xmas) rest.append("  ·  ").append(Festive.line(now, Ui.language, Prefs.kupu()));
+        if (xmas != festiveOn) {
+            festiveOn = xmas;
+            sky.invalidate();
+        }
         infoRest = rest.toString();
         infoTimeW = lInfoTime.measureText(infoTime);
     }
@@ -3466,6 +3473,39 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         if (fading && bgFrom != null) drawLightImage(c, bgFrom, bgTo == null ? 1 - e : 1);
         if (bgTo != null) drawLightImage(c, bgTo, fading ? e : 1);
         imagePaint.setColorFilter(null);
+        drawFairyLights(c);
+    }
+
+    // Christmas fairy lights along the top (Festive, ADR 0083): worked out once for the screen's size, drawn with the
+    // sky a few times a second, each bulb twinkling slowly on its own beat. No allocations here.
+    private boolean festiveOn;
+    private static final int[][] BULBS = Festive.bulbs(28);
+    private static final int[] BULB_COLOURS = {0xFF2F7D6D, 0xFFE8A33D, 0xFFD85A30, 0xFF378ADD};
+    private final Path fairyWire = new Path();
+    private final Paint fairyPaint = new Paint(Paint.ANTI_ALIAS_FLAG), wirePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private float fairyK;
+
+    private void drawFairyLights(Canvas c) {
+        if (!festiveOn) return;
+        if (fairyK != k) {
+            fairyK = k;
+            fairyWire.reset();
+            fairyWire.moveTo(0, 4 * k);
+            for (int h = 1; h <= 6; h++) fairyWire.quadTo((h * 320 - 160) * k, 72 * k, h * 320 * k, 4 * k);
+            wirePaint.setStyle(Paint.Style.STROKE);
+            wirePaint.setStrokeWidth(3 * k);
+        }
+        wirePaint.setColor(blend(0x9955534B, 0x99C9B6FF, night));
+        c.drawPath(fairyWire, wirePaint);
+        float t = (SystemClock.uptimeMillis() % 600_000L) / 1000f, r = 9 * k;
+        for (int i = 0; i < BULBS.length; i++) {
+            float x = BULBS[i][0] * k, y = (BULBS[i][1] + 13) * k, a = Festive.twinkle(i, t);
+            int colour = BULB_COLOURS[BULBS[i][2]];
+            fairyPaint.setColor(Ui.alpha(colour, 0.22f * a));
+            c.drawCircle(x, y, r * 2.2f, fairyPaint);
+            fairyPaint.setColor(Ui.alpha(colour, a));
+            c.drawOval(x - r, y - r * 1.3f, x + r, y + r * 1.1f, fairyPaint);
+        }
     }
 
     private void drawLightImage(Canvas c, Backdrop b, float alpha) {

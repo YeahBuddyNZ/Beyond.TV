@@ -189,6 +189,8 @@ final class German {
             case "Hello": return "Hallo";
             case ", everyone": return ", alle";
             case "Help fix problems": return "Bei Problemen helfen";
+            case "Christmas touches": return "Weihnachtliches";
+            case "1 to 26 December: the sleeps till Christmas, fairy lights and Christmas notes.": return "1. bis 26. Dezember: Mal schlafen bis Weihnachten, Lichterketten und Weihnachtsgrüße.";
             case "Couldn't check just now. It tries again by itself": return "Gerade nicht geprüft. Es versucht es von selbst wieder";
             case "Taking a short break. They'll be back by themselves.": return "Kurze Pause. Sie kommen von selbst wieder.";
             case "Updates come straight from Beyond, and only the real Beyond™ TV ever installs.": return "Updates kommen direkt von Beyond, und nur das echte Beyond™ TV wird installiert.";

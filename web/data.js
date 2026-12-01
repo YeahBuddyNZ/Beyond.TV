@@ -55,6 +55,8 @@ var Prefs = (function () {
     // Crypto exists only in a build made with show_crypto=true; everywhere else it is gone, not just switched off.
     quotes: function () { return CONFIG.showCrypto === true && pick('quotes', true); },
     kupu: function () { return pick('kupu', true); },
+    /** Christmas touches from 1 to 26 December (festive.js, ADR 0083). On unless they turn it off. */
+    festive: function () { return pick('festive', true); },
     /** The start chime (and the tidy-up race's sounds). On unless they turn it off. */
     sounds: function () { return pick('sounds', true); },
     /** The screensaver: 'art' (paintings, like a Samsung Frame), 'photos' (the picks' film photos) or 'auto'. */

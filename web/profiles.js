@@ -220,7 +220,7 @@ var Profiles = (function () {
     var mem = load(WARM, null) || Warm.memory();
     var lang = window.I18N ? I18N.lang : 'en';
     function show() {
-      var note = Warm.next(people, mem, Math.random, lang);
+      var note = Warm.next(people, mem, Math.random, lang, !!(window.Festive && Festive.on()));
       if (!note) return;
       save(WARM, mem);
       dot.style.background = people[note.who].colour || '#9E7BFF';

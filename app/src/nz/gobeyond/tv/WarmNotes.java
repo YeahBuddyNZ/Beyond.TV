@@ -144,6 +144,29 @@ final class WarmNotes {
     "{g} hat dir die Auszeichnung {a} gegeben, {n}", "Награда «{a}» от {g}, {n}"};
     private static final String[] AWARD_NOTE = {"L", "{n}, de {g}: {m}", "{n}, from {g}: {m}", "{n}, de {g}: {m}", "{n}, von {g}: {m}", "{n}, от {g}: {m}"};
 
+    // Christmas (ADR 0083): from 1 to 26 December, a Christmas line comes up about a third of the time.
+    private static final String[][] XMAS_KID = {
+        {"F", "Você está no topo da lista dos bonzinhos, {n}", "You're right at the top of the nice list, {n}", "Estás arriba del todo en la lista de los buenos, {n}",
+            "Du stehst ganz oben auf der Liste der Braven, {n}", "Ты на самом верху списка хороших детей, {n}"},
+        {"L", "Feliz Natal, {n}! Te amamos muito", "Merry Christmas, {n}! We love you heaps", "¡Feliz Navidad, {n}! Te queremos muchísimo",
+            "Frohe Weihnachten, {n}! Wir haben dich riesig lieb", "С Рождеством, {n}! Мы очень тебя любим"},
+        {"F", "Ho ho ho, {n}!", "Ho ho ho, {n}!", "¡Jo jo jo, {n}!", "Ho ho ho, {n}!", "Хо-хо-хо, {n}!"},
+        {"C", "O Papai Noel acha você incrível, {n}", "Santa thinks you are awesome, {n}", "Papá Noel cree que eres genial, {n}",
+            "Der Weihnachtsmann findet dich super, {n}", "Дед Мороз считает, что ты супер, {n}"}
+    };
+    private static final String[][] XMAS_GROWN_UP = {
+        {"L", "Feliz Natal, {n}. Obrigado por deixar tudo mágico", "Merry Christmas, {n}. Thanks for making it magic", "Feliz Navidad, {n}. Gracias por hacerla mágica",
+            "Frohe Weihnachten, {n}. Danke, dass du sie zauberhaft machst", "С Рождеством, {n}. Спасибо, что делаешь праздник волшебным"},
+        {"F", "Pés para cima e um docinho de Natal, {n}", "Feet up with a mince pie, {n}", "Pies en alto y un dulce navideño, {n}",
+            "Füße hoch und ein Plätzchen, {n}", "Ноги повыше и рождественское печенье, {n}"}
+    };
+    private static final String[][] XMAS_MUM = {
+        {"P", "A verdadeira magia do Natal: {n}", "The real magic of Christmas: {n}", "La verdadera magia de la Navidad: {n}",
+            "Der wahre Zauber von Weihnachten: {n}", "Настоящее волшебство Рождества: {n}"},
+        {"L", "Feliz Natal para a rainha da casa, {n}", "Merry Christmas to the queen of the house, {n}", "Feliz Navidad a la reina de la casa, {n}",
+            "Frohe Weihnachten der Königin des Hauses, {n}", "С Рождеством королеву этого дома, {n}"}
+    };
+
     private static int lang(String language) {
         if ("pt".equals(language)) return 1;
         if ("es".equals(language)) return 3;
@@ -193,6 +216,18 @@ final class WarmNotes {
         return out;
     }
 
+    /** The Christmas lines for this person, in the same order every time. */
+    private static List<Line> xmasLines(Who p, int l) {
+        List<Line> out = new ArrayList<>();
+        if (p.kid) {
+            for (int i = 0; i < XMAS_KID.length; i++) out.add(line("xk" + i, XMAS_KID[i], l, p.name, null, null, null));
+            return out;
+        }
+        if ("mum".equals(p.parent)) for (int i = 0; i < XMAS_MUM.length; i++) out.add(line("xm" + i, XMAS_MUM[i], l, p.name, null, null, null));
+        for (int i = 0; i < XMAS_GROWN_UP.length; i++) out.add(line("xg" + i, XMAS_GROWN_UP[i], l, p.name, null, null, null));
+        return out;
+    }
+
     /** The lines about a person's awards, newest first. */
     private static List<Line> awardLines(Who p, int l) {
         List<Line> out = new ArrayList<>();
@@ -213,6 +248,11 @@ final class WarmNotes {
      * place; rand gives numbers from 0 up to 1.
      */
     static Note next(Who[] people, Memory mem, DoubleSupplier rand, String language) {
+        return next(people, mem, rand, language, false);
+    }
+
+    /** festive: in the Christmas season (Festive, Prefs.festive), when Christmas lines come up too. */
+    static Note next(Who[] people, Memory mem, DoubleSupplier rand, String language, boolean festive) {
         int n = people == null ? 0 : people.length;
         if (n == 0) return null;
         int l = lang(language);
@@ -245,6 +285,7 @@ final class WarmNotes {
             pool = lines(p, people, l);
             pool.addAll(won);
         }
+        if (festive && rand.getAsDouble() < 0.35) pool = xmasLines(p, l);
         List<Line> fresh = new ArrayList<>();
         for (Line x : pool) if (!mem.recent.contains(name + "|" + x.key)) fresh.add(x);
         if (fresh.isEmpty()) fresh = pool;

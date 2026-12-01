@@ -187,6 +187,8 @@ final class Russian {
             case "Hello": return "Привет";
             case ", everyone": return ", все";
             case "Help fix problems": return "Помогать исправлять ошибки";
+            case "Christmas touches": return "Рождественское настроение";
+            case "1 to 26 December: the sleeps till Christmas, fairy lights and Christmas notes.": return "С 1 по 26 декабря: отсчёт до Рождества, гирлянды и рождественские пожелания.";
             case "Couldn't check just now. It tries again by itself": return "Сейчас не удалось проверить. Попробует снова само";
             case "Taking a short break. They'll be back by themselves.": return "Небольшой перерыв. Скоро вернутся сами.";
             case "Updates come straight from Beyond, and only the real Beyond™ TV ever installs.": return "Обновления приходят прямо от Beyond, и устанавливается только настоящий Beyond™ TV.";

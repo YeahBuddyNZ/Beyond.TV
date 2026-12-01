@@ -90,3 +90,4 @@ Each file is one decision: what we chose, why, and what it rules out. Short, pla
 | [0080](0080-phone-game-controllers.md) | Phones as game controllers beside the remote: A is OK, B is Back, and Paddle for two |
 | [0081](0081-streaming-apps-always-open.md) | Netflix, Disney+ and the other streaming apps always open: Sony's app buttons open them, and a missing launcher is looked for |
 | [0082](0082-shape-of-light-for-projectors.md) | Shape of light: trace the couch with the remote on a projector and light up just that shape |
+| [0083](0083-christmas-on-the-tv.md) | Christmas on the TV: the sleeps till Christmas, fairy lights, Christmas notes and a tree in the Light show, 1 to 26 December |

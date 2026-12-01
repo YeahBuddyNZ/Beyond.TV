@@ -34,6 +34,9 @@ public class WarmNotesTest {
     // What warm.test.js says with dice(2026): the two must match.
     static final String WEB_TWIN = "Mum gave you the Reading star award, Aroha / Kind, clever and brave, that's you, Nikau / Put your feet up, Mum. You've earned it / You're doing a great job, Dad / Keep up the great work at school, Aroha / You're doing a great job, Mum / Put your feet up, Dad. You've earned it / Keep up the good work at kindy, Nikau / You got the Reading star award, Aroha / Thanks for all you do, Mum / Kind helper! Well done, Nikau / You make this home a happy one, Dad";
 
+    // What warm.test.js says in the Christmas season with dice(1225) (ADR 0083): the two must match.
+    static final String XMAS_TWIN = "You're right at the top of the nice list, Tama / Mum loves you, Nikau / Feet up with a mince pie, Dad / Take a moment just for you tonight, Mum / Merry Christmas, Aroha! We love you heaps / We're so proud of you, Nikau / You make this home brighter, Tama / Today's going to be a great day, Aroha / Feet up with a mince pie, Mum / You're doing a great job, Dad / Merry Christmas to the queen of the house, Mum / Merry Christmas, Dad. Thanks for making it magic";
+
     public static void main(String[] args) {
         WarmNotes.Who[] house = {who("Dad", false, "", null), new WarmNotes.Who("Mum", false, "", null, "mum"), who("Aroha", true, "school", null),
             who("Nikau", true, "kindy", null), who("Tama", true, "", null)};
@@ -105,6 +108,12 @@ public class WarmNotesTest {
         StringBuilder said = new StringBuilder();
         for (int q = 0; q < 12; q++) said.append(q == 0 ? "" : " / ").append(WarmNotes.next(awarded, twin, r5, "en").text);
         check("same as the web app: " + said, said.toString().equals(WEB_TWIN));
+
+        WarmNotes.Memory xm = new WarmNotes.Memory();
+        DoubleSupplier rx = dice(1225);
+        StringBuilder xmas = new StringBuilder();
+        for (int q = 0; q < 12; q++) xmas.append(q == 0 ? "" : " / ").append(WarmNotes.next(house, xm, rx, "en", true).text);
+        check("Christmas the same as the web app: " + xmas, xmas.toString().equals(XMAS_TWIN));
         check("nobody, no note", WarmNotes.next(new WarmNotes.Who[0], new WarmNotes.Memory(), dice(1), "en") == null);
 
         System.out.println(passed + " passed" + (failed > 0 ? ", " + failed + " failed" : ""));
