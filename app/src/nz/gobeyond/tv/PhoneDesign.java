@@ -61,11 +61,35 @@ final class PhoneDesign {
         return false;
     }
 
+    // MARK: - Apps by name
+
+    /**
+     * The apps gobeyond.nz/tv/design offers, by key, and what finds each on a TV: its package or its name. Same keys
+     * as APPS in the website's lib/tv-design.ts.
+     */
+    static final String[][] KEYS = {
+            {"netflix", "com\\.netflix\\.ninja"}, {"youtube", "com\\.google\\.android\\.youtube\\.tv"},
+            {"prime", "com\\.amazon\\.amazonvideo\\.livingroom|prime video"}, {"disney", "com\\.disney\\.disneyplus"},
+            {"appletv", "com\\.apple\\.atve\\."}, {"paramount", "com\\.cbs\\.ott|paramount\\+"},
+            {"spotify", "com\\.spotify\\.tv"}, {"tvnz", "tvnz"}, {"threenow", "threenow"},
+            {"neon", "neon|nz\\.co\\.lightbox"}, {"skygo", "sky ?go\\b|nz\\.co\\.skygo"},
+            {"skysportnow", "sky ?sport ?now"}, {"freeview", "freeview"}, {"plex", "plex"}};
+
+    /** The key of an app on the TV ({package, name}), or "" if the website doesn't offer it. */
+    static String keyOf(String pkg, String name) {
+        String both = (pkg + " " + name).toLowerCase(java.util.Locale.ROOT);
+        for (String[] k : KEYS) {
+            if (java.util.regex.Pattern.compile(k[1]).matcher(both).find()) return k[0];
+        }
+        return "";
+    }
+
     // MARK: - What the phone sees
 
     /**
-     * The home screen as it is now, for the phone's page. apps: {package, name} in the order to show them (the shelf's
-     * first, in its order); onShelf: which of them are on it.
+     * The home screen as it is now, for the phone's page. apps: {package, name, key} in the order to show them (the
+     * shelf's first, in its order); key is the app's name on gobeyond.nz/tv/design (KEYS), empty for any other app;
+     * onShelf: which of them are on it.
      */
     static String state(String theme, String saver, String town, boolean weather, boolean kupu, boolean festive, boolean sounds,
                         List<String> towns, List<String[]> apps, Set<String> onShelf, int most, String tv) {
@@ -80,7 +104,7 @@ final class PhoneDesign {
         for (int i = 0; i < apps.size(); i++) {
             String[] a = apps.get(i);
             b.append(i == 0 ? "" : ",").append("{\"id\":").append(quote(a[0])).append(",\"name\":").append(quote(a[1]))
-                    .append(",\"on\":").append(onShelf.contains(a[0])).append('}');
+                    .append(",\"key\":").append(quote(a.length > 2 ? a[2] : "")).append(",\"on\":").append(onShelf.contains(a[0])).append('}');
         }
         return b.append("]}").toString();
     }

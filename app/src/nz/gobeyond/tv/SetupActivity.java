@@ -37,7 +37,8 @@ public class SetupActivity extends Activity {
 
     private static final int WELCOME = 0, CITY = 1, WHO = 2, KUPU = 3, SKY = 4;
     private int step = WELCOME;
-    private boolean kids;
+    private boolean kids, phoneDone;
+    private static final int PHONE = 1;
     private FrameLayout root;
     private float k;
 
@@ -105,6 +106,8 @@ public class SetupActivity extends Activity {
                         "Tres preguntas rápidas. Usa las flechas y OK del mando."));
         LinearLayout row = row(column);
         Button go = add(row, Ui.tr("Vamos lá", "Let's go", "Vamos"), true, v -> show(CITY));
+        // Set up from your phone (ADR 0093): a design made on gobeyond.nz/tv/design, or made now, in one go.
+        add(row, Ui.tr("Usar meu celular", "Use my phone", "Usar mi móvil"), false, v -> DesignActivity.openForSetup(this, PHONE));
         add(row, Ui.tr("Agora não", "Not now", "Ahora no"), false, v -> later());
         go.requestFocus();
     }
@@ -152,8 +155,8 @@ public class SetupActivity extends Activity {
                         "With kids, everyone gets their own home screen, and kids only see apps for their age.",
                         "Con niños, cada uno tiene su propio inicio, y los niños solo ven apps para su edad."));
         LinearLayout row = row(column);
-        Button grown = add(row, Ui.tr("Só adultos", "Just grown-ups", "Solo adultos"), !kids, v -> { kids = false; show(KUPU); });
-        Button family = add(row, Ui.tr("Adultos e crianças", "Grown-ups and kids", "Adultos y niños"), kids, v -> { kids = true; show(KUPU); });
+        Button grown = add(row, Ui.tr("Só adultos", "Just grown-ups", "Solo adultos"), !kids, v -> { kids = false; show(phoneDone ? SKY : KUPU); });
+        Button family = add(row, Ui.tr("Adultos e crianças", "Grown-ups and kids", "Adultos y niños"), kids, v -> { kids = true; show(phoneDone ? SKY : KUPU); });
         (kids ? family : grown).requestFocus();
     }
 
@@ -199,12 +202,21 @@ public class SetupActivity extends Activity {
         finish.requestFocus();
     }
 
+    /** The phone sent a design (town, look, apps, te reo): only who watches is left to ask. */
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request == PHONE && result == RESULT_OK) {
+            phoneDone = true;
+            show(WHO);
+        }
+    }
+
     // MARK: - Pieces
 
     private void words(LinearLayout column, String emoji, String title, String sub) {
         TextView icon = FeedbackActivity.text(this, Ui.emoji(emoji), Ui.regular, 110 * k, 0xFFFFFFFF);
         column.addView(icon, new LinearLayout.LayoutParams(-1, -2));
-        if (step > WELCOME && step < SKY) {
+        if (step > WELCOME && step < SKY && !phoneDone) {
             TextView of = FeedbackActivity.text(this, Ui.tr("Pergunta " + step + " de 3", "Question " + step + " of 3", "Pregunta " + step + " de 3"),
                     Ui.medium, 30 * k, 0xA6FFFFFF);
             of.setPadding(0, Math.round(16 * k), 0, 0);

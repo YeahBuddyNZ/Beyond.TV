@@ -7,6 +7,8 @@ final class German {
     static String text(String english) {
         switch (english) {
             // Set up from your phone (ADR 0092)
+            case "Use my phone": return "Mit dem Handy";
+            case "1. Point your phone's camera at the code.\n2. Designed yours on gobeyond.nz? It's there. If not, do it now.\n3. Tap Send to my TV.": return "1. Richte die Handykamera auf den Code.\n2. Schon auf gobeyond.nz gestaltet? Dann ist es da. Sonst mach es jetzt.\n3. Tipp auf An meinen Fernseher senden.";
             case "Set up from your phone": return "Am Handy einrichten";
             case "Set up from your phone, with a code to scan": return "Am Handy einrichten, mit einem Code zum Scannen";
             case "Easy": return "Einfach";
