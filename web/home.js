@@ -267,6 +267,9 @@
     if (Family.linked()) list.push({icon: 'sunny', label: tr('Hoje', 'Today', 'Hoy'), run: function () { Morning.open(); }});
     // Our week, the Sunday family recap (week.js, ADR 0077): on Sundays, and Monday mornings for the week just gone.
     if (Week.rules.button(Date.now())) list.push({icon: 'star', label: tr('Nossa semana', 'Our week', 'Nuestra semana'), run: function () { Week.open(); }});
+    // Beyond™ Christmas (xmas.js, ADR 0088): scenes, Santa watch and the advent calendar, 1 to 26 December while
+    // Christmas touches are on. Same rule as HomeView (Festive.season and Prefs.festive): change one, change both.
+    if (Festive.on(new Date())) list.push({emoji: '\uD83C\uDF84', label: tr('Natal', 'Christmas', 'Navidad'), run: function () { Xmas.open(); }});
     // Notes from the family, when there are any up: opens them big (notes.js).
     if (Notes.count()) list.push({emoji: '\uD83D\uDCDD', label: tr('Bilhetes', 'Notes', 'Notas'), run: function () { Notes.open(); }});
     // NZ election results, live (ADR 0039): on New Zealand TVs until 27/11/2026, then gone. Opens Beyond's results
