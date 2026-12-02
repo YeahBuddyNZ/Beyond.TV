@@ -65,6 +65,7 @@ var AskHost = (function () {
     watchApps: function () { if (!apps) apps = bridge ? json(bridge.apps(), []) : []; return apps; },
     openApp: function (title) { return bridge ? bridge.openApp(String(title || '')) : false; },
     talk: function () { if (bridge) bridge.talk(); },
+    report: function (text) { if (bridge) bridge.report(String(text || '')); },
     // A note taken down: when it was the last one the wall has closed, and so does the activity.
     notes: function () { setTimeout(function () { if (!UI.active() && bridge) bridge.close(); }, 0); },
     renderNotes: function () {}

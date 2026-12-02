@@ -1,9 +1,11 @@
 """Draws the app icon, the TV banner and the site's images (Pillow). Usage: python3 tools/make_art.py
+python3 tools/make_art.py --play draws only the Google Play listing's graphics into docs/play/graphics (ADR 0094).
 
 The mark is Beyond's four dots (moss, ember, coral, blue) on an ink screen with a small stand, so it reads as the
 Beyond family of apps and as a TV at a glance. The wordmark is Sora, the same face Beyond Family uses.
 """
 import os
+import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -70,7 +72,45 @@ def banner(w=640, h=360):
     return img.resize((w, h), Image.LANCZOS)
 
 
-if __name__ == "__main__":
+INTER = os.path.join(ROOT, "app/assets/fonts/InterVariable.ttf")
+PAPER_SOFT = (200, 198, 190)
+
+
+def play_icon(size=512):
+    """Google Play's icon: square and full bleed, as Play rounds the corners itself."""
+    s = size * 4
+    img = Image.new("RGBA", (s, s), INK + (255,))
+    d = ImageDraw.Draw(img)
+    dots(d, s * 0.5, s * 0.45, s * 0.11, s * 0.045)
+    d.rounded_rectangle((s * 0.36, s * 0.74, s * 0.64, s * 0.772), radius=int(s * 0.016), fill=PAPER + (255,))
+    return img.resize((size, size), Image.LANCZOS).convert("RGB")
+
+
+def feature(w=1024, h=500):
+    """Google Play's feature graphic: the banner's wordmark with one line under it, kept to the middle third."""
+    img = banner(w, h).convert("RGB")
+    k = 4
+    big = Image.new("RGB", (w * k, h * k), INK)
+    big.paste(img.resize((w * k, h * k), Image.LANCZOS).crop((0, 0, w * k, h * k)), (0, int(-h * 0.07 * k)))
+    d = ImageDraw.Draw(big)
+    f = ImageFont.truetype(INTER, int(h * 0.062 * k))
+    try:
+        f.set_variation_by_axes([14, 500])
+    except Exception:
+        pass
+    line = "One calm home screen for the whole wh\u0101nau"
+    d.text((w * k / 2, h * 0.70 * k), line, font=f, fill=PAPER_SOFT, anchor="mm")
+    return big.resize((w, h), Image.LANCZOS)
+
+
+if __name__ == "__main__" and "--play" in sys.argv:
+    out = os.path.join(ROOT, "docs/play/graphics")
+    os.makedirs(out, exist_ok=True)
+    play_icon().save(os.path.join(out, "icon-512.png"))
+    feature().save(os.path.join(out, "feature-graphic-1024x500.png"))
+    banner(1280, 720).convert("RGB").save(os.path.join(out, "tv-banner-1280x720.png"))
+    print("ok")
+elif __name__ == "__main__":
     res = os.path.join(ROOT, "app/res/drawable-nodpi")
     os.makedirs(res, exist_ok=True)
     mark(192).save(os.path.join(res, "icon.png"))

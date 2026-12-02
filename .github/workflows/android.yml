@@ -8,6 +8,7 @@
 # Android's own install prompt, one OK press (Updater.java). The same APK also goes to the "tv" release, one fixed
 # address for new installs: install.sh, install.ps1 and the TV download page (docs/tv) all fetch it from there.
 # Next to it, latest.json names the newest APK: the updater's second way to find it if the releases list fails.
+# The Google Play bundle (BeyondTV.aab, ADR 0094) is built on every run too and goes in the "tv" release for upload.
 name: Android APK
 
 on:
@@ -101,6 +102,17 @@ jobs:
           name: BeyondTV-apk
           path: BeyondTV.apk
           retention-days: 30
+      - name: Google Play bundle
+        # The Play build (ADR 0094): no updater, no Remote Buttons app inside, target API 34. Built on every run so a
+        # change that breaks it shows up here, not on the day of a Play upload.
+        run: ./build.sh --play
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BeyondTV-play
+          path: |
+            BeyondTV.aab
+            BeyondTV-play.apk
+          retention-days: 30
       - name: Release for the TVs
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && env.SIGNED == 'yes'
         env:
@@ -115,6 +127,8 @@ jobs:
             --title "Beyond TV for Android: install" \
             --notes "The newest Beyond TV for Android, always at this address, for new installs. Updates after that come by themselves: the TV asks, and one OK press installs them."
           gh release upload tv BeyondTV.apk --clobber
+          # The Google Play bundle, one fixed address for the Play Console upload (ADR 0094). TVs never read it.
+          gh release upload tv BeyondTV.aab --clobber
           # The second way TVs hear about updates (Updater.LATEST): a plain file, no API, no rate limit.
           printf '{"code":%s,"name":"%s","url":"https://github.com/YeahBuddyNZ/Beyond.TV/releases/download/android-%s/BeyondTV.apk","sha256":"%s"}\n' \
             "$BTV_VERSION_CODE" "$BTV_VERSION_NAME" "$BTV_VERSION_CODE" "$(sha256sum BeyondTV.apk | cut -d' ' -f1)" > latest.json

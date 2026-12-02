@@ -19,7 +19,7 @@ var Ask = (function () {
     'How do volcanoes work?', 'Something funny to watch'];
   var LESSON_KEY = 'bt.askKidLesson';
 
-  var api = null, mode = 'idle', question = '', from = '', answer = null, problem = '', asking = 0, orb = null, as = null;
+  var reported = false, api = null, mode = 'idle', question = '', from = '', answer = null, problem = '', asking = 0, orb = null, as = null;
 
   function me() { return window.Profiles && Profiles.current ? Profiles.current() || {} : {}; }
   /** A kid watching, or a kid asking from their phone (as.kid). */
@@ -174,6 +174,8 @@ var Ask = (function () {
       a.add(UI.button(after, tr('Perguntar outra coisa', 'Ask something else', 'Preguntar otra cosa'), 'sparkles', picks.length ? '' : 'primary'), function () {
         mode = 'idle'; question = ''; answer = null; a.rebuild();
       }, {first: !picks.length});
+      if (answer.reply) a.add(UI.button(after, reported ? tr('Obrigado, enviado', 'Thanks, sent to Beyond™', 'Gracias, enviado')
+        : tr('Denunciar esta resposta', 'Report this answer', 'Reportar esta respuesta')), function () { report(); a.rebuild(); });
       a.add(UI.button(after, tr('Fechar', 'Close', 'Cerrar')), function () { a.close(); });
     }
   }
@@ -215,7 +217,21 @@ var Ask = (function () {
       : tr('Procure por ', 'Look for ', 'Busca ') + '“' + pick.title + '”' + tr(' nos seus apps', ' in your apps', ' en tus apps'));
   }
 
+  /**
+   * Report this answer (ADR 0094, Google Play's rule for AI answers): anybody, a kid too, can flag an answer from right
+   * here. It goes to the Beyond™ team like Talk to Beyond, with the question and the answer, never a name.
+   */
+  function report() {
+    if (!answer || reported) return;
+    reported = true;
+    var text = ('Ask Beyond answer reported' + (kid() ? ' (kid watching)' : '') + '. Asked: ' + question + ' | Answered: ' + answer.reply).slice(0, 1000);
+    if (window.BeyondTV && BeyondTV.report) BeyondTV.report(text);
+    else if (window.Checkin && Checkin.feedback) Checkin.feedback(text, function () {});
+    UI.toast(tr('Obrigado. A equipe Beyond™ vai olhar essa resposta.', 'Thanks. The Beyond™ team will look at that answer.', 'Gracias. El equipo de Beyond™ revisará esa respuesta.'));
+  }
+
   function ask(text, who) {
+    reported = false;
     question = String(text).slice(0, 200);
     from = who || '';
     answer = null;
