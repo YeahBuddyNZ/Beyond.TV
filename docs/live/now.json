@@ -1,9 +1,12 @@
 {
- "about": "Written by tools/live_now.py when the website builds: the live video each channel is streaming now, its title, and the next scheduled stream when there is one (ADR 0058); for each mix channel, the latest videos of the channels in it: v the video, t its title, s its length in seconds (ADR 0065).",
- "at": "2026-11-23T07:49:48Z",
+ "about": "Written by tools/live_now.py when the website builds: the live video each channel is streaming now, its title, and the next scheduled stream when there is one (ADR 0058); for each mix channel, the latest videos of the channels in it: v the video, t its title, s its length in seconds (ADR 0065); also lists a channel's other live streams to fall back to (ADR 0086).",
+ "at": "2026-12-02T07:08:25Z",
  "channels": {
   "UCoMdktPbSTixAyNGwb-UYkQ": {
    "video": "53SxFKpbKDE",
+   "also": [
+    "ehkMzl3h5eg"
+   ],
    "title": "Watch Sky News live"
   },
   "UCBi2mrWuNuyYy4gbM6fU18Q": {
@@ -11,7 +14,7 @@
    "title": "ABC News Live - 24/7 news, context and analysis"
   },
   "UCeY0bbntWzzVIaj2z3QigXg": {
-   "video": "pJZBppLlwJo",
+   "video": "HcrlHjeZl34",
    "title": "NBC News NOW"
   },
   "UCNye-wNBqNL5ZzHSJj3l8Bg": {
@@ -20,6 +23,9 @@
   },
   "UCJg9wBPyKMNA5sRDnvzmkdg": {
    "video": "C96oohpWBGw",
+   "also": [
+    "kejM28TkVQU"
+   ],
    "title": "LiveNOW FOX 24/7 LIVE STREAM"
   },
   "UCVgO39Bk5sMo66-6o6Spn6Q": {
@@ -48,6 +54,9 @@
   },
   "UCSrZ3UV4jOidv8ppoVuvW9Q": {
    "video": "pykpO5kQJ98",
+   "also": [
+    "CEuPosEtCww"
+   ],
    "title": "Euronews English Live"
   },
   "UCIALMKvObZNtJ6AmdCLP7Lg": {
@@ -55,32 +64,227 @@
    "title": "Bloomberg Business News Live"
   },
   "UC7fWeaHhqgM4Ry-RMpM2YYw": {
-   "video": "JV5w1MhzcfQ",
+   "video": "inJSphFFhaw",
    "title": "Watch TRT World"
   },
   "UC_gUM8rL-Lrg6O3adPW9K1g": {
    "video": "vfszY1JYbMc",
+   "also": [
+    "akpudhDlYmk",
+    "X-7LAkvfA5s"
+   ],
    "title": "WION LIVE News | World Latest English News | International News | Top English News | Live"
   },
   "UC0vn8ISa4LKMunLbzaXLnOQ": {
    "video": "EDbWwVR7i9Q",
-   "title": "GB News Live: Watch GB News 24/7"
+   "also": [
+    "fzPd2VEBPzc",
+    "GfI5fPD7eI4"
+   ],
+   "title": "GB News: Watch GB News LIVE and FREE 24/7"
+  },
+  "UC8p1vwvWtl6T73JiExfWs1g": {
+   "video": "LENEVcqOZLw",
+   "title": "Breaking News and Top Stories on CBS News 24/7"
+  },
+  "UCuFFtHWoLl5fauMMD5Ww2jA": {
+   "video": "5vfaDsMhCF4",
+   "title": "Latest breaking news and analysis | CBC News Live"
+  },
+  "UCm0yTweyAa0PwEIp0l3N_gA": {
+   "video": "DFYaNjzI1aI",
+   "also": [
+    "GjR_6AhAseo"
+   ],
+   "title": "Talk 24/7"
+  },
+  "UCLA_DiR1FfKNvjuUpBHmylQ": {
+   "video": "ROboUHfPUrU",
+   "also": [
+    "M3HKLzjvKPc"
+   ],
+   "title": "Live High-Definition Views from the International Space Station (Official NASA Stream)"
+  },
+  "UCkvW_7kp9LJrztmgA4q4bJQ": {
+   "video": "fO9e9jnhYK8",
+   "title": "Live 4K video of Earth and space: 24/7 Livestream of Earth by Sen\u2019s 4K video cameras on th"
+  },
+  "UC-2KSeUU5SMCX6XLRD-AEvw": {
+   "video": "J7ZrIDvqlic",
+   "also": [
+    "DHUnz4dyb54",
+    "OOT6YlOYgaU"
+   ],
+   "title": "LIVE Brooks Falls - Katmai National Park, Alaska 2026 | explore.org"
+  },
+  "UCnM5iMGiKsZg-iOlIO2ZkdQ": {
+   "video": "eQ_foBERmzA",
+   "also": [
+    "abbR-Ttd-cA",
+    "tEtg5Kg3voQ"
+   ],
+   "title": "Live Jelly Cam | Monterey Bay Aquarium"
+  },
+  "UCZXZQxS3d6NpR-eH_gdDwYA": {
+   "video": "x10vL6_47Dw",
+   "also": [
+    "Mm_zVDDUeNA",
+    "WtoxxHADnGk"
+   ],
+   "title": "Live Cornell Lab FeederWatch Cam \ud83d\udd34 at Sapsucker Woods"
+  },
+  "UCpVm7bg6pXKo1Pr6k5kxG9A": {
+   "video": "5Z5z9s-A7Vk",
+   "also": [
+    "eaMvq8GcC0k"
+   ],
+   "title": "24 HOURS of Trafficked with Mariana van Zeller LIVESTREAM | National Geographic"
+  },
+  "UCkEBDbzLyH-LbB2FgMoSMaQ": {
+   "video": "AxJrZQhrc1I",
+   "title": "Sweet Moments We\u2019re Thankful For | The Crocodile Hunter | Animal Planet"
+  },
+  "UC6qrG3W8SMK0jior2olka3g": {
+   "video": "xqdukYhcGEU",
+   "also": [
+    "ZxCeWQ3Lcig",
+    "zMCea32gpmg"
+   ],
+   "title": "EarthCam Live: New Orleans Street View"
+  },
+  "UCOIkT9bq-1N2BvrsBjhNlag": {
+   "video": "4XYbh4Pegzw",
+   "also": [
+    "FHYqepozgiQ",
+    "2blgPhEGUy0"
+   ],
+   "title": "Ashland, Virginia, USA | LIVE Train Camera (PTZ)"
+  },
+  "UCSJ4gkVC6NrvII8umztf0Ow": {
+   "video": "rFZHOHl-L8A",
+   "also": [
+    "4t4AQ15yj1M",
+    "JD-kMIpDfnY"
+   ],
+   "title": "lofi hip hop radio \ud83d\udcda beats to relax/study to"
+  },
+  "UCOxqgCwgOqC2lMqC5PYz_Dg": {
+   "video": "5yx6BWlEVcY",
+   "also": [
+    "7NOSDKb0HlU",
+    "i6WzngxTnBA"
+   ],
+   "title": "Chillhop Radio - jazzy & lofi hip hop beats \ud83d\udc3e"
+  },
+  "UCJhjE7wbdYAae1G25m0tHAA": {
+   "video": "4UkoOyk90DE",
+   "also": [
+    "Dx5qFachd3A",
+    "xKKigpwugFI"
+   ],
+   "title": "Cafe Music LIVE | WEDNESDAY COFFEE \u2615 Cozy Cafe Jazz for a December Pause"
   },
   "UC1FbPiXx59_ltnFVx7IxWow": {
    "video": "wt6SIE7BXS8",
    "title": "Watch FOX Weather Channel Live Stream: Tracking Breaking Weather News, Local and National"
   },
-  "UCLA_DiR1FfKNvjuUpBHmylQ": {
-   "video": "ROboUHfPUrU",
-   "title": "Live High-Definition Views from the International Space Station (Official NASA Stream)"
-  },
-  "UCSJ4gkVC6NrvII8umztf0Ow": {
-   "video": "rFZHOHl-L8A",
-   "title": "lofi hip hop radio \ud83d\udcda beats to relax/study to"
-  },
   "UCrNnk0wFBnCS1awGjq_ijGQ": {
    "video": "z2EWnolxa90",
+   "also": [
+    "gzJT_XvaOi0"
+   ],
    "title": "NEW SHOW | Explore, Learn, and Have Fun with Phoebe & Jay! \u2728 Full Episodes! | PBS KIDS"
+  },
+  "UCVzLLZkDuFGAE2BGdBuBNBg": {
+   "video": "RHUauMcYlX0",
+   "also": [
+    "djmGXGbfD6I"
+   ],
+   "title": "24 HOURS+ Bluey Episodes in HD! \u2728 \ud83d\udc99 | Best Bluey Adventures \u2600\ufe0f | 18 FULL EPISODES | Bluey"
+  },
+  "UCAOtE1V7Ots4DjM8JLlrYgg": {
+   "video": "ZLucVanZBy8",
+   "also": [
+    "mv4MkTcf-Z8"
+   ],
+   "title": "Peppa Pig & Baby Evie's Funniest Moments! \ud83c\udf7c | Big Sister Fun \u2728 | Kids Cartoons | 4K"
+  },
+  "UCSVSJ1OCSv5ClFgKFTHIDew": {
+   "video": "SICKt_uLs4g",
+   "also": [
+    "7kk-Laq_57E",
+    "UwCaT_KybH4"
+   ],
+   "title": "PAW Patrol: To The Rescue! \ud83d\udd25\ud83d\udea8 | Non-stop FULL Episodes"
+  },
+  "UCoookXUzPciGrEZEXmh4Jjg": {
+   "video": "jeemI4gmwrg",
+   "also": [
+    "O2dsmwHm_oE"
+   ],
+   "title": "Elmo's World School, Alphabet, Food and MORE! | Sesame Street Live"
+  },
+  "UCPlwvN0w4qFSP1FllALB92w": {
+   "video": "ys34lqBzSNI",
+   "also": [
+    "weLO1QIDYkg"
+   ],
+   "title": "Numberblocks LIVE! Autumn Counting Fun, Colourful Numbers & Learning Adventures for Kids!"
+  },
+  "UCj_mFUb-47d9QNiJ5556LjQ": {
+   "video": "zuuqx6nxQOI",
+   "title": "Hey Duggee's Squirrel Club Super Marathon! \ud83e\udd29 | Hey Duggee"
+  },
+  "UC5vVe2R4ucoMzJP53o38Yaw": {
+   "video": "md3clPaYCqc",
+   "also": [
+    "-GSYeykR4eQ",
+    "WDQ7OJzDFuA"
+   ],
+   "title": "Non-Stop The Wiggles! \ud83c\udfb6 Kids Music and Fun Nursery Rhymes for Toddlers \ud83c\udf8824/7 Live Stream"
+  },
+  "UCdknlZNiH-2VWrvjXkx9dJA": {
+   "video": "vnmLvTLj-wk",
+   "also": [
+    "-6_8llPUw4Y"
+   ],
+   "title": "\ud83d\ude80 Pocoyo's SPACE Adventures! Aliens, Planets & Robots | Pocoyo English"
+  },
+  "UCu59yAFE8fM0sVNTipR4edw": {
+   "video": "ZAerwkWGbEQ",
+   "also": [
+    "hNFz5B0p8x0"
+   ],
+   "title": "LIVE STREAM \ud83c\udfac Masha and the Bear \ud83d\udc67\ud83d\udc3b Season 3: All episodes \ud83d\ude80\ud83c\udf15"
+  },
+  "UCOk55dAgB8VnMlhaTEMeX5A": {
+   "video": "6XoilPIHYpE",
+   "title": "Teletubbies \ud83d\udd34 LIVE | Sensory Play With Friends"
+  },
+  "UCLsooMJoIpl_7ux2jvdPB-Q": {
+   "video": "V0OEnZiJLzs",
+   "title": "Celebrate the Holidays With Super Simple Live \ud83c\udf84 | Best Christmas Kids Songs | Super Simple"
+  },
+  "UCcdwLMPsaU2ezNSJU1nFoBQ": {
+   "video": "-Clso8l93WU",
+   "also": [
+    "TCFjDgPG7lg"
+   ],
+   "title": "LIVE! 24 Hours of Ninimo Full Episodes | Christmas 2026 Special | @Pinkfong Official"
+  },
+  "UC9trsD1jCTXXtN3xIOIU8gg": {
+   "video": "a4osJ3eOF8k",
+   "also": [
+    "PKyeQMwQUWA"
+   ],
+   "title": "LIVE! Christmas Cartoons 24/7 MARATHON \ud83c\udf84\ud83d\udcfa | Tom & Jerry, Looney Tunes, Scooby-Doo! | @wbki"
+  },
+  "UCkAGrHCLFmlK3H2kd6isipg": {
+   "video": "S_71wzZMf0M",
+   "also": [
+    "oPonPGALYaU"
+   ],
+   "title": "Mr Bean LIVE! Classic Comedy | Full Episodes"
   }
  },
  "mixes": {
@@ -91,9 +295,9 @@
     "s": 573
    },
    {
-    "v": "uVu80AQqBTI",
-    "t": "He really mattered a lot to a lot of people\u2019: Josh Thomson remembers Dai Henwood | RNZ",
-    "s": 303
+    "v": "fEEgJbicvj4",
+    "t": "Ng\u0101 Kupe o Aotearoa | Extended Interview: Hoturoa Barclay-Kerr (in reo M\u0101ori) | RNZ",
+    "s": 1288
    },
    {
     "v": "PRIsh_6KZXQ",
@@ -101,14 +305,14 @@
     "s": 135
    },
    {
-    "v": "xkKhB-1Zxss",
-    "t": "Full Episode: Paraire 20 N\u014dema 2026 | Te Karere TVNZ",
-    "s": 1352
+    "v": "QX_jTl4Yal0",
+    "t": "Full Episode: T\u016brei 01 T\u012bhema 2026 | Te Karere TVNZ",
+    "s": 1289
    },
    {
-    "v": "Jir4L24Y6kU",
-    "t": "Racism tops online abuse during election | Te Ao M\u0101ori News",
-    "s": 193
+    "v": "0Mt35G0iA8M",
+    "t": "Conduct complaints heard against Far North councillor Davina Smolders | Te Ao M\u0101ori News",
+    "s": 190
    },
    {
     "v": "zbuK3wNFsrk",
@@ -116,9 +320,9 @@
     "s": 4351
    },
    {
-    "v": "fkELVqmgxxo",
-    "t": "Photo ops ahead of democracy - the new fears over Trump's behaviour l The Detail",
-    "s": 1448
+    "v": "7heQQ0WTQcI",
+    "t": "Ng\u0101 Kupe o Aotearoa | Episode 3: The Many Faces of Kupe & The Pursuit | RNZ",
+    "s": 1541
    },
    {
     "v": "smcoET9Jk2o",
@@ -126,14 +330,14 @@
     "s": 1022
    },
    {
-    "v": "dRtTmKNzY4s",
-    "t": "Association of Boys' Schools of New Zealand conference takes place in Rotorua",
-    "s": 332
+    "v": "2_Hat1Jo8KY",
+    "t": "T\u0101onga linked to great navigator Kupe returned to Te Tai Tokerau | Te K\u016bkupa News",
+    "s": 165
    },
    {
-    "v": "GvmYi0wOH2A",
-    "t": "New Opportunity Party MP Kayla Kingdon-Bebb has defended He Puapua | Te Ao M\u0101ori News",
-    "s": 259
+    "v": "4CquRzHRim8",
+    "t": "Protecting te reo M\u0101ori in the future of AI | Te Ao M\u0101ori News",
+    "s": 125
    },
    {
     "v": "iBHe94a1GO0",
@@ -141,9 +345,9 @@
     "s": 2776
    },
    {
-    "v": "3DL8m_-ogjM",
-    "t": "A troubled child, a mysterious woman and Auckland\u2019s darkest secret... | Pacific Dark",
-    "s": 1215
+    "v": "dQbIERDKtEw",
+    "t": "Labour MPs speak after three-hour caucus meeting as Chris Hipkins remains leader | RNZ",
+    "s": 916
    },
    {
     "v": "5Z3ryEYMAcU",
@@ -151,14 +355,14 @@
     "s": 1022
    },
    {
-    "v": "wgxsNEZG1RQ",
-    "t": "M\u0101ori lawyers warn of strong opposition against Waitangi Tribunal scrapping | Tuia News",
-    "s": 234
+    "v": "p53gaIjnWl0",
+    "t": "Iwi leaders urge NZ First, Labour, Greens and Te P\u0101ti M\u0101ori to work together to form govt",
+    "s": 140
    },
    {
-    "v": "5JUlZTw8Ego",
-    "t": "Zimbabwean wh\u0101nau embrace te ao M\u0101ori through haka | Te Ao M\u0101ori News",
-    "s": 189
+    "v": "W79kcuhtVcE",
+    "t": "Landmark report to guide revived Oranga Tamariki role| Te Ao M\u0101ori News",
+    "s": 273
    },
    {
     "v": "fKxXvaibkIs",
@@ -166,9 +370,9 @@
     "s": 5484
    },
    {
-    "v": "YrUHFUK-MU0",
-    "t": "Jacqueline Fahey: From Where I'm Looking | Film | RNZ",
-    "s": 1055
+    "v": "nSRN7xmRHhQ",
+    "t": "Ng\u0101 Kupe o Aotearoa | Extended Interview: Che Wilson (in reo M\u0101ori) | RNZ",
+    "s": 1316
    },
    {
     "v": "gfRTx-EVQFY",
@@ -176,14 +380,14 @@
     "s": 445
    },
    {
-    "v": "rMJ3xN-7_20",
-    "t": "Zimbabwean \u0101konga goes viral for performance at Tai Tokerau haka regionals | Te Ao M\u0101ori N",
-    "s": 217
+    "v": "-Xwb2kjwKPg",
+    "t": "Post-election debrief with new Te Tai Tokerau MP Aperahama Edwards",
+    "s": 339
    },
    {
-    "v": "HlYt6eersbI",
-    "t": "Hinemihi whare carvings set to return to Aotearoa after 135 years | Te Ao M\u0101ori News",
-    "s": 185
+    "v": "cmde0ud7HLU",
+    "t": "Stolen t\u016bpuna portraits entrusted to Te Papa\u2019s care | Te Ao M\u0101ori News",
+    "s": 171
    },
    {
     "v": "2gNEyySgIXQ",
@@ -191,9 +395,9 @@
     "s": 5462
    },
    {
-    "v": "nDSCBgLPhxw",
-    "t": "Many flags, one umbrella': How rugby league is bringing communities together | RNZ",
-    "s": 224
+    "v": "ynI45t8sPlc",
+    "t": "Ng\u0101 Kupe o Aotearoa | Episode 2: The Return to Tahiti | RNZ",
+    "s": 1377
    },
    {
     "v": "NVzDZTJf3GY",
@@ -201,14 +405,14 @@
     "s": 192
    },
    {
-    "v": "zxoeYVio8bM",
-    "t": "Full Episode: Wenerei 18 Noema 2026 | Te Karere TVNZ",
-    "s": 1350
+    "v": "Qh0KaT_QwoE",
+    "t": "Caretaker Education Minister says outcomes improving despite cuts",
+    "s": 73
    },
    {
-    "v": "AMLbUxkSIB4",
-    "t": "Mana whenua voting changes spark council concerns over government overreach | Te Ao M\u0101ori",
-    "s": 138
+    "v": "eYq3oC9gJSk",
+    "t": "Wahine M\u0101ori recognised as Navy's Sailor of the Year | Te Ao M\u0101ori News",
+    "s": 118
    }
   ],
   "nz-music": [
@@ -228,19 +432,19 @@
     "s": 166
    },
    {
-    "v": "hkwTqCpQYCA",
-    "t": "Fat Freddy's Drop Vinyl Hounds Ep 03",
-    "s": 179
+    "v": "-GVbyFZYTT4",
+    "t": "Fat Freddy's Drop C-Way's Tour Vlog, UK 2026",
+    "s": 149
    },
    {
-    "v": "wP0TooRlZd8",
-    "t": "Drax Project - Summer Rain ft. Signature Choir",
-    "s": 245
+    "v": "xUr7GIaH59Q",
+    "t": "We opened for Robbie Williams",
+    "s": 890
    },
    {
-    "v": "0jkUqJAE7AE",
-    "t": "Stan Walker & Te Wehi - Hoki Mai R\u0101 Koe (Live at Parachute)",
-    "s": 187
+    "v": "KGDPCypoAzI",
+    "t": "Stan Walker & Te Wehi - Hoki Mai R\u0101 Koe (Official Music Video)",
+    "s": 173
    },
    {
     "v": "hsv8pbYjJUk",
@@ -283,14 +487,14 @@
     "s": 255
    },
    {
-    "v": "5wl7I3dXLtA",
-    "t": "Katchafire & Mike Love - Sensimillia (Live Acoustic Jam)",
-    "s": 215
+    "v": "LffMwhsW4_Q",
+    "t": "2026 UK/Ireland Tour Vlog 1",
+    "s": 1720
    },
    {
-    "v": "G7TNmokwsxo",
-    "t": "Kings - How Our Life Goes (Audio)",
-    "s": 197
+    "v": "uiIKRERq5Ts",
+    "t": "Kings - Life Aint Easy (Lyric Video)",
+    "s": 182
    },
    {
     "v": "_hs7xHifUmo",
@@ -333,19 +537,19 @@
     "s": 108
    },
    {
-    "v": "HAjEeZJ5O5U",
-    "t": "Fat Freddy's Drop Vinyl Hounds, Ep 02",
-    "s": 298
+    "v": "hkwTqCpQYCA",
+    "t": "Fat Freddy's Drop Vinyl Hounds Ep 03",
+    "s": 179
    },
    {
-    "v": "WbYb3gcILlY",
-    "t": "Drax Project - D A D A (Lyric Video)",
-    "s": 178
+    "v": "wP0TooRlZd8",
+    "t": "Drax Project - Summer Rain ft. Signature Choir",
+    "s": 245
    },
    {
-    "v": "kYc30zcG6RY",
-    "t": "A Little Behind the Scenes Sneak Peek of TONIGHT's Show #christchurch #stanwalker",
-    "s": 70
+    "v": "0jkUqJAE7AE",
+    "t": "Stan Walker & Te Wehi - Hoki Mai R\u0101 Koe (Live at Parachute)",
+    "s": 187
    },
    {
     "v": "2UIUWkH05X0",
@@ -383,14 +587,14 @@
     "s": 180
    },
    {
-    "v": "TslLH1H3n0E",
-    "t": "Katchafire with Kaiit - Collie Herb Man (Lyric Video)",
-    "s": 191
+    "v": "PhsDb2q5dho",
+    "t": "Full Album Visualizer: Katchafire - Revival: Guest Edition 2026",
+    "s": 2577
    },
    {
-    "v": "_xO3O8gvqJ0",
-    "t": "Kings - $ave Me (Audio)",
-    "s": 216
+    "v": "G7TNmokwsxo",
+    "t": "Kings - How Our Life Goes (Audio)",
+    "s": 197
    },
    {
     "v": "TcDVY0FjXhs",
@@ -433,19 +637,19 @@
     "s": 163
    },
    {
-    "v": "yNYQUgxB_ZA",
-    "t": "Fat Freddy's Drop C-Way's Tour Vlog, Lyon - Amsterdam 2026",
-    "s": 158
+    "v": "HAjEeZJ5O5U",
+    "t": "Fat Freddy's Drop Vinyl Hounds, Ep 02",
+    "s": 298
    },
    {
-    "v": "bjXRF4b8G5w",
-    "t": "Drax Project - 24/7 (Official Lyric Video)",
-    "s": 199
+    "v": "WbYb3gcILlY",
+    "t": "Drax Project - D A D A (Lyric Video)",
+    "s": 178
    },
    {
-    "v": "0TjYegGva5Q",
-    "t": "Stan Walker - Tiaho (Live at Parachute, 2026)",
-    "s": 223
+    "v": "kYc30zcG6RY",
+    "t": "A Little Behind the Scenes Sneak Peek of TONIGHT's Show #christchurch #stanwalker",
+    "s": 70
    },
    {
     "v": "qrQ65x1D8mE",
@@ -483,14 +687,14 @@
     "s": 227
    },
    {
-    "v": "JOu-NaZLroc",
-    "t": "Katchafire with Laughton Kora - Bounce (Lyric Video)",
-    "s": 217
+    "v": "5wl7I3dXLtA",
+    "t": "Katchafire & Mike Love - Sensimillia (Live Acoustic Jam)",
+    "s": 215
    },
    {
-    "v": "soNAwsIgoms",
-    "t": "kings - crashwell \u2026",
-    "s": 128
+    "v": "_xO3O8gvqJ0",
+    "t": "Kings - $ave Me (Audio)",
+    "s": 216
    },
    {
     "v": "Hp8H086FlB8",
@@ -515,9 +719,9 @@
   ],
   "nz-shows": [
    {
-    "v": "jarTz0ofCoE",
-    "t": "What happens behind closed doors to negotiate a government?",
-    "s": 2373
+    "v": "IkYAqB1uFaQ",
+    "t": "Gorging on the entrails of election 2026",
+    "s": 2980
    },
    {
     "v": "8a6lWH501-g",
@@ -530,9 +734,9 @@
     "s": 199
    },
    {
-    "v": "YphLBa44a3o",
-    "t": "The day Africa quit the Olympics, because NZ was there",
-    "s": 2292
+    "v": "uG5XpTZMQrY",
+    "t": "Is NZ trailing the world on consent laws?",
+    "s": 1203
    },
    {
     "v": "BLiySGoYgPM",
@@ -545,9 +749,9 @@
     "s": 749
    },
    {
-    "v": "rkGdJuc8jzU",
-    "t": "Guyon Espiner on RNZ crisis and TVNZ\u2019s \u2018flabbergasting\u2019 plan",
-    "s": 1576
+    "v": "zoxhkmBamuo",
+    "t": "I\u2019d be a hopeless bloody spy\u2019: Wayne Brown on the China capture claims",
+    "s": 2589
    },
    {
     "v": "WkAFPctL_OM",
@@ -560,9 +764,9 @@
     "s": 811
    },
    {
-    "v": "myNMMpR8XRk",
-    "t": "Hamish McKenzie: sh*t talked by Elon Musk, Substack and saving the media",
-    "s": 1897
+    "v": "-G8jZ1sr_z0",
+    "t": "Official results are in. What does it mean and what\u2019s next?",
+    "s": 2282
    },
    {
     "v": "SUCGk16Qffw",
@@ -575,9 +779,9 @@
     "s": 371
    },
    {
-    "v": "aPkIeV9R3SM",
-    "t": "Big questions that linger after election day",
-    "s": 2241
+    "v": "SlRv6Z18ioA",
+    "t": "Damaged\u2019: Chris Bishop on National\u2019s broad church in 2026",
+    "s": 2421
    },
    {
     "v": "7iWVB44etlk",
@@ -592,24 +796,24 @@
   ],
   "nz-sport": [
    {
-    "v": "sk3Mm1VsUm8",
-    "t": "150 Tests. One Incredible Journey | Beauden Barrett",
-    "s": 686
+    "v": "kxgi73wCT9U",
+    "t": "All Blacks Every Try 2026 | Full Season Highlights",
+    "s": 2322
    },
    {
-    "v": "xIp866GP--k",
-    "t": "You Can't Train for That Catch\" Dhruv Jurel Reacts | New Zealand v India 1st Test Day 4",
-    "s": 342
+    "v": "mErBAcuYa-Y",
+    "t": "The Day Brendon McCullum Broke Test Cricket",
+    "s": 507
    },
    {
-    "v": "WKPrFHuZV28",
-    "t": "This is how England beat the All Blacks | The After Match",
-    "s": 1987
+    "v": "26BjZ9Desjk",
+    "t": "All Blacks 2026 Season Review | The Aftermatch",
+    "s": 1801
    },
    {
-    "v": "OL9w9LhrdDU",
-    "t": "FULL GAME | Black Ferns vs England, The Rivalry Final | 2017 Women\u2019s Rugby World Cup Final",
-    "s": 5980
+    "v": "2UEwMtaA_7k",
+    "t": "50-0! Black Ferns Hold Australia Scoreless in Record-Crowd Rout | FULL GAME 2023",
+    "s": 5733
    },
    {
     "v": "V6cHFlnyrGo",
@@ -617,24 +821,24 @@
     "s": 504
    },
    {
-    "v": "QnECs4EhT9k",
-    "t": "A Closer Look at the All Blacks Defeat to England | The Breakdown",
-    "s": 3149
+    "v": "I_-CwRbv0Bg",
+    "t": "The Tuskers Bring the Fight | NZ Under 85kg v Sri Lanka, Game 1 2026 | Full Game",
+    "s": 6677
    },
    {
-    "v": "M4yFXCZhpHw",
-    "t": "Everyone Wants to See Theater\" Rachin Ravindra Reacts | New Zealand v India 1st Test Day 4",
-    "s": 601
+    "v": "Hph_Mkujehc",
+    "t": "Rachin Ravindra Century & Akash Deep 5 Fer | New Zealand v India 2nd Test Highlights",
+    "s": 892
    },
    {
-    "v": "3bpAuBgF-Yg",
-    "t": "Analyzing the dangerous England attack | The After Match",
-    "s": 632
+    "v": "rBJV_UcNH_E",
+    "t": "Richie Mo'unga Reacts To All Blacks' Win Over England",
+    "s": 201
    },
    {
-    "v": "E7TDMrOpMug",
-    "t": "Blues vs Matat\u016b | Super Rugby Aupiki Final 2026 Full Game | Three-Peat on the Line in Chri",
-    "s": 5886
+    "v": "UdVQE0vOHNE",
+    "t": "The New Faces of the Black Ferns | Full 2026 Debutants",
+    "s": 482
    },
    {
     "v": "hbHk4Zf8iUA",
@@ -642,24 +846,24 @@
     "s": 312
    },
    {
-    "v": "dbLA2_qeGw4",
-    "t": "All Blacks Reflect on England Test | Press Conference (Twickenham)",
-    "s": 644
+    "v": "uBNnR4SaV0k",
+    "t": "Jordie Barrett is officially WORLD RUGBY PLAYER OF THE YEAR | 2026 Highlights",
+    "s": 598
    },
    {
-    "v": "gRMLKYqb2ik",
-    "t": "Trust My Defense, Trust My Technique\" KL Rahul Reacts | New Zealand v India 1st Test Day 3",
-    "s": 1224
+    "v": "QwM-qxvunmQ",
+    "t": "We Dominated\" Gautam Gambhir Reacts | New Zealand v India 2nd Test Day 5",
+    "s": 857
    },
    {
-    "v": "GQdoPVhdK3o",
-    "t": "Beauden Barrett Gets Emotional Ahead of his 150th All Blacks Test | Full Interview",
-    "s": 888
+    "v": "A8s78UIpm2g",
+    "t": "Nisbo and Mils React to the Final All Blacks Team Naming of the Year | Nations Championshi",
+    "s": 200
    },
    {
-    "v": "N7n95-QATkE",
-    "t": "Is this the best Black Ferns performance ever? | Black Ferns v France All Tries",
-    "s": 552
+    "v": "CrIfbk46kkY",
+    "t": "The Black Ferns\u2019 Entire 2026 WXV in One Video",
+    "s": 4801
    },
    {
     "v": "HXNz1RjBPN8",
@@ -667,24 +871,24 @@
     "s": 702
    },
    {
-    "v": "P1NkEDu0swc",
-    "t": "MINI MATCH | All Blacks v England | London, 2026 (Nations Championship)",
-    "s": 905
+    "v": "LP304nuPvCE",
+    "t": "FULL GAME | All Blacks v England | London, 2026 (Nations Championship, Third-Place Playoff",
+    "s": 6062
    },
    {
-    "v": "AIGk4E_dyZY",
-    "t": "India Are Allowed to Bat Okay Too\" Jacob Oram Reacts | New Zealand v India 1st Test Day 3",
-    "s": 898
+    "v": "b2k0O39VURg",
+    "t": "A Lot Of Good Cricket\" Tom Latham Reacts | New Zealand v India 2nd Test Day 5",
+    "s": 1122
    },
    {
-    "v": "mvIHf_91nsA",
-    "t": "All Blacks Team Announced to play England | Nations Championship",
-    "s": 177
+    "v": "snopUTV9dV4",
+    "t": "Beaver analyses Springboks Power v French Flair | The After Match",
+    "s": 1251
    },
    {
-    "v": "CsCsoF8C458",
-    "t": "Elinor-Plum King 2026 Highlights | Black Ferns Breakthrough Player of the Year \ud83c\udfc6",
-    "s": 482
+    "v": "OL9w9LhrdDU",
+    "t": "FULL GAME | Black Ferns vs England, The Rivalry Final | 2017 Women\u2019s Rugby World Cup Final",
+    "s": 5980
    },
    {
     "v": "6HOppsHLVVA",
@@ -692,29 +896,308 @@
     "s": 302
    },
    {
-    "v": "emyGsfOiWeE",
-    "t": "Beauden Barrett\u2019s Greatest Ever Test? | All Blacks vs Wallabies Eden Park 2018 Highlights",
-    "s": 789
+    "v": "xmM-VfdXOPY",
+    "t": "The All Blacks 2026 In Review | The Breakdown",
+    "s": 3064
    },
    {
-    "v": "O1-HVTNEeNM",
-    "t": "NZC Youth Fast Bowling Challenge - Boys' Final",
-    "s": 1327
+    "v": "V7CvjtrZOGM",
+    "t": "Do Not Worry\" Sitanshu Kotak Reacts | New Zealand v India 2nd Test Day 4",
+    "s": 947
    },
    {
-    "v": "CBOESemqRyQ",
-    "t": "This is how Wales beat the All Blacks | The After Match",
-    "s": 1593
+    "v": "WKPrFHuZV28",
+    "t": "This is how England beat the All Blacks | The After Match",
+    "s": 1987
    },
    {
-    "v": "m8b92k-7Law",
-    "t": "Kaipo Olsen-Baker 2026 Highlights | Why She\u2019s Player of the Year \ud83c\udfc9",
-    "s": 598
+    "v": "E7TDMrOpMug",
+    "t": "Blues vs Matat\u016b | Super Rugby Aupiki Final 2026 Full Game | Three-Peat on the Line in Chri",
+    "s": 5886
    },
    {
     "v": "9sKAj0MoSak",
     "t": "Silver Ferns v Australia - 2026 Constellation Cup | Game 1 Press Conference",
     "s": 965
+   }
+  ],
+  "world-sport": [
+   {
+    "v": "TLVUrActZaE",
+    "t": "Full Analysis Of George Russell's Race To Forget In Qatar! | F1 TV's Palmer's Analysis",
+    "s": 1151
+   },
+   {
+    "v": "YFhgtTcZXgM",
+    "t": "Final 1:14 WILD ENDING Hawks vs Heat | December 1, 2026",
+    "s": 494
+   },
+   {
+    "v": "jw-PfkJzkak",
+    "t": "EPIC BATTLE IN DUBAI \ud83d\udd25 | Argentina v Fiji | HSBC SVNS Dubai 2026 | Men's Match Highlights",
+    "s": 1595
+   },
+   {
+    "v": "wkAF0C8XiFA",
+    "t": "Aramco Power Performances | Episode 13 | End Game",
+    "s": 255
+   },
+   {
+    "v": "J32nYNVltWs",
+    "t": "Ulugbek Rashitov Defending His Olympic Title! \ud83c\uddfa\ud83c\uddff\ud83e\udd47 | Taekwondo Men's -68kg Final | Paris 20",
+    "s": 844
+   },
+   {
+    "v": "a6Nv7ySgS9M",
+    "t": "60 Seconds Of Dutch Dominance | Netherlands v Sweden | 2026 World Cup",
+    "s": 61
+   },
+   {
+    "v": "HVScH48KGGA",
+    "t": "F1 Vs MotoGP Vs Rally Vs Truck Vs Snowmobile: Ultimate Winter Race \ud83e\uddca",
+    "s": 988
+   },
+   {
+    "v": "NZJrvLF2bX8",
+    "t": "Kimi Antonelli's Fastest Lap | 2026 Qatar Grand Prix | DHL",
+    "s": 121
+   },
+   {
+    "v": "NpfOOJULDGs",
+    "t": "Final 4:56 Bulls 17-PT Comebacks vs Knicks (UNCUT) | December 1, 2026",
+    "s": 448
+   },
+   {
+    "v": "2gjenhvzJs4",
+    "t": "The STORY of Dubai SVNS \ud83e\udd33 | HSBC SVNS Dubai 2026 | Weekend Highlights",
+    "s": 2822
+   },
+   {
+    "v": "ZyRwr4yM8s0",
+    "t": "AB de Villiers blind ranks his best catches at ICC events \ud83d\ude32",
+    "s": 132
+   },
+   {
+    "v": "GEIiAQS8PJU",
+    "t": "Close Finishes and Dramatic Endings from #Dakar2026!",
+    "s": 477
+   },
+   {
+    "v": "oqFMSL2vw_Y",
+    "t": "Whip From Wissa Completes Congo DR's Comeback | Congo DR v Uzbekistan | 2026 World Cup Hig",
+    "s": 107
+   },
+   {
+    "v": "xNT5Xycy9po",
+    "t": "The Final Boss Of Monkey Bars (longest ever built)",
+    "s": 1107
+   },
+   {
+    "v": "zUSvNB-JBL0",
+    "t": "Top 10 Onboards | 2026 Qatar Grand Prix | Qatar Airways",
+    "s": 486
+   },
+   {
+    "v": "JDHl4yhLhg4",
+    "t": "Pascal Siakam Drops A Pacer CAREER-HIGH 38 PTS in Cleveland | December 1, 2026",
+    "s": 226
+   },
+   {
+    "v": "jXy2-F5IHPo",
+    "t": "TENSE ENDING \ud83d\ude2c | South Africa v USA | HSBC SVNS Dubai 2026 | Men's Match Highlights",
+    "s": 1027
+   },
+   {
+    "v": "qJhiaSypdZ0",
+    "t": "Brian Lara recalls disastrous collapse against Australia at 1996 Cricket World Cup \ud83d\ude32",
+    "s": 264
+   },
+   {
+    "v": "tDqD8kkOOGM",
+    "t": "Every Youth Olympic Skateboarding Medal \ud83d\udef9 | Dakar 2026",
+    "s": 435
+   },
+   {
+    "v": "XNBENygo258",
+    "t": "South Africa vs Ecuador Highlights | FIFA Women's World Cup Brazil 2027\u2122 Play-Off Tourname",
+    "s": 121
+   },
+   {
+    "v": "vPUn6QzJzO4",
+    "t": "I Climbed An Iceberg For An Extreme Cliff Dive",
+    "s": 1893
+   },
+   {
+    "v": "7alUVxCQDW4",
+    "t": "Kimi Capitalises On George\u2019s Bad Luck | Qatar GP Review | F1 Nation Podcast",
+    "s": 2947
+   },
+   {
+    "v": "pGtSzb4pblk",
+    "t": "Final 5:13 CLOSE ENDING Grizzlies at 76ers \ud83d\udc40 | December 1, 2026",
+    "s": 425
+   },
+   {
+    "v": "4LCXeXDvUn4",
+    "t": "HSBC SVNS Dubai 2026 | Day Two Men's Highlights",
+    "s": 2562
+   },
+   {
+    "v": "lv5cJ8Qi4Dk",
+    "t": "Kane Williamson on stepping away, the call with Virat Kohli, the Fab Four and more | ICC R",
+    "s": 2003
+   },
+   {
+    "v": "znaLrFYKt6M",
+    "t": "Barbara Matic Claiming GOLD \ud83c\udfc5 After Early Point! | Judo Women's -70Kg Final | Paris 2024",
+    "s": 870
+   },
+   {
+    "v": "ctQWNl9QlPw",
+    "t": "Uzbekistan vs Ghana Highlights | FIFA Women's World Cup Brazil 2027\u2122 Play-Off Tournament",
+    "s": 120
+   },
+   {
+    "v": "u3ydV2RVJvc",
+    "t": "Fastest Speed On A Skateboard (new world record!)",
+    "s": 1008
+   },
+   {
+    "v": "0gcB2u-12hU",
+    "t": "Radio Rewind | 2026 Qatar Grand Prix | Lenovo",
+    "s": 1023
+   },
+   {
+    "v": "3J_KTCqA27c",
+    "t": "Victor Wembanyama named @kia Western Conference Player of the Month for October/November",
+    "s": 573
+   },
+   {
+    "v": "zzIsNI48UVM",
+    "t": "EPIC FINISH IN DUBAI \ud83c\udfc6 | Argentina v Fiji | HSBC SVNS Dubai 2026 | Men's Match Highlights",
+    "s": 510
+   },
+   {
+    "v": "CbP3Rzyk4uQ",
+    "t": "Taking cricket to the next generation in Croatia through criiio | #criiioDay",
+    "s": 122
+   },
+   {
+    "v": "d-5b6UnrGdo",
+    "t": "What a FINAL! Andreja Le\u0161ki \ud83c\uddf8\ud83c\uddee vs. Prisca Awiti Alcaraz \ud83c\uddf2\ud83c\uddfd | Judo Women's -63Kg Final Pari",
+    "s": 742
+   },
+   {
+    "v": "pIhm6HZ95Ps",
+    "t": "Venezuela v Algeria | HIGHLIGHTS | FIFA U-17 World Cup 2026",
+    "s": 120
+   },
+   {
+    "v": "7GIULwETan4",
+    "t": "Max Verstappen Vs 100 Amateur Kart Racers",
+    "s": 1224
+   }
+  ],
+  "documentaries": [
+   {
+    "v": "bmYc2hUcxaM",
+    "t": "Flashpoint North Atlantic: The Faroe Islands and the Arctic power struggle | DW Documentar",
+    "s": 1661
+   },
+   {
+    "v": "MrnPP9Fr6Hk",
+    "t": "The Ocean\u2019s Most Dedicated Shark Nannies | Blue Planet III | 4K | BBC Earth",
+    "s": 188
+   },
+   {
+    "v": "c4tgJi5pv9w",
+    "t": "When Inmates Make the Rules | Inside the Philippines' Toughest Prisons | Free Documentary",
+    "s": 8410
+   },
+   {
+    "v": "ciQ1AhjFePg",
+    "t": "Life, Liberty, and the Pursuit of Custody",
+    "s": 2352
+   },
+   {
+    "v": "SN_JTajRpBo",
+    "t": "Young Roma - Between heritage and future | DW Documentary",
+    "s": 1702
+   },
+   {
+    "v": "LiHI1h-FEU8",
+    "t": "Nature\u2019s Most Unbelievable Hunting Tricks Revealed in 4K | BBC Earth",
+    "s": 2403
+   },
+   {
+    "v": "UWGULAuJtmo",
+    "t": "World's Most Destructive Wildfires | How Mega-Fires Become Uncontrollable | Free Documenta",
+    "s": 3114
+   },
+   {
+    "v": "LgIvt6DmpWM",
+    "t": "Queen Latifah, Fab 5 Freddy, and Objects That Shaped Hip-Hop Culture | Smithsonian",
+    "s": 268
+   },
+   {
+    "v": "IJmCmU8XZQs",
+    "t": "Inside Gaza - Journalists in the danger zone | DW Documentary",
+    "s": 3501
+   },
+   {
+    "v": "5EJjyqLm6IA",
+    "t": "The Ocean's Most Unusual Hitchhiker | Blue Planet III | 4K | BBC Earth",
+    "s": 195
+   },
+   {
+    "v": "Tahry8-f53w",
+    "t": "World's Most Feared Ocean Cartels | Mexico: War Over the Cocaine of the Sea | Free Documen",
+    "s": 2913
+   },
+   {
+    "v": "1LneQZuMdSw",
+    "t": "Viva la Diva!",
+    "s": 2422
+   },
+   {
+    "v": "hB7dGK8kbC4",
+    "t": "Private jets - How the richest travel | DW Documentary",
+    "s": 3072
+   },
+   {
+    "v": "XxBWSv1rTbg",
+    "t": "Extraordinary Ocean Moments In 4K | BBC Earth",
+    "s": 2766
+   },
+   {
+    "v": "dvmNgQOk56g",
+    "t": "When Hurricanes Destroy Everything | Inside the World's Worst Storms | Free Documentary",
+    "s": 3059
+   },
+   {
+    "v": "ZDJt_gJxttU",
+    "t": "Sending Indigenous Belongings Home",
+    "s": 299
+   },
+   {
+    "v": "GC7w_HFW64I",
+    "t": "Space power struggle: Is a new space race looming? | DW Documentary",
+    "s": 1686
+   },
+   {
+    "v": "r3nAJTJevek",
+    "t": "The Mysterious Case of Sea Urchins Wearing Hats | Blue Planet III | 4K | BBC Earth",
+    "s": 195
+   },
+   {
+    "v": "347FNmhBVLM",
+    "t": "3,300 Women, Just 20 Guards | Inside the Philippines' Largest Women's Prison | Free Docume",
+    "s": 5441
+   },
+   {
+    "v": "cPHAvEHaBhU",
+    "t": "History by a Hair",
+    "s": 3513
    }
   ]
  }

@@ -630,7 +630,9 @@ final class Russian {
             case "On your TV": return "На вашем телевизоре";
             case "Your aerial": return "Ваша антенна";
             case "Featured": return "Рекомендуемые";
-            case "Weather, space and music": return "Погода, космос и музыка";
+            case "World sport": return "Спорт со всего мира";
+            case "Nature, space and documentaries": return "Природа, космос и документальные фильмы";
+            case "Live around the world": return "Прямой эфир со всего мира";
             case "For kids": return "Для детей";
             case "World news, free": return "Мировые новости, бесплатно";
             case "More free channels": return "Ещё бесплатные каналы";

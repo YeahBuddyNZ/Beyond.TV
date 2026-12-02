@@ -21,12 +21,19 @@ def draw(name, colour, path, size=352):
     x0, y0 = big // 2 - int(1.5 * gap), int(big * 0.27)
     for i, c in enumerate(DOTS):
         d.ellipse([x0 + i * gap - r, y0 - r, x0 + i * gap + r, y0 + r], fill=c)
-    font = ImageFont.truetype(FONT, big // 6)
-    try:
-        font.set_variation_by_axes([700])
-    except Exception:
-        pass
     words = name.split(' ', 1)
+    # A long word gets smaller type, so it always fits the tile.
+    px = big // 6
+    while True:
+        font = ImageFont.truetype(FONT, px)
+        try:
+            font.set_variation_by_axes([700])
+        except Exception:
+            pass
+        widest = max(d.textbbox((0, 0), w, font=font)[2] - d.textbbox((0, 0), w, font=font)[0] for w in words)
+        if widest <= big * 0.86 or px < big // 14:
+            break
+        px -= big // 120
     y = int(big * 0.42)
     for w in words:
         box = d.textbbox((0, 0), w, font=font)

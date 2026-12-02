@@ -10,8 +10,9 @@
  *  - NZ News, NZ Music, NZ Shows and NZ Sport: our own mix channels, made of the latest videos of official NZ YouTube
  *    channels (1News, RNZ, the artists' own channels, the All Blacks...), played one after another, picked by the clock
  *    so it feels live;
- *  - Featured, World news, and Weather, space and music: channels that stream free on YouTube around the clock;
- *  - Kids' channels; then Plex's free channels, Samsung TV Plus, LG Channels, Sky Sport Now, Sky Go and Neon (their apps).
+ *  - Featured, World news, World sport (our mix of F1, NBA, rugby and more), Nature, space and documentaries, Live around
+ *    the world, Music and Weather: channels that stream free on YouTube around the clock (worldwide picks, ADR 0088);
+ *  - Kids' channels (Bluey, Peppa Pig, Sesame Street and more); then Plex's free channels, Samsung TV Plus, LG Channels, Sky Sport Now, Sky Go and Neon (their apps).
  * Everything plays in YouTube's own player, ads and all. Choose channels (in the guide) turns off the ones a person
  * doesn't watch, kept on the TV for each person: surfing skips them. Kids get the aerial, the NZ apps and the kids'
  * channels. The list lives on our website (docs/live/channels.json), with this copy for when it can't be read; now.json
@@ -56,10 +57,37 @@ var LiveTV = (function () {
     {id: 'trt', name: 'TRT World', from: 'Turkey', youtube: 'UC7fWeaHhqgM4Ry-RMpM2YYw', group: 'news', colour: '#14B5C9'},
     {id: 'wion', name: 'WION', from: 'India', youtube: 'UC_gUM8rL-Lrg6O3adPW9K1g', group: 'news', colour: '#FFFFFF'},
     {id: 'gb-news', name: 'GB News', from: 'UK', youtube: 'UC0vn8ISa4LKMunLbzaXLnOQ', group: 'news', colour: '#CFDCE4'},
+    {id: 'cbs-news', name: 'CBS News 24/7', from: 'USA', youtube: 'UC8p1vwvWtl6T73JiExfWs1g', group: 'news', colour: '#FFFFFF'},
+    {id: 'cbc-news', name: 'CBC News', from: 'Canada', youtube: 'UCuFFtHWoLl5fauMMD5Ww2jA', group: 'news', colour: '#D52B1E'},
+    {id: 'talktv', name: 'TalkTV', from: 'UK', youtube: 'UCm0yTweyAa0PwEIp0l3N_gA', group: 'news', colour: '#FFFFFF'},
+    {id: 'nasa', name: 'NASA', from: 'Space station, live', youtube: 'UCLA_DiR1FfKNvjuUpBHmylQ', group: 'nature', colour: '#FFFFFF'},
+    {id: 'sen', name: 'Sen', from: 'Earth from space, in 4K', youtube: 'UCkvW_7kp9LJrztmgA4q4bJQ', group: 'nature', colour: '#000000'},
+    {id: 'explore', name: 'Explore Nature Cams', from: 'Bears, eagles and more', youtube: 'UC-2KSeUU5SMCX6XLRD-AEvw', group: 'nature', colour: '#2F7D6D'},
+    {id: 'monterey', name: 'Monterey Bay Aquarium', from: 'Jellies and sea otters', youtube: 'UCnM5iMGiKsZg-iOlIO2ZkdQ', group: 'nature', colour: '#FFFFFF'},
+    {id: 'cornell-birds', name: 'Cornell Bird Cams', from: 'Birds, live', youtube: 'UCZXZQxS3d6NpR-eH_gdDwYA', group: 'nature', colour: '#FFFFFF'},
+    {id: 'natgeo', name: 'National Geographic', from: 'USA', youtube: 'UCpVm7bg6pXKo1Pr6k5kxG9A', group: 'nature', colour: '#FFCC00'},
+    {id: 'animal-planet', name: 'Animal Planet', from: 'Animals', youtube: 'UCkEBDbzLyH-LbB2FgMoSMaQ', group: 'nature', colour: '#FFFFFF'},
+    {id: 'earthcam', name: 'EarthCam', from: 'Cities, live', youtube: 'UC6qrG3W8SMK0jior2olka3g', group: 'world', colour: '#FFFFFF'},
+    {id: 'virtual-railfan', name: 'Virtual Railfan', from: 'Trains, live', youtube: 'UCOIkT9bq-1N2BvrsBjhNlag', group: 'world', colour: '#FFFFFF'},
+    {id: 'lofi', name: 'Lofi Girl', from: 'Beats to relax to', youtube: 'UCSJ4gkVC6NrvII8umztf0Ow', group: 'music', colour: '#FFFFFF'},
+    {id: 'chillhop', name: 'Chillhop Radio', from: 'Jazzy beats', youtube: 'UCOxqgCwgOqC2lMqC5PYz_Dg', group: 'music', colour: '#FFFFFF'},
+    {id: 'cafe-music', name: 'Cafe Music', from: 'Cosy jazz', youtube: 'UCJhjE7wbdYAae1G25m0tHAA', group: 'music', colour: '#FFFFFF'},
     {id: 'fox-weather', name: 'FOX Weather', from: 'USA', youtube: 'UC1FbPiXx59_ltnFVx7IxWow', group: 'more', colour: '#FFFFFF'},
-    {id: 'nasa', name: 'NASA', from: 'Space station', youtube: 'UCLA_DiR1FfKNvjuUpBHmylQ', group: 'more', colour: '#FFFFFF'},
-    {id: 'lofi', name: 'Lofi Girl', from: 'Music', youtube: 'UCSJ4gkVC6NrvII8umztf0Ow', group: 'more', colour: '#FFFFFF'},
-    {id: 'pbs-kids', name: 'PBS KIDS', from: 'Kids', youtube: 'UCrNnk0wFBnCS1awGjq_ijGQ', group: 'kids', colour: '#FFFFFF'}
+    {id: 'pbs-kids', name: 'PBS KIDS', from: 'Kids', youtube: 'UCrNnk0wFBnCS1awGjq_ijGQ', group: 'kids', colour: '#FFFFFF'},
+    {id: 'bluey', name: 'Bluey', from: 'Australia', youtube: 'UCVzLLZkDuFGAE2BGdBuBNBg', group: 'kids', colour: '#88CAF0'},
+    {id: 'peppa', name: 'Peppa Pig', from: 'UK', youtube: 'UCAOtE1V7Ots4DjM8JLlrYgg', group: 'kids', colour: '#FFFFFF'},
+    {id: 'paw-patrol', name: 'PAW Patrol', from: 'Rescue pups', youtube: 'UCSVSJ1OCSv5ClFgKFTHIDew', group: 'kids', colour: '#FFFFFF'},
+    {id: 'sesame', name: 'Sesame Street', from: 'USA', youtube: 'UCoookXUzPciGrEZEXmh4Jjg', group: 'kids', colour: '#FFFFFF'},
+    {id: 'numberblocks', name: 'Numberblocks', from: 'Counting fun', youtube: 'UCPlwvN0w4qFSP1FllALB92w', group: 'kids', colour: '#FFFFFF'},
+    {id: 'hey-duggee', name: 'Hey Duggee', from: 'UK', youtube: 'UCj_mFUb-47d9QNiJ5556LjQ', group: 'kids', colour: '#FFFFFF'},
+    {id: 'wiggles', name: 'The Wiggles', from: 'Australia', youtube: 'UC5vVe2R4ucoMzJP53o38Yaw', group: 'kids', colour: '#FFFFFF'},
+    {id: 'pocoyo', name: 'Pocoyo', from: 'Cartoons', youtube: 'UCdknlZNiH-2VWrvjXkx9dJA', group: 'kids', colour: '#FFFFFF'},
+    {id: 'masha', name: 'Masha and the Bear', from: 'Cartoons', youtube: 'UCu59yAFE8fM0sVNTipR4edw', group: 'kids', colour: '#FFFFFF'},
+    {id: 'teletubbies', name: 'Teletubbies', from: 'Little ones', youtube: 'UCOk55dAgB8VnMlhaTEMeX5A', group: 'kids', colour: '#FFFFFF'},
+    {id: 'super-simple', name: 'Super Simple Songs', from: 'Songs', youtube: 'UCLsooMJoIpl_7ux2jvdPB-Q', group: 'kids', colour: '#FFFFFF'},
+    {id: 'pinkfong', name: 'Baby Shark', from: 'Pinkfong songs', youtube: 'UCcdwLMPsaU2ezNSJU1nFoBQ', group: 'kids', colour: '#FFFFFF'},
+    {id: 'wb-kids', name: 'WB Kids', from: 'Tom and Jerry, Looney Tunes', youtube: 'UC9trsD1jCTXXtN3xIOIU8gg', group: 'kids', colour: '#FFFFFF'},
+    {id: 'mr-bean', name: 'Mr Bean', from: 'Comedy', youtube: 'UCkAGrHCLFmlK3H2kd6isipg', group: 'kids', colour: '#FFFFFF'}
   ];
 
   /**
@@ -106,8 +134,8 @@ var LiveTV = (function () {
     ['neon', 'paid', 'Neon', /neon|nz\.co\.lightbox/i]
   ];
 
-  /** The line-up's order: our NZ mixes, then featured, world news, the rest, kids. */
-  var GROUPS = ['nz', 'featured', 'news', 'more', 'kids'];
+  /** The line-up's order: our NZ mixes, featured, world news, sport, nature and space, live around the world, music, weather, kids. */
+  var GROUPS = ['nz', 'featured', 'news', 'sport', 'nature', 'world', 'music', 'more', 'kids'];
 
   function isList(l) { return Object.prototype.toString.call(l) === '[object Array]'; }
 
@@ -124,7 +152,7 @@ var LiveTV = (function () {
   function goodOf(file) {
     var l = file && file.channels, out = [];
     if (!l || !l.length) return null;
-    for (var j = 0; j < l.length && out.length < 60; j++) if (validChannel(l[j])) out.push(l[j]);
+    for (var j = 0; j < l.length && out.length < 80; j++) if (validChannel(l[j])) out.push(l[j]);
     return out.length ? out : null;
   }
 
@@ -911,7 +939,11 @@ var LiveTV = (function () {
           channelRow(tr('Feito em Aotearoa', 'Made in Aotearoa', 'Hecho en Aotearoa'), inGroup(channels, 'nz'), 'featured');
           channelRow(tr('Em destaque', 'Featured', 'Destacados'), inGroup(channels, 'featured'), 'featured');
           channelRow(tr('Notícias do mundo, grátis', 'World news, free', 'Noticias del mundo, gratis'), inGroup(channels, 'news'));
-          channelRow(tr('Clima, espaço e música', 'Weather, space and music', 'Clima, espacio y música'), inGroup(channels, 'more'));
+          channelRow(tr('Esporte do mundo', 'World sport', 'Deporte del mundo'), inGroup(channels, 'sport'));
+          channelRow(tr('Natureza, espaço e documentários', 'Nature, space and documentaries', 'Naturaleza, espacio y documentales'), inGroup(channels, 'nature'));
+          channelRow(tr('Ao vivo pelo mundo', 'Live around the world', 'En vivo por el mundo'), inGroup(channels, 'world'));
+          channelRow(tr('Música', 'Music', 'Música'), inGroup(channels, 'music'));
+          channelRow(tr('Clima', 'Weather', 'Clima'), inGroup(channels, 'more'));
           channelRow(tr('Para crianças', 'For kids', 'Para niños'), inGroup(channels, 'kids'));
           appRow(tr('Mais canais grátis', 'More free channels', 'Más canales gratis'),
             byKind(function (e) { return /^(plex|tvplus|lgchannels)$/.test(e.key); }));
@@ -1065,7 +1097,7 @@ var LiveTV = (function () {
     embedUrl: embedUrl, logoUrl: logoUrl, nextOf: nextOf, favsOf: favsOf, toggleFav: toggleFav, favourites: favourites, NEWS: NEWS,
     videosOf: videosOf, mixAt: mixAt, nowOf: nowOf, offOf: offOf, toggleOff: toggleOff, lineup: lineup, shown: shown,
     byNumber: byNumber, startAt: startAt, FREEVIEW: FREEVIEW, freeviewEntry: freeviewEntry, guideOf: guideOf, withGuide: withGuide, digit: digit, channelKey: channelKey, validChannel: validChannel,
-    streamsOf: streamsOf, steady: steady, steadyStep: steadyStep, STEADY: STEADY}};
+    streamsOf: streamsOf, steady: steady, steadyStep: steadyStep, STEADY: STEADY, GROUPS: GROUPS}};
 })();
 
 if (typeof module !== 'undefined') module.exports = LiveTV;

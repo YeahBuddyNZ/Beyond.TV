@@ -47,7 +47,8 @@ import java.util.regex.Pattern;
  * the Freeview Streaming TV app, else TVNZ+ or ThreeNow, else the Play Store on it); then from 40 the aerial and the
  * TVNZ+ and ThreeNow apps (a full screen card: OK opens the app); NZ News, NZ Music, NZ Shows and NZ Sport,
  * our own mix channels of official NZ YouTube channels' latest videos, picked by the clock so they feel live; Featured,
- * World news, Weather, space and music, and kids' channels, which stream free on YouTube around the clock; then Plex,
+ * World news, World sport, Nature, space and documentaries, Live around the world, Music, Weather and kids' channels
+ * (worldwide picks, ADR 0088), which stream free on YouTube around the clock; then Plex,
  * Samsung TV Plus, Sky Sport Now, Sky Go and Neon (their apps). Kids get Freeview, the aerial, the NZ apps and the kids' channels.
  * Channels play here in YouTube's web player with the moving backdrop off; "Open channels in the YouTube app" (in
  * Choose channels, on by itself on Android 8, where the web player lagged on a Sony) plays a live channel in the TV's
@@ -90,8 +91,8 @@ public class LiveTvActivity extends Activity {
     private static final long NOW_FOR = 3L * 24 * 3600 * 1000;
     private static final Pattern VIDEO_ID = Pattern.compile("^[A-Za-z0-9_-]{11}$");
     private static final Pattern SLUG = Pattern.compile("^[a-z0-9-]{1,40}$");
-    /** The line-up's order: our NZ mixes, then featured, world news, the rest, kids. */
-    static final String[] GROUPS = {"nz", "featured", "news", "more", "kids"};
+    /** The line-up's order: our NZ mixes, featured, world news, sport, nature and space, live around the world, music, weather, kids. */
+    static final String[] GROUPS = {"nz", "featured", "news", "sport", "nature", "world", "music", "more", "kids"};
     // Fields of a channel. A mix has no YT, its official channels in MIX (comma separated) and its videos in VIDEOS.
     // ALSO: the channel's other live streams, comma separated, to fall back to (ADR 0086).
     static final int ID = 0, NAME = 1, FROM = 2, YT = 3, GROUP = 4, COLOUR = 5, VIDEO = 6, NOW = 7, NEXT = 8, NEXT_AT = 9,
@@ -120,10 +121,37 @@ public class LiveTvActivity extends Activity {
             {"trt", "TRT World", "Turkey", "UC7fWeaHhqgM4Ry-RMpM2YYw", "news", "#14B5C9"},
             {"wion", "WION", "India", "UC_gUM8rL-Lrg6O3adPW9K1g", "news", "#FFFFFF"},
             {"gb-news", "GB News", "UK", "UC0vn8ISa4LKMunLbzaXLnOQ", "news", "#CFDCE4"},
+            {"cbs-news", "CBS News 24/7", "USA", "UC8p1vwvWtl6T73JiExfWs1g", "news", "#FFFFFF"},
+            {"cbc-news", "CBC News", "Canada", "UCuFFtHWoLl5fauMMD5Ww2jA", "news", "#D52B1E"},
+            {"talktv", "TalkTV", "UK", "UCm0yTweyAa0PwEIp0l3N_gA", "news", "#FFFFFF"},
+            {"nasa", "NASA", "Space station, live", "UCLA_DiR1FfKNvjuUpBHmylQ", "nature", "#FFFFFF"},
+            {"sen", "Sen", "Earth from space, in 4K", "UCkvW_7kp9LJrztmgA4q4bJQ", "nature", "#000000"},
+            {"explore", "Explore Nature Cams", "Bears, eagles and more", "UC-2KSeUU5SMCX6XLRD-AEvw", "nature", "#2F7D6D"},
+            {"monterey", "Monterey Bay Aquarium", "Jellies and sea otters", "UCnM5iMGiKsZg-iOlIO2ZkdQ", "nature", "#FFFFFF"},
+            {"cornell-birds", "Cornell Bird Cams", "Birds, live", "UCZXZQxS3d6NpR-eH_gdDwYA", "nature", "#FFFFFF"},
+            {"natgeo", "National Geographic", "USA", "UCpVm7bg6pXKo1Pr6k5kxG9A", "nature", "#FFCC00"},
+            {"animal-planet", "Animal Planet", "Animals", "UCkEBDbzLyH-LbB2FgMoSMaQ", "nature", "#FFFFFF"},
+            {"earthcam", "EarthCam", "Cities, live", "UC6qrG3W8SMK0jior2olka3g", "world", "#FFFFFF"},
+            {"virtual-railfan", "Virtual Railfan", "Trains, live", "UCOIkT9bq-1N2BvrsBjhNlag", "world", "#FFFFFF"},
+            {"lofi", "Lofi Girl", "Beats to relax to", "UCSJ4gkVC6NrvII8umztf0Ow", "music", "#FFFFFF"},
+            {"chillhop", "Chillhop Radio", "Jazzy beats", "UCOxqgCwgOqC2lMqC5PYz_Dg", "music", "#FFFFFF"},
+            {"cafe-music", "Cafe Music", "Cosy jazz", "UCJhjE7wbdYAae1G25m0tHAA", "music", "#FFFFFF"},
             {"fox-weather", "FOX Weather", "USA", "UC1FbPiXx59_ltnFVx7IxWow", "more", "#FFFFFF"},
-            {"nasa", "NASA", "Space station", "UCLA_DiR1FfKNvjuUpBHmylQ", "more", "#FFFFFF"},
-            {"lofi", "Lofi Girl", "Music", "UCSJ4gkVC6NrvII8umztf0Ow", "more", "#FFFFFF"},
             {"pbs-kids", "PBS KIDS", "Kids", "UCrNnk0wFBnCS1awGjq_ijGQ", "kids", "#FFFFFF"},
+            {"bluey", "Bluey", "Australia", "UCVzLLZkDuFGAE2BGdBuBNBg", "kids", "#88CAF0"},
+            {"peppa", "Peppa Pig", "UK", "UCAOtE1V7Ots4DjM8JLlrYgg", "kids", "#FFFFFF"},
+            {"paw-patrol", "PAW Patrol", "Rescue pups", "UCSVSJ1OCSv5ClFgKFTHIDew", "kids", "#FFFFFF"},
+            {"sesame", "Sesame Street", "USA", "UCoookXUzPciGrEZEXmh4Jjg", "kids", "#FFFFFF"},
+            {"numberblocks", "Numberblocks", "Counting fun", "UCPlwvN0w4qFSP1FllALB92w", "kids", "#FFFFFF"},
+            {"hey-duggee", "Hey Duggee", "UK", "UCj_mFUb-47d9QNiJ5556LjQ", "kids", "#FFFFFF"},
+            {"wiggles", "The Wiggles", "Australia", "UC5vVe2R4ucoMzJP53o38Yaw", "kids", "#FFFFFF"},
+            {"pocoyo", "Pocoyo", "Cartoons", "UCdknlZNiH-2VWrvjXkx9dJA", "kids", "#FFFFFF"},
+            {"masha", "Masha and the Bear", "Cartoons", "UCu59yAFE8fM0sVNTipR4edw", "kids", "#FFFFFF"},
+            {"teletubbies", "Teletubbies", "Little ones", "UCOk55dAgB8VnMlhaTEMeX5A", "kids", "#FFFFFF"},
+            {"super-simple", "Super Simple Songs", "Songs", "UCLsooMJoIpl_7ux2jvdPB-Q", "kids", "#FFFFFF"},
+            {"pinkfong", "Baby Shark", "Pinkfong songs", "UCcdwLMPsaU2ezNSJU1nFoBQ", "kids", "#FFFFFF"},
+            {"wb-kids", "WB Kids", "Tom and Jerry, Looney Tunes", "UC9trsD1jCTXXtN3xIOIU8gg", "kids", "#FFFFFF"},
+            {"mr-bean", "Mr Bean", "Comedy", "UCkAGrHCLFmlK3H2kd6isipg", "kids", "#FFFFFF"},
     };
 
     /**
@@ -435,7 +463,11 @@ public class LiveTvActivity extends Activity {
             channelRow(column, Ui.tr("Feito em Aotearoa", "Made in Aotearoa", "Hecho en Aotearoa"), inGroup(channels, "nz"), on, true, false, pinned);
             channelRow(column, Ui.tr("Em destaque", "Featured", "Destacados"), inGroup(channels, "featured"), on, true, false, pinned);
             channelRow(column, Ui.tr("Notícias do mundo, grátis", "World news, free", "Noticias del mundo, gratis"), inGroup(channels, "news"), on, false, false, pinned);
-            channelRow(column, Ui.tr("Clima, espaço e música", "Weather, space and music", "Clima, espacio y música"), inGroup(channels, "more"), on, false, false, pinned);
+            channelRow(column, Ui.tr("Esporte do mundo", "World sport", "Deporte del mundo"), inGroup(channels, "sport"), on, false, false, pinned);
+            channelRow(column, Ui.tr("Natureza, espaço e documentários", "Nature, space and documentaries", "Naturaleza, espacio y documentales"), inGroup(channels, "nature"), on, false, false, pinned);
+            channelRow(column, Ui.tr("Ao vivo pelo mundo", "Live around the world", "En vivo por el mundo"), inGroup(channels, "world"), on, false, false, pinned);
+            channelRow(column, Ui.tr("Música", "Music", "Música"), inGroup(channels, "music"), on, false, false, pinned);
+            channelRow(column, Ui.tr("Clima", "Weather", "Clima"), inGroup(channels, "more"), on, false, false, pinned);
             channelRow(column, Ui.tr("Para crianças", "For kids", "Para niños"), inGroup(channels, "kids"), on, false, false, pinned);
             appRow(column, Ui.tr("Mais canais grátis", "More free channels", "Más canales gratis"), "plex|tvplus");
             appRow(column, Ui.tr("Extras pagos", "Paid extras", "Extras de pago"), "skysportnow|skygo|neon");
@@ -1464,7 +1496,7 @@ public class LiveTvActivity extends Activity {
         try {
             JSONArray l = new JSONObject(json).getJSONArray("channels");
             List<String[]> out = new ArrayList<>();
-            for (int i = 0; i < l.length() && out.size() < 60; i++) {
+            for (int i = 0; i < l.length() && out.size() < 80; i++) {
                 JSONObject c = l.optJSONObject(i);
                 if (c == null) continue;
                 String name = c.optString("name", ""), id = c.optString("youtube", ""), slug = c.optString("id", "");
