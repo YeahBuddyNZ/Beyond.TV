@@ -11,6 +11,9 @@ It also keeps each channel's own picture in docs/live/logos/<id>.jpg for the Liv
 Now and next (ADR 0058): it also keeps the live video's title (what is on now) and, when the channel has
 scheduled one, the next stream's title and start time, read from that video's own page.
 
+Steady streams (ADR 0084): when a channel runs more than one live stream, the next two busiest go in "also", so a
+TV can switch to one by itself when the main stream keeps stalling.
+
 Mix channels (ADR 0065): a channel in channels.json with "mix" (a list of official YouTube channels) instead of
 "youtube" is ours, made of those channels' own latest uploads: NZ Music from the artists' own channels, NZ News from
 1News and RNZ, and so on. For each, the newest few videos of every channel in it (embeddable, between a minute and three
@@ -115,6 +118,11 @@ def channel(cid):
     now = {}
     if live:
         now['video'] = live[0][0]
+        # Steady streams (ADR 0084): the channel's other live streams, busiest first, for a TV to try when the main one
+        # keeps stalling. Only streams the channel itself runs right now.
+        also = [f[0] for f in live[1:] if f[0] != live[0][0]][:2]
+        if also:
+            now['also'] = also
         title = clean_title(live[0][3])
         if title:
             now['title'] = title
@@ -273,7 +281,8 @@ def main(folder):
         return
     out = {'about': 'Written by tools/live_now.py when the website builds: the live video each channel is streaming now, '
                     'its title, and the next scheduled stream when there is one (ADR 0058); for each mix channel, the latest '
-                    'videos of the channels in it: v the video, t its title, s its length in seconds (ADR 0065).',
+                    'videos of the channels in it: v the video, t its title, s its length in seconds (ADR 0065); also lists a '
+                    "channel's other live streams to fall back to (ADR 0084).",
            'at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'channels': now,
            'mixes': {k: v for k, v in mixes.items() if v}}
     with open(os.path.join(folder, 'now.json'), 'w') as f:

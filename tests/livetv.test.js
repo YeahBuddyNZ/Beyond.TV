@@ -165,6 +165,42 @@ check('else the first channel', line[L.startAt(line, 'gone', 'gone')].kind === '
 // The remote's number and channel keys
 check('number keys', L.digit(48) === 0 && L.digit(57) === 9 && L.digit(101) === 5 && L.digit(13) === -1);
 check('channel keys', L.channelKey(33) === 1 && L.channelKey(427) === 1 && L.channelKey(34) === -1 && L.channelKey(428) === -1 && L.channelKey(38) === 0);
+// Steady streams (ADR 0084): backups from now.json, tried in order, and when to try them
+var sa = {at: '2026-11-21T09:30:00Z', channels: {}};
+sa.channels[L.NEWS[0].youtube] = {video: 'abcdefghijk', also: ['bcdefghijkl', 'abcdefghijk', 'bad', 'cdefghijklm', 'defghijklmn']};
+var steadyAir = L.onAir(L.NEWS, sa, t)[0];
+check('backups: good ids, not the main one, at most two', steadyAir.also.join() === 'bcdefghijkl,cdefghijklm');
+check('streams: main, backups, then the channel', L.streamsOf(steadyAir).join() === 'abcdefghijk,bcdefghijkl,cdefghijklm,channel');
+check('no video: just the channel', L.streamsOf(L.NEWS[0]).join() === 'channel');
+check('a mix is one stream', L.streamsOf({videos: [{v: 'abcdefghijk', t: 'x', s: 60}]}).join() === 'mix');
+check('second stream plays the backup', L.embedUrl(steadyAir, 0, 1).indexOf('https://www.youtube.com/embed/bcdefghijkl?') === 0);
+check('last stream is the channel', L.embedUrl(steadyAir, 0, 3).indexOf('embed/live_stream?channel=' + L.NEWS[0].youtube) > 0);
+check('the player can say how it is going', /enablejsapi=1/.test(L.embedUrl(steadyAir)) && /origin=https%3A%2F%2Fexample\.nz/.test(L.embedUrl(steadyAir, 0, 0, 'https://example.nz')));
+check('no origin from a file page', L.embedUrl(steadyAir, 0, 0, 'null').indexOf('origin') < 0);
+
+function run(events, streams) {
+  var s = L.steady(), out = [];
+  events.forEach(function (e) { out.push(L.steadyStep(s, e[0], e[1], streams)); });
+  return out.join('|');
+}
+check('a short hiccup does nothing', run([['buffering', 1000], ['playing', 1500], ['tick', 2000], ['buffering', 3000], ['tick', 4000], ['playing', 5000]], 3)
+  === '|calm||||calm');
+check('starting up quietly', run([['buffering', 1000], ['tick', 2000], ['playing', 3500]], 3) === '||calm');
+check('a slow start says just a moment', run([['buffering', 1000], ['tick', 5000]], 3) === '|wait');
+check('a stream that never starts moves on after 20 seconds', run([['buffering', 1000], ['tick', 20000], ['tick', 21000]], 3) === '|wait|next');
+check('a long stall nudges, then moves on', run([['playing', 0], ['buffering', 1000], ['tick', 4000], ['tick', 11000], ['tick', 30000], ['tick', 31000]], 3)
+  === 'calm||wait|nudge|wait|next');
+check('a nudge that works is calm again', run([['playing', 0], ['buffering', 1000], ['tick', 11000], ['playing', 13000], ['tick', 14000]], 3) === 'calm||nudge|calm|');
+check('only one nudge per stream', run([['playing', 0], ['buffering', 1000], ['tick', 11000], ['playing', 13000], ['buffering', 20000], ['tick', 30000]], 3)
+  === 'calm||nudge|calm||next');
+check('an error moves on at once', run([['error', 0]], 3) === 'next');
+check('four stalls in two minutes is too choppy', run([['playing', 0], ['buffering', 1], ['playing', 2], ['buffering', 3], ['playing', 4], ['buffering', 5], ['playing', 6], ['buffering', 7]], 3)
+  === 'calm||calm||calm||calm|next');
+check('stalls spread out are fine', run([['playing', 0], ['buffering', 1], ['playing', 2], ['buffering', 60000], ['playing', 60001], ['buffering', 125000], ['playing', 125001], ['buffering', 190000]], 3)
+  .indexOf('next') < 0);
+check('out of streams is lost, then quiet', run([['error', 0], ['error', 1], ['error', 2], ['tick', 3], ['buffering', 4]], 2) === 'next|lost|||');
+check('the clock is 3, 10 and 20 seconds', L.STEADY.wait === 3000 && L.STEADY.nudge === 10000 && L.STEADY.first === 20000);
+
 var java = fs.readFileSync(path.join(__dirname, '..', 'app', 'src', 'nz', 'gobeyond', 'tv', 'LiveTvActivity.java'), 'utf8');
 var javaList = java.slice(java.indexOf('static final String[][] NEWS'), java.indexOf('};', java.indexOf('static final String[][] NEWS')));
 var javaRows = javaList.match(/\{"[^}]*\}/g).map(function (r) { return JSON.parse('[' + r.slice(1, -1) + ']'); });

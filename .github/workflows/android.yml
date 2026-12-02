@@ -55,7 +55,8 @@ jobs:
             tests/PhotoDropTest.java app/src/nz/gobeyond/tv/TidyDays.java tests/TidyDaysTest.java \
             app/src/nz/gobeyond/tv/WarmNotes.java tests/WarmNotesTest.java \
             app/src/nz/gobeyond/tv/WeekRecap.java tests/WeekRecapTest.java \
-            app/src/nz/gobeyond/tv/Festive.java tests/FestiveTest.java
+            app/src/nz/gobeyond/tv/Festive.java tests/FestiveTest.java \
+            app/src/nz/gobeyond/tv/Steady.java tests/SteadyTest.java
           java -cp out/family-test nz.gobeyond.tv.KaraokeTurnsTest
           java -cp out/family-test nz.gobeyond.tv.ScreenTimeTest
           java -cp out/family-test nz.gobeyond.tv.PhotoDropTest
@@ -63,6 +64,8 @@ jobs:
           java -cp out/family-test nz.gobeyond.tv.WarmNotesTest
           java -cp out/family-test nz.gobeyond.tv.WeekRecapTest
           java -cp out/family-test nz.gobeyond.tv.FestiveTest
+          java -cp out/family-test nz.gobeyond.tv.SteadyTest
+          node tests/livetv.test.js
           node tests/warm.test.js
           node tests/festive.test.js
           node tests/whatsnew.test.js

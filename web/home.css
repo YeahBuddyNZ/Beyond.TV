@@ -1225,6 +1225,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .bt-live-player .banner .line { margin-top: 6px; font-size: 24px; color: rgba(247, 246, 242, 0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bt-live-player .banner .line.next { color: rgba(247, 246, 242, 0.6); }
 .bt-live-player .banner .live { display: inline-block; padding: 1px 10px; margin-right: 4px; border-radius: 8px; background: #6E3DDB; color: #FFF; font-size: 20px; font-weight: 600; }
+.bt-live-player .steady { position: absolute; left: 50%; top: 60px; max-width: 900px; padding: 20px 34px; border-radius: 26px; background: rgba(13, 12, 24, 0.86); text-align: center; font-size: 30px; line-height: 1.35; color: #F7F6F2; opacity: 0; -webkit-transform: translateX(-50%); transform: translateX(-50%); -webkit-transition: opacity 0.4s; transition: opacity 0.4s; pointer-events: none; }
 .bt-live-player .card { position: absolute; left: 0; top: 330px; width: 1920px; text-align: center; }
 .bt-live-player .card .bt-live-tile { margin: 0; }
 .bt-live-player .card .name, .bt-live-player .card .from { display: none; }

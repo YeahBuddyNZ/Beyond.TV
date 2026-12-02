@@ -15,6 +15,7 @@ import android.os.Looper;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.widget.Button;
@@ -90,8 +91,9 @@ public class LiveTvActivity extends Activity {
     /** The line-up's order: our NZ mixes, then featured, world news, the rest, kids. */
     static final String[] GROUPS = {"nz", "featured", "news", "more", "kids"};
     // Fields of a channel. A mix has no YT, its official channels in MIX (comma separated) and its videos in VIDEOS.
+    // ALSO: the channel's other live streams, comma separated, to fall back to (ADR 0084).
     static final int ID = 0, NAME = 1, FROM = 2, YT = 3, GROUP = 4, COLOUR = 5, VIDEO = 6, NOW = 7, NEXT = 8, NEXT_AT = 9,
-            MIX = 10, VIDEOS = 11, FIELDS = 12;
+            MIX = 10, VIDEOS = 11, ALSO = 12, FIELDS = 13;
     /** How long after the last number key the TV goes to that channel. */
     private static final long TYPE_MS = 1600;
     /** YouTube's embeds want a real address behind them, as in KaraokeActivity. */
@@ -177,6 +179,19 @@ public class LiveTvActivity extends Activity {
     /** What is loaded full screen here (null when nothing is); away: a channel went to the YouTube app or an app opened. */
     private String playing;
     private boolean away;
+    /** Keeping the picture going (ADR 0084): the channel being watched, its streams, the rules, and the note on screen. */
+    private String[] steadyOn;
+    private Steady steady;
+    private int streams, loads;
+    private boolean ticking;
+    private TextView note;
+    private final Runnable tick = new Runnable() {
+        @Override public void run() {
+            if (steady == null) return;
+            act(steady.step("tick", System.currentTimeMillis(), streams));
+            if (ticking) handler.postDelayed(this, 1000);
+        }
+    };
     private float k;
     private boolean gone;
 
@@ -812,7 +827,7 @@ public class LiveTvActivity extends Activity {
     }
 
     /** The player's views, made the first time something plays: the web player, an app's card, the banner, the hint. */
-    @SuppressLint("SetJavaScriptEnabled")
+    @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     private boolean player() {
         if (banner != null) return web != null;
         try {
@@ -822,6 +837,10 @@ public class LiveTvActivity extends Activity {
             ws.setJavaScriptEnabled(true);
             ws.setDomStorageEnabled(true);
             ws.setMediaPlaybackRequiresUserGesture(false);
+            // The page says how the picture is going; each load has its own number, so an old page is never heard.
+            web.addJavascriptInterface(new Object() {
+                @JavascriptInterface public void state(int load, String ev) { handler.post(() -> heard(load, ev)); }
+            }, "Beyond");
             web.setFocusable(false);
             web.setVisibility(View.GONE);
             root.addView(web, 1, new FrameLayout.LayoutParams(-1, -1));
@@ -878,6 +897,18 @@ public class LiveTvActivity extends Activity {
         hp.rightMargin = Math.round(48 * k);
         hp.topMargin = Math.round(36 * k);
         root.addView(hint, root.indexOfChild(list), hp);
+
+        note = FeedbackActivity.text(this, "", Ui.regular, 30 * k, 0xFFF7F6F2);
+        GradientDrawable nb = new GradientDrawable();
+        nb.setColor(0xDB0D0C18);
+        nb.setCornerRadius(26 * k);
+        note.setBackground(nb);
+        note.setPadding(Math.round(34 * k), Math.round(20 * k), Math.round(34 * k), Math.round(20 * k));
+        note.setMaxWidth(Math.round(900 * k));
+        note.setVisibility(View.GONE);
+        FrameLayout.LayoutParams np = new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL | Gravity.TOP);
+        np.topMargin = Math.round(60 * k);
+        root.addView(note, root.indexOfChild(list), np);
         return web != null;
     }
 
@@ -893,6 +924,7 @@ public class LiveTvActivity extends Activity {
         boolean here = player();
         // The moving backdrop would keep drawing under the video for nothing.
         backdrop.setVisibility(View.GONE);
+        unwatch();
         if (e.isChannel()) {
             String[] c = e.channel;
             remember(c);
@@ -914,7 +946,10 @@ public class LiveTvActivity extends Activity {
                 return;
             }
             web.setVisibility(View.VISIBLE);
-            web.loadDataWithBaseURL(BASE, page(c, System.currentTimeMillis()), "text/html", "utf-8", null);
+            steadyOn = c;
+            steady = new Steady();
+            streams = streamsOf(c).size();
+            load(0);
         } else {
             if (web != null) {
                 web.loadUrl("about:blank");
@@ -1015,16 +1050,54 @@ public class LiveTvActivity extends Activity {
         if (nowBar != null) nowBar.setVisibility(View.INVISIBLE);
     }
 
-    /** The video the channel streams now when we know it, else its live stream, in YouTube's own player, ads and all. */
-    static String page(String[] c, long time) {
+    /**
+     * One of the channel's streams (n, from streamsOf) in YouTube's own player, ads and all. Once YouTube's player API
+     * is there, the page tells us how it's going (load is this load's number); without it, it just plays.
+     */
+    static String page(String[] c, long time, int n, int load) {
+        boolean mix = c.length > VIDEOS && c[VIDEOS] != null && !videosOf(c[VIDEOS]).isEmpty();
         return "<!doctype html><html><head><meta name=viewport content='width=device-width,initial-scale=1'>"
                 + "<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{width:100%;height:100%;border:0}</style></head>"
-                + "<body><iframe allow='autoplay; encrypted-media' allowfullscreen src='" + embedUrl(c, time) + "'></iframe></body></html>";
+                + "<body><iframe id=f allow='autoplay; encrypted-media' allowfullscreen src='" + embedUrl(c, time, n, ORIGIN) + "'></iframe>"
+                + "<script>function say(e){try{Beyond.state(" + load + ",e)}catch(x){}}"
+                + "function onYouTubeIframeAPIReady(){try{new YT.Player('f',{events:{"
+                + "onStateChange:function(e){var d=e.data;say(d===1?'playing':d===3||d===-1?'buffering':d===0&&" + !mix + "?'ended':'')},"
+                + "onError:function(){say('error')}}})}catch(x){}}"
+                + "var s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);"
+                + "</script></body></html>";
+    }
+
+    /** Where our pages say they are from (BASE without its path), so YouTube's player can talk back to them. */
+    private static final String ORIGIN = "https://yeahbuddynz.github.io";
+
+    /**
+     * The streams a channel can play, best first (ADR 0084): the video it streams now, its other live streams, then
+     * YouTube's own pick for the channel. A mix is one stream: its videos in turn.
+     */
+    static List<String> streamsOf(String[] c) {
+        List<String> out = new ArrayList<>();
+        if (c.length > VIDEOS && c[VIDEOS] != null && !videosOf(c[VIDEOS]).isEmpty()) {
+            out.add("mix");
+            return out;
+        }
+        if (c.length > VIDEO && c[VIDEO] != null) {
+            out.add(c[VIDEO]);
+            if (c.length > ALSO && c[ALSO] != null && !c[ALSO].isEmpty()) {
+                for (String v : c[ALSO].split(",")) if (VIDEO_ID.matcher(v).matches()) out.add(v);
+            }
+        }
+        if (c[YT] != null && !c[YT].isEmpty()) out.add("channel");
+        return out;
     }
 
     /** YouTube's own player: the live video, or a mix from where it is at this moment and on round its videos. */
-    static String embedUrl(String[] c, long time) {
-        String opts = "autoplay=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3";
+    static String embedUrl(String[] c, long time, int n, String origin) {
+        String opts = "autoplay=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&enablejsapi=1"
+                + (origin != null && origin.matches("^https?://[^/]+$") ? "&origin=" + android.net.Uri.encode(origin) : "");
+        List<String> list = streamsOf(c);
+        String pick = n < list.size() ? list.get(n) : "";
+        if (VIDEO_ID.matcher(pick).matches()) return "https://www.youtube.com/embed/" + pick + "?" + opts;
+        if (pick.equals("channel")) return "https://www.youtube.com/embed/live_stream?channel=" + c[YT] + "&" + opts;
         List<Object[]> videos = c.length > VIDEOS ? videosOf(c[VIDEOS]) : new ArrayList<>();
         if (!videos.isEmpty()) {
             int[] m = mixAt(videos, time);
@@ -1038,6 +1111,71 @@ public class LiveTvActivity extends Activity {
         }
         if (c.length > VIDEO && c[VIDEO] != null) return "https://www.youtube.com/embed/" + c[VIDEO] + "?" + opts;
         return "https://www.youtube.com/embed/live_stream?channel=" + c[YT] + "&" + opts;
+    }
+
+    /** Plays the n-th of the watched channel's streams. */
+    private void load(int n) {
+        if (web == null || steadyOn == null) return;
+        web.loadDataWithBaseURL(BASE, page(steadyOn, System.currentTimeMillis(), n, ++loads), "text/html", "utf-8", null);
+    }
+
+    /** What the page said. The clock only starts once it has said something, so a TV without the API plays as before. */
+    private void heard(int load, String ev) {
+        if (gone || steady == null || load != loads || ev == null || ev.isEmpty()) return;
+        if (!ticking) {
+            ticking = true;
+            handler.postDelayed(tick, 1000);
+        }
+        act(steady.step(ev, System.currentTimeMillis(), streams));
+    }
+
+    /** Stops keeping an eye on the picture: another channel, an app's card, or Live TV closing. */
+    private void unwatch() {
+        handler.removeCallbacks(tick);
+        ticking = false;
+        steady = null;
+        steadyOn = null;
+        loads++;
+        say(null);
+    }
+
+    private void act(String what) {
+        switch (what) {
+            case "calm":
+                say(null);
+                break;
+            case "wait":
+                if (note != null && note.getVisibility() != View.VISIBLE) {
+                    say(Ui.tr("Só um momento, carregando a imagem", "Just a moment, getting the picture going", "Un momento, cargando la imagen"));
+                }
+                break;
+            case "nudge":
+                load(steady.src);
+                break;
+            case "next":
+                say(Ui.tr("Tentando uma transmissão mais estável", "Trying a smoother stream", "Probando una emisión más estable"));
+                load(steady.src);
+                break;
+            case "lost":
+                handler.removeCallbacks(tick);
+                ticking = false;
+                say(Ui.tr("Este canal não está passando bem agora. Aperte ▲ ou ▼ para outro.",
+                        "This channel isn't coming through well right now. Press ▲ or ▼ for another one.",
+                        "Este canal no se ve bien ahora. Pulsa ▲ o ▼ para otro."));
+                break;
+            default:
+                break;
+        }
+    }
+
+    private void say(String text) {
+        if (note == null) return;
+        if (text == null) {
+            note.setVisibility(View.GONE);
+            return;
+        }
+        note.setText(text);
+        note.setVisibility(View.VISIBLE);
     }
 
     private static String firstVideo(String[] c) {
@@ -1081,6 +1219,13 @@ public class LiveTvActivity extends Activity {
         return true;
     }
 
+    @Override protected void onPause() {
+        // Away from the screen: no clock on the picture; the next thing the player says starts it again.
+        handler.removeCallbacks(tick);
+        ticking = false;
+        super.onPause();
+    }
+
     @Override protected void onResume() {
         super.onResume();
         // Back from the YouTube app: the guide, on the channel it was on.
@@ -1092,6 +1237,7 @@ public class LiveTvActivity extends Activity {
 
     @Override protected void onDestroy() {
         gone = true;
+        unwatch();
         handler.removeCallbacksAndMessages(null);
         if (web != null) {
             web.destroy();
@@ -1285,6 +1431,16 @@ public class LiveTvActivity extends Activity {
                 String v = n == null ? "" : n.optString("video", "");
                 if (!VIDEO_ID.matcher(v).matches()) continue;
                 copy[VIDEO] = v;
+                // The channel's other live streams, to fall back to when this one keeps stalling (ADR 0084).
+                JSONArray also = n.optJSONArray("also");
+                StringBuilder backups = new StringBuilder();
+                for (int j = 0, got = 0; also != null && j < also.length() && got < 2; j++) {
+                    String b = also.optString(j, "");
+                    if (!VIDEO_ID.matcher(b).matches() || b.equals(v)) continue;
+                    if (got++ > 0) backups.append(',');
+                    backups.append(b);
+                }
+                if (backups.length() > 0) copy[ALSO] = backups.toString();
                 // Now and next (ADR 0058): text only, cut to a length a tile can carry.
                 Object title = n.opt("title");
                 if (title instanceof String && !((String) title).isEmpty()) copy[NOW] = cut((String) title);
