@@ -192,6 +192,8 @@ final class HomeMode {
      * like TalkBack), or takes it out and uninstalls the app. The filter's old place inside Beyond TV always goes.
      */
     private static void remoteService(Context c, Adb adb, boolean on) throws IOException {
+        // The Play build doesn't bring the Remote Buttons app (ADR 0094): without it there is nothing to switch on.
+        if (on && Config.PLAY && RemoteButtons.installed(c) < 0) return;
         if (on) RemoteButtons.install(c, adb);
         String current = adb.shell("settings get secure enabled_accessibility_services").trim();
         if (current.equals("null")) current = "";

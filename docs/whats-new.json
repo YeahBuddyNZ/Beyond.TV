@@ -2,6 +2,15 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "report-ask-answer",
+      "date": "2026-12-03",
+      "en": ["Report an answer", "Ask Beyond has Report this answer under every answer, so the Beyond team can fix one that's wrong"],
+      "pt": ["Denuncie uma resposta", "O Ask Beyond tem Denunciar esta resposta embaixo de cada resposta, para a equipe Beyond corrigir"],
+      "es": ["Reporta una respuesta", "Ask Beyond tiene Reportar esta respuesta bajo cada respuesta, para que el equipo de Beyond la revise"],
+      "de": ["Antwort melden", "Ask Beyond hat unter jeder Antwort Diese Antwort melden, damit das Beyond-Team sie prüft"],
+      "ru": ["Пожаловаться на ответ", "Под каждым ответом Ask Beyond есть кнопка, чтобы команда Beyond его проверила"]
+    },
+    {
       "id": "design-before-you-have-it",
       "date": "2026-12-03",
       "en": ["Design it before you have it", "Pick your apps and look at gobeyond.nz/tv/design, then scan the code when the TV first starts"],

@@ -314,6 +314,12 @@ public class AskActivity extends Activity {
 
         @JavascriptInterface public void chime() { Chime.play(); }
 
+        /** Report this answer (ADR 0094): to the Beyond team, as Talk to Beyond does. */
+        @JavascriptInterface public void report(final String text) {
+            final Context app = getApplicationContext();
+            new Thread(() -> Checkin.feedback(app, text == null ? "" : text), "ask-report").start();
+        }
+
         @JavascriptInterface public void talk() {
             runOnUiThread(() -> {
                 FeedbackActivity.open(AskActivity.this);

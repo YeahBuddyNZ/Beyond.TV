@@ -108,6 +108,10 @@ and `latest.json` next to the APK in the `tv` release (CI writes it), and either
 plain Java in `Http.java`, which CI runs against a local server and the real addresses (`tests/UpdaterHttpTest.java`)
 before building. Keep anything the updater needs from the network in `Http.java`.
 
+Google Play (ADR 0094): `./build.sh --play` makes `BeyondTV.aab` (CI builds it every run and puts it in the `tv`
+release). `Config.PLAY` turns off `Updater` and `RemoteButtons.install`, the manifest loses `REQUEST_INSTALL_PACKAGES`
+and it targets API 34. Never let the Play build update itself or install another app. Listing and answers: `docs/play/`.
+
 ## Adapting it to another TV
 
 Moved to `docs/history/sections.md` (section "Adapting it to another TV"). Read it before working in this area.

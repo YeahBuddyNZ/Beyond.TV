@@ -14,6 +14,10 @@
     <!-- Beyond Family (once the TV is linked): waits for the phone remote and the family's messages while another
          app has the screen. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Android 14 asks each long-running service what it is for (ADR 0094): Beyond Family's wait for the phone
+         remote and messages is remote messaging, screen time's counting is a special use (said in the service). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- A Beyond Family message over YouTube or any other app (Android 10 and up), allowed through the TV's own ADB. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <!-- The light show's "Listen to the room" (ADR 0041): asked only when someone picks it, read as levels on the TV,
@@ -480,13 +484,19 @@
         <service
             android:name=".ScreenTimeService"
             android:process=":home"
-            android:exported="false" />
+            android:foregroundServiceType="specialUse"
+            android:exported="false">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Parental controls: counts a kid's screen time in other apps while a grown-up has set them a daily limit, and shows the time-up card when it runs out." />
+        </service>
 
         <!-- Beyond Family: the long wait for the phone remote and messages, only while the TV is linked. In :home,
              with the people it fills in. -->
         <service
             android:name=".FamilyService"
             android:process=":home"
+            android:foregroundServiceType="remoteMessaging"
             android:exported="false" />
 
         <!-- The installer's answer to an update (Updater): shows Android's own install prompt. -->

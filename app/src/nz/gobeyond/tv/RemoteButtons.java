@@ -29,7 +29,7 @@ final class RemoteButtons {
     private static final String ASSET = "remote-buttons.apk";
 
     /** Its version on this TV, or -1 when it isn't installed. */
-    private static long installed(Context c) {
+    static long installed(Context c) {
         try {
             return Updater.versionCode(c.getPackageManager().getPackageInfo(PKG, 0));
         } catch (PackageManager.NameNotFoundException e) {
@@ -48,6 +48,8 @@ final class RemoteButtons {
 
     /** Installs it, or updates it to the copy that came with this version of Beyond TV (both carry the same number). */
     static void install(Context c, Adb adb) throws IOException {
+        // Google Play: an app from Play may not install other apps, and the Play build doesn't carry it (ADR 0094).
+        if (Config.PLAY) return;
         if (installed(c) >= ours(c)) return;
         File d = c.getExternalFilesDir(null);
         if (d == null || (!d.isDirectory() && !d.mkdirs())) throw new IOException("no shared folder for the install");

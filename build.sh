@@ -1,8 +1,23 @@
 #!/usr/bin/env bash
 # Builds BeyondTV.apk without Gradle: aapt2 -> javac -> d8 -> zipalign -> apksigner.
 # Needs a JDK (17+) and the Android SDK command-line tools (build-tools 34+, platform android-34). See README.md.
+#
+# ./build.sh --play builds the Google Play version instead (ADR 0094): BeyondTV.aab to upload to the Play Console,
+# and BeyondTV-play.apk, the same build to try on a TV with adb. Play updates it, so it has no updater, no
+# REQUEST_INSTALL_PACKAGES and no Remote Buttons app inside, and it targets API 34 (Play's floor for TV apps).
+# It downloads bundletool once (needs the internet the first time).
 set -euo pipefail
 cd "$(dirname "$0")"
+
+PLAY=false
+for arg in "$@"; do
+  case "$arg" in
+    --play) PLAY=true ;;
+    *) echo "Unknown option: $arg (the only one is --play)" >&2; exit 1 ;;
+  esac
+done
+# Sideloaded TVs stay on 33 until the Play build has been tried on an Android 14 TV (ADR 0094).
+TARGET=33; $PLAY && TARGET=34
 
 # --- Tools
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
@@ -62,6 +77,8 @@ final class Config {
     static final boolean DISABLE_ASSISTANT = $ASSIST;
     static final boolean SHOW_CRYPTO = $CRYPTO;
     static final boolean HIDE_ANIMATION = $ANIMATION;
+    /** The Google Play build (build.sh --play, ADR 0094): Play updates it, and it installs no other app. */
+    static final boolean PLAY = $PLAY;
 }
 EOF
 
@@ -114,11 +131,18 @@ for page in table.html ask.html; do
 done
 # The Games screen's pictures (tools/game_art.js), shared with LG and Samsung.
 mkdir -p out/assets/games && cp web/games/*.jpg out/assets/games/
-cp out/keys/remote-buttons.apk out/assets/remote-buttons.apk
+# The Play build carries no other app: Play's rules don't let an app from Play install one (ADR 0094).
+$PLAY || cp out/keys/remote-buttons.apk out/assets/remote-buttons.apk
+# Play: no updater, so no permission to install apps. The manifest is otherwise the same.
+MANIFEST=app/AndroidManifest.xml
+if $PLAY; then
+  MANIFEST=out/AndroidManifest.xml
+  grep -v 'android.permission.REQUEST_INSTALL_PACKAGES' app/AndroidManifest.xml > "$MANIFEST"
+fi
 "$BT/aapt2" compile --dir app/res -o out/res.zip
 # Fonts uncompressed: Android reads them straight from the APK.
-"$BT/aapt2" link -o out/base.apk -I "$AJ" --manifest app/AndroidManifest.xml --java out/gen out/res.zip \
-  --min-sdk-version 26 --target-sdk-version 33 -A out/assets -0 ttf \
+"$BT/aapt2" link -o out/base.apk -I "$AJ" --manifest "$MANIFEST" --java out/gen out/res.zip \
+  --min-sdk-version 26 --target-sdk-version "$TARGET" -A out/assets -0 ttf \
   --version-code "${BTV_VERSION_CODE:-1}" --version-name "${BTV_VERSION_NAME:-1.0}"
 # Windows aapt2 packs assets with backslash separators ("assets/symbols\x.png") and Android
 # cannot find them: the home screen loses its icons and fonts. Rename the zip entries to "/".
@@ -169,5 +193,39 @@ if command -v zip >/dev/null; then (cd out && zip -qj base.apk classes.dex)
 else "${JAVA_HOME:+$JAVA_HOME/bin/}jar" -u -M -f out/base.apk -C out classes.dex; fi # Git Bash has no zip
 "$BT/zipalign" -f -p 4 out/base.apk out/aligned.apk
 
-sign out/aligned.apk BeyondTV.apk
-echo "Built BeyondTV.apk ($(du -h BeyondTV.apk | cut -f1)). Install: adb install -r BeyondTV.apk"
+if ! $PLAY; then
+  sign out/aligned.apk BeyondTV.apk
+  echo "Built BeyondTV.apk ($(du -h BeyondTV.apk | cut -f1)). Install: adb install -r BeyondTV.apk"
+  exit 0
+fi
+
+# --- Google Play (ADR 0094): the same build as an app bundle. aapt2 links the resources again in protobuf form,
+# bundletool lays them out as the base module, and the bundle is signed with the same key (the upload key).
+sign out/aligned.apk BeyondTV-play.apk
+if "$BT/aapt2" dump permissions BeyondTV-play.apk | grep -q 'REQUEST_INSTALL_PACKAGES'; then
+  echo "The Play build asks to install apps: Play refuses that for an app that isn't a store (ADR 0094)." >&2; exit 1
+fi
+BUNDLETOOL_VERSION=1.17.2
+BUNDLETOOL="${BUNDLETOOL:-$HOME/.cache/beyondtv/bundletool-$BUNDLETOOL_VERSION.jar}"
+if [ ! -f "$BUNDLETOOL" ]; then
+  mkdir -p "$(dirname "$BUNDLETOOL")"
+  curl -fsSL -o "$BUNDLETOOL.part" \
+    "https://github.com/google/bundletool/releases/download/$BUNDLETOOL_VERSION/bundletool-all-$BUNDLETOOL_VERSION.jar"
+  mv "$BUNDLETOOL.part" "$BUNDLETOOL"
+fi
+JAVA="${JAVA_HOME:+$JAVA_HOME/bin/}java"
+rm -rf out/play && mkdir -p out/play/base/manifest out/play/base/dex
+"$BT/aapt2" link --proto-format -o out/play/proto.zip -I "$AJ" --manifest "$MANIFEST" out/res.zip \
+  --min-sdk-version 26 --target-sdk-version "$TARGET" -A out/assets \
+  --version-code "${BTV_VERSION_CODE:-1}" --version-name "${BTV_VERSION_NAME:-1.0}"
+(cd out/play/base && unzip -q ../proto.zip && mv AndroidManifest.xml manifest/)
+cp out/classes.dex out/play/base/dex/
+(cd out/play/base && zip -qr ../base.zip .)
+# Fonts stay uncompressed in the APKs Play makes, as in ours: Android reads them straight from the file.
+printf '%s\n' '{"compression": {"uncompressedGlob": ["assets/fonts/**"]}}' > out/play/config.json
+rm -f BeyondTV.aab
+"$JAVA" -jar "$BUNDLETOOL" build-bundle --modules=out/play/base.zip --config=out/play/config.json --output=BeyondTV.aab
+"$JAVA" -jar "$BUNDLETOOL" validate --bundle=BeyondTV.aab >/dev/null
+"${JAVA_HOME:+$JAVA_HOME/bin/}jarsigner" -keystore beyondtv.keystore -storepass beyondtv -keypass beyondtv \
+  -sigalg SHA256withRSA -digestalg SHA-256 BeyondTV.aab beyondtv >/dev/null
+echo "Built BeyondTV.aab ($(du -h BeyondTV.aab | cut -f1)) for the Play Console, and BeyondTV-play.apk to try with adb."

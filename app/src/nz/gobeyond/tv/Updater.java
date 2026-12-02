@@ -57,6 +57,7 @@ final class Updater {
 
     /** From the home screen: schedules a look when the last one was a while ago, and says when an update went in. */
     static void maybeCheck(Context c) {
+        if (Config.PLAY) return;   // Google Play updates the Play build itself (ADR 0094)
         if (System.currentTimeMillis() - stamp(c, "checked").lastModified() > EVERY) {
             ModeJob.schedule(c, ModeJob.UPDATE, "", 30_000);
         }
@@ -79,11 +80,13 @@ final class Updater {
      * Most TVs sleep rather than switch off, so waking is when somebody is about to see the home screen.
      */
     static void onStart(Context c) {
+        if (Config.PLAY) return;   // Google Play updates the Play build itself (ADR 0094)
         ModeJob.schedule(c, ModeJob.UPDATE, "", 15_000);
     }
 
     /** Settings > Updates > Check now: looks straight away. */
     static void checkSoon(Context c) {
+        if (Config.PLAY) return;   // Google Play updates the Play build itself (ADR 0094)
         try {
             if (!dir(c).isDirectory()) dir(c).mkdirs();
             touch(stamp(c, "asked-check"));
@@ -97,6 +100,7 @@ final class Updater {
     static boolean auto(Context c) { return stamp(c, "auto").exists(); }
 
     static void setAuto(Context c, boolean on) {
+        if (Config.PLAY) return;
         File f = stamp(c, "auto");
         try {
             if (!on) { f.delete(); return; }
@@ -119,6 +123,7 @@ final class Updater {
 
     /** For Settings > Updates: one line on where things stand. */
     static String status(Context c) {
+        if (Config.PLAY) return Ui.tr("Pelo Google Play", "Through Google Play");
         long checked = stamp(c, "checked").lastModified(), asked = stamp(c, "asked-check").lastModified();
         if (apk(c).isFile()) {
             if (!canInstall(c))
@@ -145,6 +150,7 @@ final class Updater {
 
     /** In a background job (main process). */
     static void checkNow(Context c) throws Exception {
+        if (Config.PLAY) return;   // Google Play updates the Play build itself (ADR 0094)
         try {
             look(c);
             stamp(c, "error").delete();
