@@ -114,7 +114,7 @@ var I18N = (function () {
     "Learn chess": "Schach lernen",
     "Step by step: every piece, every rule, then a game with a coach.": "Schritt für Schritt: jede Figur, jede Regel, dann eine Partie mit Trainer.",
     "Lessons done: {n} of {m}": "Lektionen geschafft: {n} von {m}",
-    // Steady streams (livetv.js, ADR 0084)
+    // Steady streams (livetv.js, ADR 0085)
     "Just a moment, getting the picture going": "Einen Moment, das Bild kommt gleich",
     "Trying a smoother stream": "Wir versuchen einen ruhigeren Stream",
     "This channel isn't coming through well right now. Press ▲ or ▼ for another one.": "Dieser Sender kommt gerade nicht gut durch. Drück ▲ oder ▼ für einen anderen.",
@@ -1173,7 +1173,7 @@ var I18N = (function () {
     "Learn chess": "Учимся шахматам",
     "Step by step: every piece, every rule, then a game with a coach.": "Шаг за шагом: каждая фигура, каждое правило, потом партия с тренером.",
     "Lessons done: {n} of {m}": "Пройдено уроков: {n} из {m}",
-    // Steady streams (livetv.js, ADR 0084)
+    // Steady streams (livetv.js, ADR 0085)
     "Just a moment, getting the picture going": "Секунду, загружаем картинку",
     "Trying a smoother stream": "Пробуем более стабильный поток",
     "This channel isn't coming through well right now. Press ▲ or ▼ for another one.": "Этот канал сейчас плохо идёт. Нажмите ▲ или ▼, чтобы выбрать другой.",

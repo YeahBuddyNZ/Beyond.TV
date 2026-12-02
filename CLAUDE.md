@@ -63,8 +63,8 @@ your own (below) when they want their city baked in or the picks.
    Security → Local Network.
 7. **Tell them what the switch does** before they make it: the home screen and screensaver change, a short list of
    promo apps is turned off (never uninstalled), and *Original* brings it all back. On TCL, the remote's Netflix,
-   YouTube and Prime buttons keep working through a small accessibility service that only reads those buttons
-   (*Beyond™ TV* → *Remote Buttons* picks what each opens); *Original* turns it off.
+   YouTube and Prime buttons keep working through a small helper app (Beyond TV Remote Buttons) that only reads those buttons
+   (*Beyond™ TV* → *Remote Buttons* picks what each opens); *Original* turns it off and removes it.
 8. **They switch on the TV:** *Beyond™ TV* → *Home Screen* → *Beyond™ TV*. The app uses the TV's own ADB on
    127.0.0.1 with its own key, so the TV asks once more to allow debugging. Don't switch modes from the computer.
    If the TV's Wi-Fi was saved during its first setup, the switch stops before changing anything and asks them to
@@ -145,7 +145,7 @@ Moved to `docs/history/sections.md` (section "Adapting it to another TV"). Read 
   isn't obvious.
 - Settings come from `config.properties` through the generated `out/gen/nz/gobeyond/tv/Config.java` (never edit that).
   What the person changes on the TV (`Prefs`: Home Settings, Shelf, Remote Buttons) wins over those first values.
-- The remote's app buttons (`RemoteKeys`, `RemoteKeyService`) use each brand's key codes: they run only on TCL, Full rule, read before changing this area: `docs/history/rules.md`, "The remote's app buttons".
+- The remote's app buttons (`RemoteKeyCodes`, `RemoteKeys`, `RemoteButtons`, the separate app in `keys/`) use each brand's key codes. Never put an accessibility service in Beyond TV itself: Play Protect blocks it (ADR 0084). They run only on TCL, Full rule, read before changing this area: `docs/history/rules.md`, "The remote's app buttons".
 - The daily check-in (`Checkin.java`, `web/checkin.js`) posts to Beyond Family's `/api/tv/checkin`: a made-up id, the
   city to 0.1 degrees, make, model, versions, mode, open and crash counts, the last 20 errors. Never what anybody
   watches. Home Settings > Help fix problems turns it off and posts `/tv/checkin/forget`. Anything new it sends goes

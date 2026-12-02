@@ -1,4 +1,4 @@
-# 0084. Steady Live TV: the player watches for stalls, tries again, then tries the channel's other streams
+# 0085. Steady Live TV: the player watches for stalls, tries again, then tries the channel's other streams
 
 - Status: Accepted
 - Date: 02/12/2026

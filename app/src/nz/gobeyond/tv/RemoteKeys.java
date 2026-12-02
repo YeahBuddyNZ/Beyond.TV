@@ -3,15 +3,14 @@ package nz.gobeyond.tv;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.os.Build;
-import android.view.InputDevice;
 import android.view.KeyEvent;
 
 /**
  * The remote's app buttons on TCL TVs. The stock home screen opens the apps for Netflix, YouTube and Prime (and TCL
  * Channel); with it off, the keys still arrive, so we open the app the person picked (Settings > Remote Buttons).
  * Disney and Globoplay are opened by the system itself, so they are not listed. The YouTube button (BUTTON_3) never
- * reaches an app's window; only the accessibility service's key filter (RemoteKeyService) sees it.
+ * reaches an app's window; only the key filter in the Remote Buttons app (RemoteButtons, ADR 0084) sees it. This class
+ * answers the keys while the home screen itself is in front.
  * On Vestel TVs and Formovie (Xiaomi) projectors only the Netflix button is ours: the system opens Netflix itself (a
  * global key, after the filter).
  * On KTC TVs (NextStar) only the Tabii button is ours, a global key too: the TV's hot-key receiver opens Tabii with it.
@@ -20,43 +19,17 @@ import android.view.KeyEvent;
 final class RemoteKeys {
     private RemoteKeys() {}
 
-    /** Some TCL remotes (BT_RC833) send TCL's own YouTube key instead of BUTTON_3: the same button. */
-    private static final int KEY_YOUTUBE_TCL = 4065;
-
-    /**
-     * The key codes are the brand's own: on other brands they can be other buttons, so nothing here runs there.
-     * Vestel builds TVs sold under other brands (F&U...), so BRAND varies: check the maker too.
-     */
-    static final boolean TCL = is("TCL"), VESTEL = is("Vestel"), KTC = is("KTC"), SONY = is("Sony"), FORMOVIE = is("Formovie");
-    /** Brands whose Netflix button is STEM_1, a global key (MediaTek): only that button is ours. */
-    static final boolean STEM_NETFLIX = VESTEL || FORMOVIE;
+    static final boolean TCL = RemoteKeyCodes.TCL, VESTEL = RemoteKeyCodes.VESTEL, KTC = RemoteKeyCodes.KTC,
+            SONY = RemoteKeyCodes.SONY, FORMOVIE = RemoteKeyCodes.FORMOVIE, STEM_NETFLIX = RemoteKeyCodes.STEM_NETFLIX;
 
     static boolean supported() {
-        return TCL || STEM_NETFLIX || KTC || SONY;
-    }
-
-    private static boolean is(String maker) {
-        return maker.equalsIgnoreCase(Build.MANUFACTURER) || maker.equalsIgnoreCase(Build.BRAND);
+        return RemoteKeyCodes.supported();
     }
 
     /** Opens the app for this key on its first press. True if the key is ours and in use (it is then consumed). */
     static boolean onKey(Context c, KeyEvent e) {
-        if (!supported()) return false;
-        // BUTTON_3 is also a game controller's button: keys from a gamepad or a joystick are left alone.
-        int source = e.getSource();
-        if ((source & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD
-                || (source & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK) return false;
-        int keyCode = e.getKeyCode() == KEY_YOUTUBE_TCL ? Prefs.KEY_YOUTUBE : e.getKeyCode();
-        // Sony sends BUTTON_9 for five app buttons (BUTTON_4 for Netflix): only the scan code tells them apart.
-        // BUTTON_4 is only ever Netflix, so older remotes with another scan code for it still count (ADR 0081).
-        if (SONY && keyCode == KeyEvent.KEYCODE_BUTTON_4) {
-            keyCode = Prefs.KEY_SONY_NETFLIX;
-        } else if (SONY && keyCode == KeyEvent.KEYCODE_BUTTON_9) {
-            keyCode = Prefs.SONY_KEY + e.getScanCode();
-        }
-        boolean ours = false;
-        for (int key : Prefs.KEYS) ours |= key == keyCode;
-        if (!ours) return false;
+        int keyCode = RemoteKeyCodes.of(e);
+        if (keyCode == 0) return false;
         String pkg = Prefs.keyApp(keyCode);
         if (pkg.isEmpty()) return false;   // "Nothing": the key goes on as if we weren't here
         Intent intent = launchIntent(c.getPackageManager(), pkg);

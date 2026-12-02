@@ -12,9 +12,9 @@ name: Android APK
 
 on:
   push:
-    paths: ["app/**", "tests/**", "build.sh", "config.example.properties", ".github/workflows/android.yml", "docs/whats-new.json", "web/whatsnew.js"]
+    paths: ["app/**", "keys/**", "tests/**", "build.sh", "config.example.properties", ".github/workflows/android.yml", "docs/whats-new.json", "web/whatsnew.js"]
   pull_request:
-    paths: ["app/**", "tests/**", "build.sh", "config.example.properties", ".github/workflows/android.yml", "docs/whats-new.json", "web/whatsnew.js"]
+    paths: ["app/**", "keys/**", "tests/**", "build.sh", "config.example.properties", ".github/workflows/android.yml", "docs/whats-new.json", "web/whatsnew.js"]
   workflow_dispatch:
 
 permissions:

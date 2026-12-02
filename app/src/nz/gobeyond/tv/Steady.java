@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Keeping a Live TV channel's picture going (ADR 0084). The player says how it's doing ("playing", "buffering",
+ * Keeping a Live TV channel's picture going (ADR 0085). The player says how it's doing ("playing", "buffering",
  * "error", "ended", and "tick" once a second); step says what to do: "" nothing, "calm" hide the note, "wait" show
  * "just a moment", "nudge" load the same stream again (a fresh start often clears a stall), "next" try the channel's
  * next stream, "lost" none of them would play. A stall of 3 seconds shows the note; 10 seconds nudges once, and if it

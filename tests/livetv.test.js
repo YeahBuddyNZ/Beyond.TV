@@ -165,7 +165,7 @@ check('else the first channel', line[L.startAt(line, 'gone', 'gone')].kind === '
 // The remote's number and channel keys
 check('number keys', L.digit(48) === 0 && L.digit(57) === 9 && L.digit(101) === 5 && L.digit(13) === -1);
 check('channel keys', L.channelKey(33) === 1 && L.channelKey(427) === 1 && L.channelKey(34) === -1 && L.channelKey(428) === -1 && L.channelKey(38) === 0);
-// Steady streams (ADR 0084): backups from now.json, tried in order, and when to try them
+// Steady streams (ADR 0085): backups from now.json, tried in order, and when to try them
 var sa = {at: '2026-11-21T09:30:00Z', channels: {}};
 sa.channels[L.NEWS[0].youtube] = {video: 'abcdefghijk', also: ['bcdefghijkl', 'abcdefghijk', 'bad', 'cdefghijklm', 'defghijklmn']};
 var steadyAir = L.onAir(L.NEWS, sa, t)[0];

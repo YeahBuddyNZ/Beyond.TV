@@ -119,7 +119,7 @@ var LiveTV = (function () {
         if (typeof n.title === 'string' && n.title) copy.now = n.title.slice(0, 120);
         var nx = n.next, nAt = nx && typeof nx.at === 'string' ? Date.parse(nx.at) : NaN;
         if (nx && typeof nx.title === 'string' && nx.title && !isNaN(nAt)) copy.next = {title: nx.title.slice(0, 120), at: nAt};
-        // The channel's other live streams, to fall back to when this one keeps stalling (ADR 0084).
+        // The channel's other live streams, to fall back to when this one keeps stalling (ADR 0085).
         var also = [];
         if (isList(n.also)) for (var j = 0; j < n.also.length && also.length < 2; j++) {
           if (VIDEO.test(n.also[j] || '') && n.also[j] !== n.video) also.push(n.also[j]);
@@ -294,7 +294,7 @@ var LiveTV = (function () {
   function step(i, by, n) { return n ? ((i + by) % n + n) % n : 0; }
 
   /**
-   * The streams a channel can play, best first (ADR 0084): the video it streams now, its other live streams, then
+   * The streams a channel can play, best first (ADR 0085): the video it streams now, its other live streams, then
    * YouTube's own pick for the channel. A mix is one stream: its videos in turn.
    */
   function streamsOf(c) {
@@ -326,7 +326,7 @@ var LiveTV = (function () {
 
   /** The channel's own logo, kept on our website beside the list (ours for a mix). */
   /**
-   * Keeping the picture going (ADR 0084). The player says how it's doing ('playing', 'buffering', 'error', and 'tick'
+   * Keeping the picture going (ADR 0085). The player says how it's doing ('playing', 'buffering', 'error', and 'tick'
    * once a second); this says what to do: '' nothing, 'calm' hide the note, 'wait' show "just a moment", 'nudge' load
    * the same stream again (a fresh start often clears a stall), 'next' try the channel's next stream, 'lost' none of
    * them would play. A stall of 3 seconds shows the note; 10 seconds nudges once, and if it still won't go it moves on;

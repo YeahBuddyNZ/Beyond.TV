@@ -91,7 +91,7 @@ public class LiveTvActivity extends Activity {
     /** The line-up's order: our NZ mixes, then featured, world news, the rest, kids. */
     static final String[] GROUPS = {"nz", "featured", "news", "more", "kids"};
     // Fields of a channel. A mix has no YT, its official channels in MIX (comma separated) and its videos in VIDEOS.
-    // ALSO: the channel's other live streams, comma separated, to fall back to (ADR 0084).
+    // ALSO: the channel's other live streams, comma separated, to fall back to (ADR 0085).
     static final int ID = 0, NAME = 1, FROM = 2, YT = 3, GROUP = 4, COLOUR = 5, VIDEO = 6, NOW = 7, NEXT = 8, NEXT_AT = 9,
             MIX = 10, VIDEOS = 11, ALSO = 12, FIELDS = 13;
     /** How long after the last number key the TV goes to that channel. */
@@ -179,7 +179,7 @@ public class LiveTvActivity extends Activity {
     /** What is loaded full screen here (null when nothing is); away: a channel went to the YouTube app or an app opened. */
     private String playing;
     private boolean away;
-    /** Keeping the picture going (ADR 0084): the channel being watched, its streams, the rules, and the note on screen. */
+    /** Keeping the picture going (ADR 0085): the channel being watched, its streams, the rules, and the note on screen. */
     private String[] steadyOn;
     private Steady steady;
     private int streams, loads;
@@ -1071,7 +1071,7 @@ public class LiveTvActivity extends Activity {
     private static final String ORIGIN = "https://yeahbuddynz.github.io";
 
     /**
-     * The streams a channel can play, best first (ADR 0084): the video it streams now, its other live streams, then
+     * The streams a channel can play, best first (ADR 0085): the video it streams now, its other live streams, then
      * YouTube's own pick for the channel. A mix is one stream: its videos in turn.
      */
     static List<String> streamsOf(String[] c) {
@@ -1431,7 +1431,7 @@ public class LiveTvActivity extends Activity {
                 String v = n == null ? "" : n.optString("video", "");
                 if (!VIDEO_ID.matcher(v).matches()) continue;
                 copy[VIDEO] = v;
-                // The channel's other live streams, to fall back to when this one keeps stalling (ADR 0084).
+                // The channel's other live streams, to fall back to when this one keeps stalling (ADR 0085).
                 JSONArray also = n.optJSONArray("also");
                 StringBuilder backups = new StringBuilder();
                 for (int j = 0, got = 0; also != null && j < also.length() && got < 2; j++) {

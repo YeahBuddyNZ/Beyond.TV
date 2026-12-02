@@ -1,6 +1,6 @@
 package nz.gobeyond.tv;
 
-/** Steady.java, the same cases as the steady streams part of tests/livetv.test.js (ADR 0084). */
+/** Steady.java, the same cases as the steady streams part of tests/livetv.test.js (ADR 0085). */
 public class SteadyTest {
     private static int failed, passed;
 
