@@ -2,6 +2,15 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "freeview",
+      "date": "2026-12-02",
+      "en": ["Freeview, no aerial needed", "TVNZ 1, TVNZ 2, Three and the rest are on Live TV at their own numbers. Press 1 for TVNZ 1"],
+      "pt": ["Freeview, sem antena", "TVNZ 1, TVNZ 2, Three e os outros estão na TV ao vivo nos seus números. Aperte 1 para a TVNZ 1"],
+      "es": ["Freeview, sin antena", "TVNZ 1, TVNZ 2, Three y los demás están en TV en vivo con sus números. Pulsa 1 para TVNZ 1"],
+      "de": ["Freeview, ohne Antenne", "TVNZ 1, TVNZ 2, Three und die anderen sind im Live-TV auf ihren eigenen Nummern. Drück 1 für TVNZ 1"],
+      "ru": ["Freeview без антенны", "TVNZ 1, TVNZ 2, Three и остальные в прямом эфире на своих номерах. Нажмите 1 для TVNZ 1"]
+    },
+    {
       "id": "christmas",
       "date": "2026-12-01",
       "en": ["Christmas on your TV", "Sleeps till Christmas, fairy lights and a Christmas tree in the Light show"],
