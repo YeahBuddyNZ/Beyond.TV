@@ -33,8 +33,17 @@ public class DesignActivity extends Activity {
     private static final long OPEN_FOR = 20 * 60_000L;
 
     private final Handler main = new Handler(Looper.getMainLooper());
+    /** Opened from Getting started (ADR 0093): the code goes through gobeyond.nz/tv/design, then back to Getting started. */
+    static final String EXTRA_SETUP = "setup";
+    static final String WEB = "https://gobeyond.nz/tv/design";
     private PhotoDrop drop;
+    private boolean setup;
     private TextView status;
+
+    /** From Getting started: the result is RESULT_OK once a design arrives. */
+    static void openForSetup(Activity a, int request) {
+        a.startActivityForResult(new Intent(a, DesignActivity.class).putExtra(EXTRA_SETUP, true), request);
+    }
 
     static void open(Context c) {
         c.startActivity(new Intent(c, DesignActivity.class));
@@ -44,6 +53,7 @@ public class DesignActivity extends Activity {
         super.onCreate(savedInstanceState);
         Watchdog.install(this);
         Ui.init(this);
+        setup = getIntent().getBooleanExtra(EXTRA_SETUP, false);
         float k = getResources().getDisplayMetrics().widthPixels / 1920f;
         String code = String.format(Locale.ROOT, "%04d", new SecureRandom().nextInt(10000));
         String address = PhotoDrop.address();
@@ -81,6 +91,9 @@ public class DesignActivity extends Activity {
                 ? Ui.tr("A TV não está na rede de casa agora. Ligue o Wi-Fi e tente de novo.",
                         "The TV isn't on your home network right now. Check the Wi-Fi and try again.",
                         "La TV no está en la red de casa ahora. Revisa el Wi-Fi y vuelve a intentarlo.")
+                : setup ? Ui.tr("1. Aponte a câmera do celular para o código.\n2. Já fez o seu em gobeyond.nz? Ele aparece. Se não, faça agora.\n3. Toque em Enviar para a TV.",
+                        "1. Point your phone's camera at the code.\n2. Designed yours on gobeyond.nz? It's there. If not, do it now.\n3. Tap Send to my TV.",
+                        "1. Apunta la cámara del móvil al código.\n2. ¿Hiciste el tuyo en gobeyond.nz? Ahí está. Si no, hazlo ahora.\n3. Toca Enviar a la TV.")
                 : Ui.tr("1. Aponte a câmera do celular para o código.\n2. Arrume seus apps e escolha o visual.\n3. Toque em Enviar para a TV.",
                         "1. Point your phone's camera at the code.\n2. Tidy your apps and pick a look.\n3. Tap Send to my TV.",
                         "1. Apunta la cámara del móvil al código.\n2. Ordena tus apps y elige el aspecto.\n3. Toca Enviar a la TV.");
@@ -88,7 +101,8 @@ public class DesignActivity extends Activity {
         how.setLineSpacing(14 * k, 1);
         how.setPadding(0, Math.round(30 * k), 0, 0);
         words.addView(how, new LinearLayout.LayoutParams(-1, -2));
-        String url = address == null || drop == null ? null : "http://" + address + ":" + drop.port() + "/?c=" + code;
+        String local = address == null || drop == null ? null : "http://" + address + ":" + drop.port() + "/?c=" + code;
+        String url = local == null || !setup ? local : WEB + "?to=" + java.net.URLEncoder.encode(local);
         if (url != null) {
             TextView typed = left(FeedbackActivity.text(this, Ui.tr("Ou abra ", "Or open ", "O abre ") + address + ":" + drop.port()
                     + Ui.tr(" e digite ", " and type ", " y escribe ") + code, Ui.regular, 30 * k, 0xA6FFFFFF));
@@ -140,10 +154,14 @@ public class DesignActivity extends Activity {
         Set<String> on = new LinkedHashSet<>();
         for (String pkg : HomeApps.shelfPackages(c)) if (HomeApps.launchIntent(pm, pkg) != null) on.add(pkg);
         List<String[]> candidates = HomeApps.shelfCandidates(c), apps = new ArrayList<>();
-        for (String pkg : on) for (String[] a : candidates) if (a[0].equals(pkg)) { apps.add(a); break; }
-        for (String[] a : candidates) if (!on.contains(a[0])) apps.add(a);
+        for (String pkg : on) for (String[] a : candidates) if (a[0].equals(pkg)) { apps.add(keyed(a)); break; }
+        for (String[] a : candidates) if (!on.contains(a[0])) apps.add(keyed(a));
         return PhoneDesign.state(Prefs.theme(), Prefs.screensaver(), Prefs.city(), Prefs.weather(), Prefs.kupu(), Prefs.festive(),
                 Prefs.sounds(), towns(), apps, on, HomeApps.MAX_SHELF, "");
+    }
+
+    private static String[] keyed(String[] app) {
+        return new String[] {app[0], app[1], PhoneDesign.keyOf(app[0], app[1])};
     }
 
     /** On the UI thread: the phone's choices, then home to see them. */
@@ -163,7 +181,8 @@ public class DesignActivity extends Activity {
         status.setText("✓  " + Ui.tr("Pronto! Sua tela inicial mudou.", "Done! Your home screen has changed.", "¡Listo! Tu pantalla de inicio ha cambiado."));
         main.postDelayed(() -> {
             if (isFinishing()) return;
-            startActivity(new Intent(this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
+            if (setup) setResult(RESULT_OK);
+            else startActivity(new Intent(this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
             finish();
         }, 2500);
     }

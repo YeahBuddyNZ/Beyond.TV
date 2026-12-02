@@ -2,6 +2,15 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "design-before-you-have-it",
+      "date": "2026-12-03",
+      "en": ["Design it before you have it", "Pick your apps and look at gobeyond.nz/tv/design, then scan the code when the TV first starts"],
+      "pt": ["Monte antes de ter", "Escolha apps e visual em gobeyond.nz/tv/design e escaneie o código na primeira vez da TV"],
+      "es": ["Diséñala antes de tenerla", "Elige apps y aspecto en gobeyond.nz/tv/design y escanea el código al encender la TV"],
+      "de": ["Vorher gestalten", "Apps und Aussehen auf gobeyond.nz/tv/design wählen, beim ersten Start den Code scannen"],
+      "ru": ["Настройте заранее", "Выберите приложения и вид на gobeyond.nz/tv/design и отсканируйте код при первом запуске"]
+    },
+    {
       "id": "set-up-from-phone",
       "date": "2026-12-03",
       "en": ["Set up from your phone", "Scan the code in Settings, pick your apps, look and screensaver on your phone, and send it to the TV"],

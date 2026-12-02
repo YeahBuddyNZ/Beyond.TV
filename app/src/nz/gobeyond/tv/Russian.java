@@ -14,6 +14,8 @@ final class Russian {
     static String text(String english) {
         switch (english) {
             // Set up from your phone (ADR 0092)
+            case "Use my phone": return "С телефона";
+            case "1. Point your phone's camera at the code.\n2. Designed yours on gobeyond.nz? It's there. If not, do it now.\n3. Tap Send to my TV.": return "1. Наведите камеру телефона на код.\n2. Уже собрали свой на gobeyond.nz? Он там. Если нет, сделайте сейчас.\n3. Нажмите «Отправить на телевизор».";
             case "Set up from your phone": return "Настроить с телефона";
             case "Set up from your phone, with a code to scan": return "Настроить с телефона, по коду";
             case "Easy": return "Просто";

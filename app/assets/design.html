@@ -119,6 +119,7 @@
   <section id="done" class="hide">
     <h2>Sent! Have a look at your TV.</h2>
     <p>Your home screen has changed. To change it again, open Beyond™ TV, Set up from your phone, and scan the new code.</p>
+    <p class="hide" id="missing"></p>
   </section>
 
   <p class="small" id="note" role="status"></p>
@@ -155,8 +156,10 @@
         t.appendChild(o);
       });
       t.value = j.town || towns[0];
+      var missing = fromWeb();
       draw();
       show('edit');
+      if (missing) send(missing);
     }).catch(function (e) {
       show('code');
       if (e.message === 'code') note("That code didn't match. Check the numbers on the TV.");
@@ -255,7 +258,40 @@
   });
   $('town').onchange = draw;
 
-  $('send').onclick = function () {
+  // A design made on gobeyond.nz/tv/design arrives after the # (it never leaves the phone and the TV).
+  var NAMES = {netflix: 'Netflix', youtube: 'YouTube', prime: 'Prime Video', disney: 'Disney+', appletv: 'Apple TV',
+    paramount: 'Paramount+', spotify: 'Spotify', tvnz: 'TVNZ+', threenow: 'ThreeNow', neon: 'Neon', skygo: 'Sky Go',
+    skysportnow: 'Sky Sport Now', freeview: 'Freeview', plex: 'Plex'};
+  function fromWeb() {
+    var h = new URLSearchParams(location.hash.slice(1));
+    if (!h.toString()) return null;
+    if (history.replaceState) history.replaceState(null, '', location.pathname + location.search);
+    if (['auto', 'light', 'dark'].indexOf(h.get('theme')) >= 0) s.theme = h.get('theme');
+    if (['auto', 'art', 'photos', 'family'].indexOf(h.get('saver')) >= 0) s.saver = h.get('saver');
+    var town = h.get('town');
+    if (town && s.towns.indexOf(town) >= 0) $('town').value = town;
+    ['weather', 'kupu', 'festive', 'sounds'].forEach(function (k) {
+      if (h.get(k) === '1') s[k] = true;
+      else if (h.get(k) === '0') s[k] = false;
+    });
+    var keys = (h.get('apps') || '').split(',').filter(function (k) { return NAMES[k]; });
+    var picked = [], missing = [];
+    keys.forEach(function (k) {
+      var found = null;
+      s.apps.forEach(function (a) { if (!found && a.key === k && picked.indexOf(a) < 0) found = a; });
+      if (found && picked.length < s.most) picked.push(found);
+      else if (!found) missing.push(NAMES[k]);
+    });
+    if (picked.length) {
+      var rest = s.apps.filter(function (a) { return picked.indexOf(a) < 0; });
+      rest.forEach(function (a) { a.on = false; });
+      picked.forEach(function (a) { a.on = true; });
+      s.apps = picked.concat(rest);
+    }
+    return missing;
+  }
+
+  function send(missing) {
     var shelf = s.apps.filter(function (a) { return a.on; }).map(function (a) { return a.id; });
     if (!shelf.length) { note('Tick at least one app for the home screen.'); return; }
     var form = 'theme=' + s.theme + '&saver=' + s.saver + '&town=' + encodeURIComponent($('town').value)
@@ -264,10 +300,19 @@
     $('send').disabled = true;
     $('send').textContent = 'Sending…';
     fetch('/design?c=' + encodeURIComponent(code), { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: form })
-      .then(function (r) { if (!r.ok) throw new Error(); show('done'); })
+      .then(function (r) {
+        if (!r.ok) throw new Error();
+        show('done');
+        if (missing && missing.length) {
+          $('missing').textContent = 'Not on this TV yet: ' + missing.join(', ') + '. Install ' + (missing.length === 1 ? 'it' : 'them') + ' from the Play Store,'
+            + ' then add them in Beyond™ TV, Settings, Set up from your phone.';
+          $('missing').classList.remove('hide');
+        }
+      })
       .catch(function () { note("Couldn't reach the TV. Is Set up from your phone still open on it? Try again."); })
       .then(function () { $('send').disabled = false; $('send').textContent = 'Send to my TV'; });
-  };
+  }
+  $('send').onclick = function () { send(null); };
   $('go').onclick = function () { code = $('digits').value.replace(/\D/g, ''); load(); };
 
   if (code) load(); else show('code');

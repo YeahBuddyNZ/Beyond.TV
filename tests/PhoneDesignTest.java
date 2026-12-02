@@ -80,15 +80,24 @@ public class PhoneDesignTest {
 
         // What the phone is shown.
         List<String[]> apps = new ArrayList<>();
-        apps.add(new String[] {"com.netflix.ninja", "Netflix"});
+        apps.add(new String[] {"com.netflix.ninja", "Netflix", "netflix"});
         apps.add(new String[] {"x.y", "Say \"hi\" </script>"});
         String state = PhoneDesign.state("auto", "family", "Nelson", true, false, true, true, TOWNS, apps,
                 new HashSet<>(Arrays.asList("com.netflix.ninja")), 8, "");
         check("state has the look", state.contains("\"theme\":\"auto\"") && state.contains("\"saver\":\"family\""));
         check("state has the switches", state.contains("\"weather\":true") && state.contains("\"kupu\":false"));
-        check("state marks the shelf", state.contains("{\"id\":\"com.netflix.ninja\",\"name\":\"Netflix\",\"on\":true}")
+        check("state marks the shelf", state.contains("{\"id\":\"com.netflix.ninja\",\"name\":\"Netflix\",\"key\":\"netflix\",\"on\":true}")
                 && state.contains("\"on\":false"));
+        check("an app without a key has an empty one", state.contains("\"key\":\"\",\"on\":false"));
         check("state escapes quotes and tags", state.contains("Say \\\"hi\\\" \\u003c/script\\u003e"));
+
+        // Apps by name, as gobeyond.nz/tv/design calls them.
+        check("Netflix by its package", "netflix".equals(PhoneDesign.keyOf("com.netflix.ninja", "Netflix")));
+        check("TVNZ+ by its name", "tvnz".equals(PhoneDesign.keyOf("nz.co.tvnz.ondemand.tv", "TVNZ+")));
+        check("Prime Video by its name", "prime".equals(PhoneDesign.keyOf("com.amazon.amazonvideo.livingroom", "Prime Video")));
+        check("Sky Go, not Sky Sport Now", "skygo".equals(PhoneDesign.keyOf("nz.co.skygo", "Sky Go"))
+                && "skysportnow".equals(PhoneDesign.keyOf("com.sky.sportnow", "Sky Sport Now")));
+        check("an app the website doesn't offer", "".equals(PhoneDesign.keyOf("com.example.game", "Snake")));
 
         // The door.
         final List<String> applied = new ArrayList<>();
