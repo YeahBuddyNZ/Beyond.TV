@@ -1,5 +1,5 @@
 /*
- * Draws Beyond TV's own Christmas scenes (ADR 0088) as SVG and renders each to a JPEG in docs/art/christmas/, where
+ * Draws Beyond TV's own Christmas scenes (ADR 0089) as SVG and renders each to a JPEG in docs/art/christmas/, where
  * Art mode and the Christmas scenes screen (web/xmas.js) fetch them from GitHub Pages. It also writes
  * web/xmasscenes.js: where each scene's fairy lights, fire, sea and glow-worms are, so the TV can bring them to life
  * on top of the picture (twinkling lights, a flickering fire, falling snow) without redrawing the scene.
@@ -456,7 +456,7 @@ const SCENES = [beach, fireside, snow, kiwi];
     console.log('drew', sc.file, sc.lights.length, 'lights');
   }
   await browser.close();
-  const js = '/*\n * Made by tools/xmas_art.js (ADR 0088): never edit by hand, run the tool again. Where each Christmas scene\'s lights,\n' +
+  const js = '/*\n * Made by tools/xmas_art.js (ADR 0089): never edit by hand, run the tool again. Where each Christmas scene\'s lights,\n' +
     ' * fire, sea and glow-worms are, in 1920 x 1080, so web/xmas.js can bring the picture to life. Plain ES5.\n */\n' +
     'var XmasScenes = ' + JSON.stringify(meta) + ';\n';
   fs.writeFileSync(path.join(ROOT, 'web/xmasscenes.js'), js);

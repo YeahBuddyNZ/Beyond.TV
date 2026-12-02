@@ -588,7 +588,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         if (Family.linked(getContext())) lightButtons.add(HomeApps.action(HomeApps.MORNING, "morning", Ui.tr("Hoje", "Today", "Hoy"), "sunny"));
         // Our week, the Sunday family recap (ADR 0077): on Sundays, and Monday mornings for the week just gone.
         if (WeekRecap.button(java.util.Calendar.getInstance())) lightButtons.add(HomeApps.action(HomeApps.WEEK, "week", Ui.tr("Nossa semana", "Our week", "Nuestra semana"), "star"));
-        // Beyond™ Christmas (ADR 0088): scenes, Santa watch and the advent calendar, 1 to 26 December while Christmas
+        // Beyond™ Christmas (ADR 0089): scenes, Santa watch and the advent calendar, 1 to 26 December while Christmas
         // touches are on. Same rule as web/home.js (Festive.on): change one, change both.
         if (Prefs.festive() && Festive.season(System.currentTimeMillis())) lightButtons.add(HomeApps.action(HomeApps.XMAS, "xmas", Ui.tr("Natal", "Christmas", "Navidad"), "sparkles"));
         // Notes left from a phone in Beyond Family (ADR 0025): the button is there while any are up, and opens them big.

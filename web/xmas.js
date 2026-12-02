@@ -1,5 +1,5 @@
 /*
- * Beyond™ Christmas (ADR 0088): one screen for the season, from the Christmas button at the top of the home screen
+ * Beyond™ Christmas (ADR 0089): one screen for the season, from the Christmas button at the top of the home screen
  * (1 to 26 December, while Christmas touches are on, Festive.on). Three things on it, all with the remote:
  *
  * - Christmas scenes: our own pictures (tools/xmas_art.js, fetched from GitHub Pages like Art mode's) brought to life
@@ -615,7 +615,10 @@ var Xmas = (function () {
       }
       function words(sw, t) {
         var h = home(t);
-        box.now.textContent = sw.phase === 'ready' ? L(S_READY) : santaLine(sw, t);
+        var nowText = sw.phase === 'ready' ? L(S_READY) : santaLine(sw, t);
+        box.now.textContent = nowText;
+        // Long place names ("Delivering presents in Rio de Janeiro") go to two smaller lines rather than being cut.
+        box.now.className = 'xm-sval' + (nowText.length > 20 ? ' xm-long' : '');
         box.presents.textContent = sw.delivered.toLocaleString ? sw.delivered.toLocaleString(typeof I18N !== 'undefined' && I18N.locale ? I18N.locale() : undefined) : String(sw.delivered);
         box.house.textContent = t >= h ? L(S_BEEN) : h - t < HOUR ? L(S_NEAR) : fill(S_IN, until(h, t));
         box.sub.textContent = sw.phase === 'ready' ? fill(S_TAKEOFF, until(sw.leave, t)) : sw.phase === 'home' ? L(S_HOME) : L(S_LIVE);

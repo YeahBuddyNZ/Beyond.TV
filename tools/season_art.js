@@ -192,7 +192,7 @@ const HALLOWEEN = [
   },
 ];
 
-// Christmas is drawn by tools/xmas_art.js (ADR 0088): a Kiwi beach, a fireside, a snowy night and a kiwi in the bush.
+// Christmas is drawn by tools/xmas_art.js (ADR 0089): a Kiwi beach, a fireside, a snowy night and a kiwi in the bush.
 
 const SEASONS = [
   { id: 'halloween', from: '10-24', to: '11-01', art: HALLOWEEN },

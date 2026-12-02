@@ -89,7 +89,7 @@ final class HomeApps {
     static final int WHATS_NEW = 23;
     /** Our week, the Sunday family recap: points, chores, the week's photos and a thank you for Mum (web/week.js in TableActivity, ADR 0077). */
     static final int WEEK = 24;
-    /** Beyond™ Christmas: scenes, Santa watch and the advent calendar, 1 to 26 December (web/xmas.js in TableActivity, ADR 0088). */
+    /** Beyond™ Christmas: scenes, Santa watch and the advent calendar, 1 to 26 December (web/xmas.js in TableActivity, ADR 0089). */
     static final int XMAS = 25;
     /** Image size of each card (16:9; on screen it shows up to ~330 px wide). */
     static final int TILE_W = 384, TILE_H = 216;
