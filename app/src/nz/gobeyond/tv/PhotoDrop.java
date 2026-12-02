@@ -13,7 +13,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Family photos from a phone, straight to the TV over the house network (ADR 0061). Listens only while the Family
+ * Family photos from a phone, straight to the TV over the house network (ADR 0061), and Set up from your phone
+ * (ADR 0092, GET and POST /design, only when the screen's Sink has a design). Listens only while the Family
  * photos screen is open (PhotosActivity), only answers phones on the home network, and only with the screen's
  * four-number code; twenty wrong codes and it stops listening. Three things: the phone's page (GET /), who can be
  * named as an artist (GET /hello), and one photo at a time (POST /photo, the picture itself as the body, already made
@@ -24,10 +25,15 @@ final class PhotoDrop implements Runnable {
     interface Sink {
         boolean save(byte[] picture, boolean art, String by);
         String names();
+        /** Set up from your phone (ADR 0092): the home screen as it is now, as JSON; null where the screen has none. */
+        default String design() { return null; }
+        /** The phone's choices (PhoneDesign's form); false if nothing could be used. */
+        default boolean apply(String form) { return false; }
     }
 
     static final int PORT = 8096;
     static final int MOST_BYTES = 8 * 1024 * 1024;
+    static final int MOST_FORM = 16 * 1024;
     private static final int MOST_WRONG = 20;
 
     private final ServerSocket server;
@@ -138,6 +144,21 @@ final class PhotoDrop implements Runnable {
                 byte[] body = readBody(in, (int) length);
                 String by = param(query, "by");
                 boolean ok = body != null && sink.save(body, "art".equals(param(query, "kind")), by.length() > 24 ? by.substring(0, 24) : by);
+                answer(out, ok ? 200 : 400, "application/json", ("{\"ok\":" + ok + "}").getBytes(StandardCharsets.UTF_8));
+                return;
+            }
+            String design = sink.design();
+            if (design != null && "GET".equals(method) && "/design".equals(path)) {
+                answer(out, 200, "application/json", design.getBytes(StandardCharsets.UTF_8));
+                return;
+            }
+            if (design != null && "POST".equals(method) && "/design".equals(path)) {
+                if (length <= 0 || length > MOST_FORM) {
+                    answer(out, 413, "application/json", "{\"ok\":false,\"why\":\"size\"}".getBytes(StandardCharsets.UTF_8));
+                    return;
+                }
+                byte[] body = readBody(in, (int) length);
+                boolean ok = body != null && sink.apply(new String(body, StandardCharsets.UTF_8));
                 answer(out, ok ? 200 : 400, "application/json", ("{\"ok\":" + ok + "}").getBytes(StandardCharsets.UTF_8));
                 return;
             }

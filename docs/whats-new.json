@@ -2,6 +2,15 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "set-up-from-phone",
+      "date": "2026-12-03",
+      "en": ["Set up from your phone", "Scan the code in Settings, pick your apps, look and screensaver on your phone, and send it to the TV"],
+      "pt": ["Configure pelo celular", "Escaneie o código nos Ajustes, escolha apps, visual e protetor de tela no celular e envie para a TV"],
+      "es": ["Configura desde el móvil", "Escanea el código en Ajustes, elige apps, aspecto y salvapantallas en el móvil y envíalo a la TV"],
+      "de": ["Am Handy einrichten", "Code in den Einstellungen scannen, Apps und Aussehen am Handy wählen, an den Fernseher senden"],
+      "ru": ["Настройка с телефона", "Сканируйте код в настройках, выберите приложения, вид и заставку на телефоне и отправьте на ТВ"]
+    },
+    {
       "id": "why-slow",
       "date": "2026-12-02",
       "en": ["Why is it slow?", "Channels stuttering? Live TV's guide checks the Wi-Fi, speed and memory and says what helps"],

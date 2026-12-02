@@ -99,3 +99,4 @@ Each file is one decision: what we chose, why, and what it rules out. Short, pla
 | [0089](0089-beyond-christmas-scenes-santa-watch-advent.md) | Beyond™ Christmas: four NZ Christmas scenes we drew, Santa watch on Christmas Eve and an advent calendar, from the Christmas button |
 | [0090](0090-two-rows-of-buttons-live-tv-first.md) | Two rows of round buttons on the home screen (everyday ones along the top, newer ones under them) and Live TV always the first tile on the shelf |
 | [0091](0091-why-is-it-slow.md) | Why is it slow?: Live TV's guide checks the TV's Wi-Fi, speed, YouTube and memory, says what would help, and can free up memory or restart the TV |
+| [0092](0092-set-up-from-your-phone.md) | Set up from your phone: scan a code on the TV, pick the apps, look, screensaver and town on the phone, and Send to my TV |

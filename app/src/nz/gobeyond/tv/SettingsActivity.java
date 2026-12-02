@@ -130,11 +130,13 @@ public class SettingsActivity extends Activity {
 
     static final class SettingsView extends View implements Choreographer.FrameCallback {
         private static final int MAIN = 0, HOME_CHOICE = 1, HOME_SETTINGS = 2, REMOTE_KEYS = 3, PICKER = 4, SHELF_EDIT = 5, UPDATES = 6;
-        /** The main list: Home Screen, Screensaver, Home Settings, Shelf, Remote Buttons, Updates, TV Settings. */
-        private static final int MAIN_ROWS = 8, UPDATES_ROW = 5, FAMILY_ROW = 6;
+        /** The main list: Home Screen, Screensaver, Set up from your phone (ADR 0092), Home Settings, Shelf, Remote Buttons,
+         *  Updates, Beyond Family, TV Settings. */
+        private static final int MAIN_ROWS = 9, PHONE_ROW = 2, UPDATES_ROW = 6, FAMILY_ROW = 7;
         private static final float LIST_ROW_H = 62, LIST_ROW_GAP = 5;
         private static final int PICK_VISIBLE = 9;
-        private static final float LIST_X = 1000, LIST_R = 1824, LIST_TOP = 186, ROW_H = 74, ROW_GAP = 8, CHOICE_H = 104;
+        private static final float LIST_X = 1000, LIST_R = 1824, LIST_TOP = 186, ROW_H = 66, ROW_GAP = 8, CHOICE_H = 104;
+        // The main list's rows are 66 high since Set up from your phone made it nine (ADR 0092): it ends where eight of 74 did.
         private static final int AMBER = 0xFFFFC266, INK = 0xFF1C1C1E;
 
         private final SettingsActivity activity;
@@ -229,7 +231,10 @@ public class SettingsActivity extends Activity {
                                 : freeActive() ? "Beyond™ TV" : Ui.tr("Original", "Original");
                         return Ui.tr("Início, ", "Home Screen, ") + value;
                     }
-                    String[] names = {Ui.tr("Tela de Descanso, ver agora", "Screensaver, preview"), Ui.tr("Ajustes do Beyond™ TV", "Beyond™ TV Settings"),
+                    String[] names = {Ui.tr("Tela de Descanso, ver agora", "Screensaver, preview"),
+                            Ui.tr("Configure pelo celular, com um código para escanear", "Set up from your phone, with a code to scan",
+                                    "Configura desde el móvil, con un código para escanear"),
+                            Ui.tr("Ajustes do Beyond™ TV", "Beyond™ TV Settings"),
                             Ui.tr("Dock de apps", "App Dock"), Ui.tr("Botões do Controle", "Remote Buttons"),
                             Ui.tr("Atualizações, ", "Updates, ") + Updater.status(getContext()),
                             "Beyond Family, " + (Family.linked(getContext()) ? Family.homeName(getContext()) : Ui.tr("Ligar", "Link")),
@@ -402,10 +407,11 @@ public class SettingsActivity extends Activity {
             String busyText = busyText();
             String mode = freeActive() ? "Beyond™ TV" : Ui.tr("Original", "Original");
             String[] labels = {Ui.tr("Início", "Home Screen"), Ui.tr("Tela de Descanso", "Screensaver"),
+                    Ui.tr("Configure pelo celular", "Set up from your phone", "Configura desde el móvil"),
                     Ui.tr("Ajustes do Beyond™ TV", "Beyond™ TV Settings"), Ui.tr("Dock de apps", "App Dock"),
                     Ui.tr("Botões do Controle", "Remote Buttons"), Ui.tr("Atualizações", "Updates"), "Beyond Family",
                     Ui.tr("Ajustes da TV", "TV Settings")};
-            String[] values = {working ? "" : mode, Ui.tr("Ver agora", "Preview"), "", "", "",
+            String[] values = {working ? "" : mode, Ui.tr("Ver agora", "Preview"), Ui.tr("Fácil", "Easy", "Fácil"), "", "", "",
                     Updater.ready(getContext()) ? Ui.tr("Nova versão", "New version") : "",
                     Family.linked(getContext()) ? Family.homeName(getContext()) : Ui.tr("Ligar", "Link"), ""};
             for (int i = 0; i < MAIN_ROWS; i++) {
@@ -423,7 +429,7 @@ public class SettingsActivity extends Activity {
                     rowValue.setColor(blend(0xFF9E7BFF, 0xFF6135D6, f));
                     c.drawText(values[i], right - cw - 18 * k, base, rowValue);
                     Symbols.draw(getContext(), c, "chevron_right", right - cw / 2, rowRect.centerY(), 22 * k, blend(0x66FFFFFF, 0x991C1C1E, f));
-                } else if (i == FAMILY_ROW) {
+                } else if (i == FAMILY_ROW || i == PHONE_ROW) {
                     // Which household, or an invitation to link: the value before the chevron.
                     float cw = Symbols.width(getContext(), "chevron_right", 22 * k);
                     rowValue.setColor(blend(0x8CFFFFFF, 0x8C1C1C1E, f));
@@ -662,7 +668,7 @@ public class SettingsActivity extends Activity {
                                 focus = pickFor - 1;
                                 screen = REMOTE_KEYS;
                             } else {
-                                focus = screen == HOME_SETTINGS ? 2 : screen == SHELF_EDIT ? 3 : screen == REMOTE_KEYS ? 4
+                                focus = screen == HOME_SETTINGS ? 3 : screen == SHELF_EDIT ? 4 : screen == REMOTE_KEYS ? 5
                                         : screen == UPDATES ? UPDATES_ROW : 0;
                                 screen = MAIN;
                             }
@@ -1155,12 +1161,15 @@ public class SettingsActivity extends Activity {
             } else if (focus == 1) {
                 pause();
                 activity.showPreview();
-            } else if (focus == 2) {
+            } else if (focus == PHONE_ROW) {
+                DesignActivity.open(activity);
+                return;
+            } else if (focus == 3) {
                 screen = HOME_SETTINGS;
                 focus = 0;
-            } else if (focus == 3) {
-                openShelfEditor();
             } else if (focus == 4) {
+                openShelfEditor();
+            } else if (focus == 5) {
                 HomeMode.ensureRemoteService(c, 0);   // the buttons work from inside other apps through this service
                 loadApps();
                 screen = REMOTE_KEYS;
