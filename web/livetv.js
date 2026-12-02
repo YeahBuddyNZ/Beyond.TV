@@ -5,7 +5,7 @@
  * OK opens the guide over the picture and Back goes home. The line-up, in order, only with what this TV has:
  *  - in New Zealand, Freeview's channels at their own numbers (1 TVNZ 1, 2 TVNZ 2, 3 Three...), over the internet with no
  *    aerial (ADR 0085): a full screen card, OK opens the Freeview Streaming TV app (else TVNZ+ or ThreeNow, else helps get
- *    it), never played here;
+ *    it), never played here; each says what is on now and next, from Freeview's own guide (ADR 0087);
  *  - from 40, the TV's own aerial and the TVNZ+ and ThreeNow apps (a full screen card: OK opens the app, never played here);
  *  - NZ News, NZ Music, NZ Shows and NZ Sport: our own mix channels, made of the latest videos of official NZ YouTube
  *    channels (1News, RNZ, the artists' own channels, the All Blacks...), played one after another, picked by the clock
@@ -87,6 +87,11 @@ var LiveTV = (function () {
   var AFTER_FREEVIEW = 40;
   /** What the TV's app store finds the Freeview app by. */
   var FREEVIEW_APP = 'Freeview Streaming TV';
+  /**
+   * What's on Freeview now and next (ADR 0087): Freeview's own public TV guide, titles and start times only, written
+   * hourly beside the list by tools/freeview_guide.py. A guide older than this is not shown.
+   */
+  var GUIDE_URL = SITE + 'freeview.json', GUIDE_KEY = 'bt.live.fv', GUIDE_FOR = 36 * 3600 * 1000;
 
   /** Apps by what they are: [key, row, name on the tile, matches the app's title or id]. */
   var APPS = [
@@ -272,6 +277,34 @@ var LiveTV = (function () {
     for (var i = 0; i < rows.nz.length; i++) if (rows.nz[i].key === 'freeview') { e.app = rows.nz[i].app; e.via = 'Freeview'; }
     for (i = 0; !e.app && i < rows.nz.length; i++) if (f[4] && rows.nz[i].key === f[4]) { e.app = rows.nz[i].app; e.via = rows.nz[i].name; }
     return e;
+  }
+
+  /**
+   * One Freeview channel's now and next from the guide file ({at, channels: {id: [[start in seconds, title], ...]}}):
+   * {now, next: {title, at}}, empty when the guide is missing, too old or has nothing for it.
+   */
+  function guideOf(guide, id, at) {
+    var fresh = guide && guide.channels && typeof guide.at === 'string' && Math.abs(at - Date.parse(guide.at)) < GUIDE_FOR;
+    var l = fresh && Object.prototype.hasOwnProperty.call(guide.channels, id) ? guide.channels[id] : null, out = {now: '', next: null};
+    if (!isList(l)) return out;
+    for (var i = 0; i < l.length; i++) {
+      var x = l[i];
+      if (!isList(x) || typeof x[0] !== 'number' || typeof x[1] !== 'string' || !x[1]) continue;
+      if (x[0] * 1000 <= at) { out.now = x[1].slice(0, 120); out.next = null; }
+      else if (out.now && !out.next) out.next = {title: x[1].slice(0, 120), at: x[0] * 1000};
+    }
+    return out;
+  }
+
+  /** Gives each Freeview entry what the tiles, banner and corner show ({name, from, now, next}), from the guide. */
+  function withGuide(list, guide, at) {
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i];
+      if (e.kind !== 'freeview') continue;
+      var g = guideOf(guide, e.key.slice(3), at);
+      e.show = {name: e.name, from: 'Freeview ' + e.num, now: g.now, next: g.next};
+    }
+    return list;
   }
 
   /** The line-up without what was turned off; never empty while there is anything at all. */
@@ -472,7 +505,15 @@ var LiveTV = (function () {
    * guide}; the home screen gives what it knows about the TV.
    */
   function open(host) {
-    load(function (channels) { surf(host, channels); });
+    var channels = null, fvGuide = null, waiting = 2;
+    function one() { if (!--waiting) surf(host, channels, fvGuide); }
+    load(function (c) { channels = c; one(); });
+    if (!nz()) { one(); return; }
+    fetchJson(GUIDE_URL, function (g) {
+      if (g && g.channels && g.at) { try { localStorage.setItem(GUIDE_KEY, JSON.stringify(g)); } catch (e) {} }
+      fvGuide = g && g.channels && g.at ? g : read(GUIDE_KEY);
+      one();
+    });
   }
 
   /** A tile: a picture (or the name on a colour when there is none), the name under it, then what's on or where from. */
@@ -528,9 +569,10 @@ var LiveTV = (function () {
    * Live TV: the line-up, then straight into the channel last watched (or the one asked for). ctx is what the player,
    * the guide and Choose channels share: the full line-up, what is shown of it, and the player once it is open.
    */
-  function surf(host, channels) {
+  function surf(host, channels, fvGuide) {
     var kid = !!(window.Profiles && Profiles.kid());
-    var ctx = {host: host, kid: kid, channels: channels, full: lineup(channels, sources(host.apps), host.aerial, kid, nz()), player: null};
+    var ctx = {host: host, kid: kid, channels: channels, player: null,
+      full: withGuide(lineup(channels, sources(host.apps), host.aerial, kid, nz()), fvGuide, Date.now())};
     ctx.refresh = function () { ctx.list = shown(ctx.full, kid ? [] : offOf(read(OFF_KEY) || {}, who())); };
     ctx.refresh();
     var at = startAt(ctx.list, host.play, read(LAST_KEY));
@@ -658,6 +700,7 @@ var LiveTV = (function () {
         card.innerHTML = '';
         var f = tile(card, e.name, '', picOf(e), entryColour(e), 'featured' + (e.kind === 'freeview' ? ' freeview' : ' app') + (e.kind === 'aerial' ? ' aerial' : ''));
         if (e.kind === 'aerial') { f.firstChild.firstChild.innerHTML = '📡'; f.firstChild.firstChild.style.visibility = ''; }
+        if (e.show && e.show.now) UI.el('div', 'bt-sub', card, tr('Agora', 'Now', 'Ahora') + ': ' + e.show.now);
         UI.el('div', 'bt-sub', card, e.kind === 'freeview' ? freeviewLine(e, ctx.kid) : tr('Aperte OK para abrir ', 'Press OK to open ', 'Pulsa OK para abrir ') + e.name);
         card.style.display = '';
       }
@@ -670,11 +713,12 @@ var LiveTV = (function () {
       if (pic) UI.el('img', 'logo', banner).src = pic;
       var words = UI.el('div', 'words', banner);
       UI.el('div', 'who', words, e.name);
-      if (e.kind === 'channel') {
+      var c = e.kind === 'channel' ? e.channel : e.show && e.show.now ? e.show : null;
+      if (c) {
         var now = UI.el('div', 'line', words);
         UI.el('b', 'live', now, tr('Agora', 'Now', 'Ahora'));
-        now.appendChild(document.createTextNode(' ' + (nowOf(e.channel, Date.now()) || e.channel.from || tr('Ao vivo', 'Live', 'En vivo'))));
-        var n = nextLine(e.channel);
+        now.appendChild(document.createTextNode(' ' + (nowOf(c, Date.now()) || c.from || tr('Ao vivo', 'Live', 'En vivo'))));
+        var n = nextLine(c);
         if (n) UI.el('div', 'line next', words, n);
       } else UI.el('div', 'line', words, e.kind === 'aerial' ? tr('Os canais da antena', 'The channels from your aerial', 'Los canales de tu antena')
         : e.kind === 'freeview' ? tr('Grátis no Freeview, sem antena', 'Free on Freeview, no aerial needed', 'Gratis en Freeview, sin antena')
@@ -825,8 +869,10 @@ var LiveTV = (function () {
           if (!l.length) return;
           var row = section(title);
           for (var m = 0; m < l.length; m++) (function (e) {
-            var t = tile(row, e.name, e.kind === 'freeview' && !e.app ? tr('Baixe o Freeview', 'Get Freeview', 'Instala Freeview') : '', picOf(e),
+            var t = tile(row, e.name, e.kind === 'freeview' && !e.app ? tr('Baixe o Freeview', 'Get Freeview', 'Instala Freeview') : e.show ? e.show.now : '', picOf(e),
               entryColour(e), (e.kind === 'freeview' ? 'freeview' : 'app') + (e.kind === 'aerial' ? ' aerial' : ''), false, e.num);
+            // The corner says what's on now and next on a Freeview channel, as on the others.
+            if (e.show && e.show.now) t.btShow = e.show;
             if (e.kind === 'aerial') { t.firstChild.firstChild.innerHTML = '📡'; t.firstChild.firstChild.style.visibility = ''; }
             add(t, function () { launch(ctx, e); });
             if (keepOn === e.key) keepNode = t;
@@ -902,7 +948,7 @@ var LiveTV = (function () {
       // Keeps the focused tile in view: its row slides sideways, the screen slides up. Only transforms, so old TVs keep up.
       focused: function (node) {
         focusedNode = node;
-        showNow(bar, node.btChannel);
+        showNow(bar, node.btShow || node.btChannel);
         var track = node.parentNode;
         if (track && track.className === 'track') {
           var room = track.parentNode.offsetWidth, x = 0;
@@ -1018,7 +1064,7 @@ var LiveTV = (function () {
   return {open: open, logoUrl: logoUrl, channels: keptNow, rules: {pickList: pickList, onAir: onAir, inGroup: inGroup, sources: sources, step: step,
     embedUrl: embedUrl, logoUrl: logoUrl, nextOf: nextOf, favsOf: favsOf, toggleFav: toggleFav, favourites: favourites, NEWS: NEWS,
     videosOf: videosOf, mixAt: mixAt, nowOf: nowOf, offOf: offOf, toggleOff: toggleOff, lineup: lineup, shown: shown,
-    byNumber: byNumber, startAt: startAt, FREEVIEW: FREEVIEW, freeviewEntry: freeviewEntry, digit: digit, channelKey: channelKey, validChannel: validChannel,
+    byNumber: byNumber, startAt: startAt, FREEVIEW: FREEVIEW, freeviewEntry: freeviewEntry, guideOf: guideOf, withGuide: withGuide, digit: digit, channelKey: channelKey, validChannel: validChannel,
     streamsOf: streamsOf, steady: steady, steadyStep: steadyStep, STEADY: STEADY}};
 })();
 

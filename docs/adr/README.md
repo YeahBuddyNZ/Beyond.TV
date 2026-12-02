@@ -94,3 +94,4 @@ Each file is one decision: what we chose, why, and what it rules out. Short, pla
 | [0084](0084-remote-buttons-app-for-play-protect.md) | The remote's app buttons move into a small app of their own, so Play Protect lets Beyond TV install |
 | [0085](0085-freeview-channels-over-the-internet.md) | Freeview's channels on Live TV at their own numbers, over the internet with no aerial, opening in the Freeview app; Sky Go under Paid extras |
 | [0086](0086-steady-live-tv-streams.md) | Steady Live TV: the player watches for stalls, tries again, then tries the channel's other streams |
+| [0087](0087-freeview-now-and-next.md) | Freeview channels say what is on now and next, from Freeview's public guide read hourly |

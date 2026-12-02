@@ -32,6 +32,11 @@ jobs:
         continue-on-error: true
         timeout-minutes: 5
         run: python3 tools/live_now.py docs/live
+      - name: Live TV, the Freeview guide
+        # Now and next for the Freeview channels (ADR 0087); when Freeview's guide can't be read, the last file stays.
+        continue-on-error: true
+        timeout-minutes: 3
+        run: python3 tools/freeview_guide.py docs/live
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
