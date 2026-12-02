@@ -674,6 +674,36 @@ final class German {
             case "h": return "Std.";
             case "The TV isn't on your home network right now. Check the Wi-Fi and try again.": return "Der Fernseher ist gerade nicht im Heimnetz. Prüf das WLAN und versuch es noch einmal.";
             case "1. Point your phone's camera at the code.\n2. Pick photos, or the kids' art.\n3. They show on the screensaver.": return "1. Richte die Handykamera auf den Code.\n2. Wähle Fotos oder die Bilder der Kinder.\n3. Sie erscheinen im Bildschirmschoner.";
+            // Why is it slow? (ADR 0091)
+            case "Why is it slow?": return "Warum ist es langsam?";
+            case "Checking the TV's connection and memory. It takes about 15 seconds.": return "Verbindung und Speicher des Fernsehers werden geprüft. Das dauert etwa 15 Sekunden.";
+            case "Check again": return "Nochmal prüfen";
+            case "Free up memory": return "Speicher freigeben";
+            case "Restart the TV": return "Fernseher neu starten";
+            case "Cable": return "Kabel";
+            case "Other": return "Andere";
+            case "strong signal": return "starkes Signal";
+            case "OK signal": return "ordentliches Signal";
+            case "weak signal": return "schwaches Signal";
+            case "Connection": return "Verbindung";
+            case "Internet speed": return "Internetgeschwindigkeit";
+            case "Reaching YouTube": return "Zeit bis YouTube";
+            case "Free storage": return "Freier Platz";
+            case "What would help": return "Was helfen würde";
+            case "The TV isn't reaching the internet. Check the Wi-Fi or cable, and the router.": return "Der Fernseher erreicht das Internet nicht. Prüf das WLAN oder Kabel und den Router.";
+            case "The Wi-Fi is weak where the TV is. A network cable to the router helps most, or move the router closer.": return "Das WLAN ist beim Fernseher schwach. Ein Netzwerkkabel zum Router hilft am meisten, oder stell den Router näher.";
+            case "The TV is on the slower 2.4 GHz Wi-Fi. Join the 5 GHz one if your router has it.": return "Der Fernseher ist im langsameren 2,4-GHz-WLAN. Verbinde ihn mit dem 5-GHz-WLAN, wenn dein Router eins hat.";
+            case "The internet is reaching the TV slowly. Try with fewer devices online, or ask your internet provider.": return "Das Internet kommt langsam beim Fernseher an. Versuch es mit weniger Geräten online, oder frag deinen Anbieter.";
+            case "YouTube is slow to answer. Restart the router, then the TV.": return "YouTube antwortet langsam. Starte den Router neu, dann den Fernseher.";
+            case "The TV is short on memory. Press Free up memory, or Restart the TV.": return "Der Fernseher hat wenig Speicher. Drück Speicher freigeben oder Fernseher neu starten.";
+            case "The TV is nearly out of storage. Remove apps you don't use in the TV's Settings.": return "Der Fernseher hat kaum noch Platz. Entferne Apps, die du nicht nutzt, in den Einstellungen des Fernsehers.";
+            case "The connection and the TV look fine. If one channel still stutters, it's that channel's stream: try another.": return "Verbindung und Fernseher sehen gut aus. Wenn ein Sender trotzdem hängt, liegt es an seinem Stream: Versuch einen anderen.";
+            case "Freeing up…": return "Wird freigegeben…";
+            case "Done. Free memory now: ": return "Fertig. Freier Speicher jetzt: ";
+            case "This TV doesn't let Beyond™ TV do that yet. Unplug the TV at the wall for a minute instead: that clears its memory best.": return "Dieser Fernseher lässt Beyond™ TV das noch nicht machen. Zieh stattdessen eine Minute den Stecker: Das leert den Speicher am besten.";
+            case "Press again to restart": return "Zum Neustart nochmal drücken";
+            case "This TV doesn't let Beyond™ TV restart it. Unplug the TV at the wall for a minute.": return "Dieser Fernseher lässt sich von Beyond™ TV nicht neu starten. Zieh eine Minute den Stecker.";
+            case "Slow or stuttering? Check the TV": return "Langsam oder ruckelig? Fernseher prüfen";
             default:
                 if (english.endsWith(" to go · to-dos today")) return "Noch " + english.substring(0, english.length() - 21) + " · Aufgaben heute";
                 if (english.startsWith("Asked ") && english.endsWith(". The TV will tell you when they answer."))

@@ -476,6 +476,7 @@ public class LiveTvActivity extends Activity {
             buttons.setClipChildren(false);
             chooseButton = quietButton(buttons, Ui.tr("Escolher canais", "Choose channels", "Elegir canales"), this::choose);
             if (nz()) quietButton(buttons, Ui.tr("Quais canais eu tenho?", "Which channels can I get?", "¿Qué canales tengo?"), this::explain);
+            quietButton(buttons, Ui.tr("Travando? Verificar a TV", "Slow or stuttering? Check the TV", "¿Se traba? Revisar la TV"), () -> SpeedActivity.open(this));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
             lp.topMargin = Math.round(30 * k);
             column.addView(buttons, lp);
@@ -937,9 +938,21 @@ public class LiveTvActivity extends Activity {
                     && getPackageManager().getLeanbackLaunchIntentForPackage(YOUTUBE) == null) return false;
             startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.youtube.com/watch?v=" + video))
                     .setPackage(YOUTUBE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            logMemory();
             return true;
         } catch (RuntimeException e) {
             return false;
+        }
+    }
+
+    /** Free memory as a channel goes to the YouTube app: numbers only, so the TV's log shows if memory is short (ADR 0091). */
+    private void logMemory() {
+        try {
+            android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
+            android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
+            am.getMemoryInfo(mi);
+            AppLog.w("live: to the YouTube app, memory " + (mi.availMem >> 20) + "/" + (mi.totalMem >> 20) + " MB" + (mi.lowMemory ? ", low" : ""));
+        } catch (RuntimeException ignored) {
         }
     }
 
@@ -1287,10 +1300,12 @@ public class LiveTvActivity extends Activity {
                 load(steady.src);
                 break;
             case "next":
+                AppLog.w("live: stream stalled, trying the next");
                 say(Ui.tr("Tentando uma transmissão mais estável", "Trying a smoother stream", "Probando una emisión más estable"));
                 load(steady.src);
                 break;
             case "lost":
+                AppLog.w("live: no stream would play");
                 handler.removeCallbacks(tick);
                 ticking = false;
                 say(Ui.tr("Este canal não está passando bem agora. Aperte ▲ ou ▼ para outro.",

@@ -5,6 +5,8 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Why is it slow? (ADR 0091): Wi-Fi signal strength and band, never the network's name. -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <!-- After the TV boots (and after a TV update), checks that Beyond TV mode is still as you left it. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Updates: Android still shows its own install prompt, and the TV asks once to allow Beyond TV to install apps. -->
@@ -200,6 +202,16 @@
             android:theme="@style/BeyondTV.Home" />
 
         <!-- Live TV: the aerial, the free-to-air apps and free world news on one screen (ADR 0042). -->
+        <!-- Why is it slow? from Live TV's guide (ADR 0091). -->
+        <activity
+            android:name=".SpeedActivity"
+            android:process=":home"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density|fontScale|locale|layoutDirection"
+            android:theme="@style/BeyondTV.Home" />
+
         <activity
             android:name=".LiveTvActivity"
             android:process=":home"

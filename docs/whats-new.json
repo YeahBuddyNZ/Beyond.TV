@@ -2,6 +2,15 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "why-slow",
+      "date": "2026-12-02",
+      "en": ["Why is it slow?", "Channels stuttering? Live TV's guide checks the Wi-Fi, speed and memory and says what helps"],
+      "pt": ["Por que está lento?", "Canais travando? O guia da TV ao vivo verifica Wi-Fi, velocidade e memória e diz o que ajuda"],
+      "es": ["¿Por qué va lento?", "¿Canales que se traban? La guía de TV en vivo revisa Wi-Fi, velocidad y memoria y dice qué ayuda"],
+      "de": ["Warum ist es langsam?", "Sender ruckeln? Der Live-TV-Guide prüft WLAN, Tempo und Speicher und sagt, was helfen würde"],
+      "ru": ["Почему тормозит?", "Каналы тормозят? Гид прямого эфира проверит Wi-Fi, скорость и память и подскажет, что поможет"]
+    },
+    {
       "id": "two-rows-live-tv-first",
       "date": "2026-12-02",
       "en": ["Tidier home screen", "The round buttons sit in two rows, so they all fit, and Live TV is first on the bottom row"],
