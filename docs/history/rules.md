@@ -10,6 +10,12 @@ Moved from CLAUDE.md on 06/11/2026. Index: docs/history/INDEX.md.
   Vestel, KTC (NextStar) and Sony TVs and Formovie projectors, the service is on only in Beyond TV mode, and *Original* takes it out of the enabled accessibility
   services. The system waits for the service on every key, so it lives alone in the `:keys` process: what it reads is
   in `remote-keys.txt` (`Prefs.keyApp`), never in SharedPreferences, and `onKeyEvent` does no heavy work.
+- Since 02/12/2026 (ADR 0084) the service is not in Beyond TV: Play Protect blocks a sideloaded app with an
+  accessibility service. It is `nz.gobeyond.tv.keys.KeyService` in the small Beyond TV Remote Buttons app (`keys/`,
+  built by `build.sh` into Beyond TV's assets, same key, same version number), installed by `RemoteButtons` through the
+  TV's own ADB in Beyond TV mode and uninstalled by *Original*. The key codes and default apps are `RemoteKeyCodes`,
+  built into both. The choices are sent to it (`RemoteButtons.push`) and kept in its own `keys.txt`. `build.sh` fails if
+  `app/AndroidManifest.xml` gets an accessibility service again.
   Vestel (F&U and other store brands; MediaTek, Android TV 14 tested) maps its Netflix button to `KEYCODE_STEM_1`, a
   global key (`dumpsys window policy` lists them) that the key filter sees first; its YouTube, Prime Video and Google
   Play buttons stay with the system. The stock lists needed no Vestel entries.

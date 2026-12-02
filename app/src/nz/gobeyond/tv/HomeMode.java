@@ -167,9 +167,10 @@ final class HomeMode {
     }
 
     /**
-     * The remote's app buttons (RemoteKeys) need an accessibility service that only filters those keys. It is on only
-     * on TCL, Vestel, KTC and Sony TVs (and Formovie projectors) in Beyond TV mode, and goes off with Original. Android turns it off when this app is updated, so the
-     * boot check and an update turn it back on.
+     * The remote's app buttons (RemoteKeys) need an accessibility service that only filters those keys, in the small
+     * Remote Buttons app (RemoteButtons, ADR 0084). It is on only on TCL, Vestel, KTC and Sony TVs (and Formovie
+     * projectors) in Beyond TV mode, and goes off with Original. The boot check and every update of this app check it
+     * is installed, current and on (an update of the app with the service turns the service off).
      */
     static void ensureRemoteService(Context c, long delayMs) {
         if (RemoteKeys.supported()) ModeJob.schedule(c, ModeJob.REMOTE, null, delayMs);
@@ -184,16 +185,22 @@ final class HomeMode {
         }
     }
 
-    private static final String REMOTE_SERVICE = PKG + "/" + PKG + ".RemoteKeyService";
     private static final Pattern SERVICE = Pattern.compile("[\\w.]+/[\\w.$]+");
 
-    /** Adds ours to the enabled accessibility services (keeping the others, like TalkBack), or takes it out. */
+    /**
+     * Installs the Remote Buttons app and adds its filter to the enabled accessibility services (keeping the others,
+     * like TalkBack), or takes it out and uninstalls the app. The filter's old place inside Beyond TV always goes.
+     */
     private static void remoteService(Context c, Adb adb, boolean on) throws IOException {
+        if (on) RemoteButtons.install(c, adb);
         String current = adb.shell("settings get secure enabled_accessibility_services").trim();
         if (current.equals("null")) current = "";
         List<String> others = new ArrayList<>();
+        boolean had = false, hadOld = false;
         for (String one : current.split(":")) {
-            if (one.isEmpty() || one.equals(REMOTE_SERVICE)) continue;
+            if (one.isEmpty()) continue;
+            if (one.equals(RemoteButtons.SERVICE)) { had = true; continue; }
+            if (one.equals(RemoteButtons.OLD_SERVICE)) { hadOld = true; continue; }
             // Only plain component names go back into the shell command; anything else is left alone.
             if (!SERVICE.matcher(one).matches()) {
                 AppLog.w("accessibility services left as they are: unexpected entry");
@@ -201,20 +208,28 @@ final class HomeMode {
             }
             others.add(one);
         }
-        if (on == current.contains(REMOTE_SERVICE)) return;
+        if (on == had && !hadOld) {
+            if (on) RemoteButtons.push(c);
+            else RemoteButtons.uninstall(c, adb);
+            return;
+        }
         List<String> list = new ArrayList<>(others);
         if (on) {
-            JSONObject s = state(c);
-            try { s.put("accessibilityWasOff", !"1".equals(adb.shell("settings get secure accessibility_enabled").trim())); }
-            catch (JSONException ignored) {}
-            save(c, s);
-            list.add(REMOTE_SERVICE);
+            if (!had && !hadOld) {
+                JSONObject s = state(c);
+                try { s.put("accessibilityWasOff", !"1".equals(adb.shell("settings get secure accessibility_enabled").trim())); }
+                catch (JSONException ignored) {}
+                save(c, s);
+            }
+            list.add(RemoteButtons.SERVICE);
         }
         adb.shell(list.isEmpty() ? "settings delete secure enabled_accessibility_services"
                 : "settings put secure enabled_accessibility_services '" + String.join(":", list) + "'");
         if (on) adb.shell("settings put secure accessibility_enabled 1");
         else if (list.isEmpty() && state(c).optBoolean("accessibilityWasOff")) adb.shell("settings put secure accessibility_enabled 0");
-        AppLog.w("remote buttons service " + (on ? "on" : "off"));
+        AppLog.w("remote buttons service " + (on ? "on" : "off") + (hadOld ? " (moved to the Remote Buttons app)" : ""));
+        if (on) RemoteButtons.push(c);
+        else RemoteButtons.uninstall(c, adb);
     }
 
     // MARK: - Switches (main process, from ModeJob)
