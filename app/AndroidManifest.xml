@@ -22,6 +22,13 @@
     <!-- The light show's "Wave to make ripples" (ADR 0050): a USB webcam, asked only when someone turns it on. Small
          grey frames are compared on the TV to find movement; nothing is shown, kept or sent. -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Sends the remote's button choices to Beyond TV Remote Buttons (RemoteButtons, ADR 0084), the small app with
+         the key filter. Signature level: only our own apps hold it. Beyond TV itself has no accessibility service, so
+         Play Protect lets it and its updates install. -->
+    <permission
+        android:name="nz.gobeyond.tv.permission.REMOTE_BUTTONS"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="nz.gobeyond.tv.permission.REMOTE_BUTTONS" />
 
     <!-- Android 11+: without this list the app can't "see" the other apps (getLeanbackLaunchIntentForPackage
          returns null). The shelf and streaming apps, the live TV apps and, through the <intent>, every TV app
@@ -47,6 +54,7 @@
         <package android:name="com.google.android.tv" />
         <package android:name="com.mediatek.wwtv.tvcenter" />
         <package android:name="com.sony.dtv.tvx" />
+        <package android:name="nz.gobeyond.tv.keys" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
@@ -150,22 +158,6 @@
             android:name=".ModeJob"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
-
-        <!-- The remote's app buttons from inside any app (Settings > Remote Buttons). Its own process: the system waits for it on
-             every key, so the home screen must never be able to slow it down. -->
-        <service
-            android:name=".RemoteKeyService"
-            android:process=":keys"
-            android:exported="true"
-            android:label="Beyond TV"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/remote_key_service" />
-        </service>
 
         <!-- Talk to Beyond: feedback from the home screen's four-dots button. -->
         <activity

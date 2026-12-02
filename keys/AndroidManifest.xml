@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Beyond TV Remote Buttons (ADR 0084): the remote's app buttons from inside any app, in a small app of its own.
+     Beyond TV installs it through the TV's own ADB, only on TVs whose buttons we know and only in Beyond TV mode, and
+     Original takes it off again. Its accessibility service only filters those few keys: no window content, no text,
+     no internet. Keeping it out of Beyond TV itself is what lets Play Protect install Beyond TV and its updates. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="nz.gobeyond.tv.keys">
+
+    <!-- Only apps signed with Beyond TV's key may send the button choices. Beyond TV defines the same permission. -->
+    <permission
+        android:name="nz.gobeyond.tv.permission.REMOTE_BUTTONS"
+        android:protectionLevel="signature" />
+
+    <!-- To open the app each button is set to (Android 11+). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <application
+        android:label="@string/app_name"
+        android:icon="@drawable/icon"
+        android:allowBackup="false">
+
+        <!-- The system waits for it on every key, so it does next to nothing. -->
+        <service
+            android:name=".KeyService"
+            android:exported="true"
+            android:label="Beyond TV"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/remote_key_service" />
+        </service>
+
+        <!-- Beyond TV sends what each button opens (Settings > Remote Buttons). -->
+        <receiver
+            android:name=".KeysReceiver"
+            android:exported="true"
+            android:permission="nz.gobeyond.tv.permission.REMOTE_BUTTONS">
+            <intent-filter>
+                <action android:name="nz.gobeyond.tv.keys.SET" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

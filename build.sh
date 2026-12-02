@@ -65,6 +65,38 @@ final class Config {
 }
 EOF
 
+# On Windows javac separates paths with ";", and d8 and apksigner are .bat files.
+CPSEP=:; BAT=; case "$(uname -s 2>/dev/null)" in MINGW*|MSYS*|CYGWIN*) CPSEP=";"; BAT=.bat ;; esac
+
+# --- Sign with your own key (created once; updates need the same key, so keep beyondtv.keystore)
+if [ ! -f beyondtv.keystore ]; then
+  "$KEYTOOL" -genkeypair -keystore beyondtv.keystore -alias beyondtv -keyalg RSA -keysize 2048 -validity 20000 \
+    -storepass beyondtv -keypass beyondtv -dname "CN=Beyond TV, O=Beyond, C=NZ" >/dev/null 2>&1
+fi
+sign() {
+  "$BT/apksigner$BAT" sign --ks beyondtv.keystore --ks-pass pass:beyondtv --key-pass pass:beyondtv --out "$2" "$1"
+}
+
+# --- Beyond TV Remote Buttons (keys/, ADR 0084): the remote's app buttons from inside any app need an accessibility
+# service, and Play Protect blocks a sideloaded app that has one. So it is a small app of its own, signed with the
+# same key, carried in Beyond TV's assets and installed through the TV's own ADB (RemoteButtons).
+mkdir -p out/keys/gen out/keys/classes
+"$BT/aapt2" compile --dir keys/res -o out/keys/res.zip
+"$BT/aapt2" link -o out/keys/base.apk -I "$AJ" --manifest keys/AndroidManifest.xml --java out/keys/gen out/keys/res.zip \
+  --min-sdk-version 26 --target-sdk-version 33 \
+  --version-code "${BTV_VERSION_CODE:-1}" --version-name "${BTV_VERSION_NAME:-1.0}"
+"$JAVAC" -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath "$AJ$CPSEP$BT/core-lambda-stubs.jar" -classpath "$AJ" \
+  -encoding UTF-8 -d out/keys/classes $(find keys/src out/keys/gen -name '*.java') app/src/nz/gobeyond/tv/RemoteKeyCodes.java
+"$BT/d8$BAT" --release --min-api 26 --lib "$AJ" --output out/keys $(find out/keys/classes -name '*.class')
+if command -v zip >/dev/null; then (cd out/keys && zip -qj base.apk classes.dex)
+else "${JAVA_HOME:+$JAVA_HOME/bin/}jar" -u -M -f out/keys/base.apk -C out/keys classes.dex; fi
+"$BT/zipalign" -f -p 4 out/keys/base.apk out/keys/aligned.apk
+sign out/keys/aligned.apk out/keys/remote-buttons.apk
+# Beyond TV itself must never carry an accessibility service again: Play Protect would block it on every TV.
+if grep -q "BIND_ACCESSIBILITY_SERVICE" app/AndroidManifest.xml; then
+  echo "app/AndroidManifest.xml has an accessibility service: Play Protect blocks that (ADR 0084). Put it in keys/." >&2; exit 1
+fi
+
 # --- Build
 # The board and card games are the web app's own files, played in TableActivity's WebView (ADR 0024): one set of
 # rules and one robot for every TV. Ask Beyond and the notes from a phone are too (AskActivity, ADR 0025).
@@ -82,6 +114,7 @@ for page in table.html ask.html; do
 done
 # The Games screen's pictures (tools/game_art.js), shared with LG and Samsung.
 mkdir -p out/assets/games && cp web/games/*.jpg out/assets/games/
+cp out/keys/remote-buttons.apk out/assets/remote-buttons.apk
 "$BT/aapt2" compile --dir app/res -o out/res.zip
 # Fonts uncompressed: Android reads them straight from the APK.
 "$BT/aapt2" link -o out/base.apk -I "$AJ" --manifest app/AndroidManifest.xml --java out/gen out/res.zip \
@@ -129,8 +162,6 @@ EOF
     "${JAVA_HOME:+$JAVA_HOME/bin/}java" out/FixAssets.java out/base.apk
     ;;
 esac
-# On Windows javac separates paths with ";", and d8 and apksigner are .bat files.
-CPSEP=:; BAT=; case "$(uname -s 2>/dev/null)" in MINGW*|MSYS*|CYGWIN*) CPSEP=";"; BAT=.bat ;; esac
 "$JAVAC" -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath "$AJ$CPSEP$BT/core-lambda-stubs.jar" -classpath "$AJ" \
   -encoding UTF-8 -d out/classes $(find app/src out/gen -name '*.java')
 "$BT/d8$BAT" --release --min-api 26 --lib "$AJ" --output out $(find out/classes -name '*.class')
@@ -138,10 +169,5 @@ if command -v zip >/dev/null; then (cd out && zip -qj base.apk classes.dex)
 else "${JAVA_HOME:+$JAVA_HOME/bin/}jar" -u -M -f out/base.apk -C out classes.dex; fi # Git Bash has no zip
 "$BT/zipalign" -f -p 4 out/base.apk out/aligned.apk
 
-# --- Sign with your own key (created once; updates need the same key, so keep beyondtv.keystore)
-if [ ! -f beyondtv.keystore ]; then
-  "$KEYTOOL" -genkeypair -keystore beyondtv.keystore -alias beyondtv -keyalg RSA -keysize 2048 -validity 20000 \
-    -storepass beyondtv -keypass beyondtv -dname "CN=Beyond TV, O=Beyond, C=NZ" >/dev/null 2>&1
-fi
-"$BT/apksigner$BAT" sign --ks beyondtv.keystore --ks-pass pass:beyondtv --key-pass pass:beyondtv --out BeyondTV.apk out/aligned.apk
+sign out/aligned.apk BeyondTV.apk
 echo "Built BeyondTV.apk ($(du -h BeyondTV.apk | cut -f1)). Install: adb install -r BeyondTV.apk"
