@@ -716,7 +716,7 @@ final class Russian {
             case "h": return "ч";
             case "The TV isn't on your home network right now. Check the Wi-Fi and try again.": return "Телевизор сейчас не в домашней сети. Проверьте Wi-Fi и попробуйте ещё раз.";
             case "1. Point your phone's camera at the code.\n2. Pick photos, or the kids' art.\n3. They show on the screensaver.": return "1. Наведите камеру телефона на код.\n2. Выберите фото или детские рисунки.\n3. Они появятся на заставке.";
-            // Why is it slow? (ADR 0090)
+            // Why is it slow? (ADR 0091)
             case "Why is it slow?": return "Почему тормозит?";
             case "Checking the TV's connection and memory. It takes about 15 seconds.": return "Проверяем подключение и память телевизора. Это займёт около 15 секунд.";
             case "Check again": return "Проверить ещё раз";

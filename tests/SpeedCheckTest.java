@@ -2,7 +2,7 @@ package nz.gobeyond.tv;
 
 import java.util.Arrays;
 
-/** SpeedCheck.java: what "Why is it slow?" tells people from what the TV measured (ADR 0090). */
+/** SpeedCheck.java: what "Why is it slow?" tells people from what the TV measured (ADR 0091). */
 public class SpeedCheckTest {
     private static int failed, passed;
 

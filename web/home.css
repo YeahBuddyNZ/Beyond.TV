@@ -257,6 +257,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .round.me .who { display: inline-block; vertical-align: top; line-height: 68px; margin-left: 10px; font-size: 26px; font-weight: 600; }
 .round.last .tip { left: auto; right: -10px; margin-left: 0; text-align: right; }
 .round.focus .tip { opacity: 1; }
+/* The second row (ADR 0090): under the info line, clear of Tonight at home; its names go to its left. */
+.round.row2 { top: 210px; }
+.round.row2 .tip { display: none; }
+.row2-tip { position: absolute; top: 230px; font-size: 23px; font-weight: 600; line-height: 28px; white-space: nowrap; color: #22221F; opacity: 0; -webkit-transition: opacity 0.2s; transition: opacity 0.2s; }
+.row2-tip.on { opacity: 1; }
+.night .row2-tip { color: #F7F6F2; }
 .night .round {
   background: -webkit-linear-gradient(top, rgba(44, 44, 40, 0.8), rgba(20, 20, 18, 0.62));
   background: linear-gradient(rgba(44, 44, 40, 0.8), rgba(20, 20, 18, 0.62));
@@ -417,6 +423,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .tile.focus { -webkit-transform: scale(1.2); transform: scale(1.2); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.34); z-index: 2; }
 .tile.focus::after { opacity: 1; }
 .night .tile { box-shadow: 0 4px 22px rgba(0, 0, 0, 0.3); }
+/* Live TV, always the first tile (ADR 0090): Beyond's violet with the symbol in white. */
+.tile.live { background: #6E3DDB; background: -webkit-linear-gradient(top, #7A4BE6, #4B23A8); background: linear-gradient(#7A4BE6, #4B23A8); }
+.tile.live .sym { position: absolute; left: 50%; top: 50%; margin: -28px 0 0 -28px; background-color: #FFF; }
 /* The app's name under its icon, like an iPad: soft at rest, full ink and a little lower when the icon grows. */
 .tile-name {
   position: absolute; height: 30px; line-height: 30px; text-align: center; font-size: 21px; font-weight: 500;
@@ -930,7 +939,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
  * little TV screens, Tonight at home at the right, and hills along the bottom of the sky.
  */
 #title { top: 56px; font-size: 82px; }
-#info { position: absolute; left: 80px; top: 162px; font-size: 31px; font-weight: 500; color: #55534B; white-space: nowrap; }
+#info { position: absolute; left: 80px; top: 162px; font-size: 31px; font-weight: 500; color: #55534B; white-space: nowrap; -webkit-transition: opacity 0.2s; transition: opacity 0.2s; }
+#info.hide { opacity: 0; }
 #info .time { font-weight: 700; color: #22221F; }
 .night #info { color: rgba(247, 246, 242, 0.78); }
 .night #info .time { color: #F7F6F2; }

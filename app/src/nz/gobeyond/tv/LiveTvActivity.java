@@ -945,7 +945,7 @@ public class LiveTvActivity extends Activity {
         }
     }
 
-    /** Free memory as a channel goes to the YouTube app: numbers only, so the TV's log shows if memory is short (ADR 0090). */
+    /** Free memory as a channel goes to the YouTube app: numbers only, so the TV's log shows if memory is short (ADR 0091). */
     private void logMemory() {
         try {
             android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);

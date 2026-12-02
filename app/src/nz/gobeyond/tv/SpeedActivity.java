@@ -26,7 +26,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * "Why is it slow?" (ADR 0090), from Live TV's guide: Wi-Fi or cable and how strong, the internet's speed, how long
+ * "Why is it slow?" (ADR 0091), from Live TV's guide: Wi-Fi or cable and how strong, the internet's speed, how long
  * YouTube takes to answer, free memory and storage, then in plain words what would help (SpeedCheck). Free up
  * memory closes apps in the background and empties apps' caches through the TV's own ADB, never asking for it from
  * here; Restart the TV restarts it. The numbers go in the TV's log, never a network's name or what anybody watches.

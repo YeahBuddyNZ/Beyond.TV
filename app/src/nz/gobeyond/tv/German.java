@@ -674,7 +674,7 @@ final class German {
             case "h": return "Std.";
             case "The TV isn't on your home network right now. Check the Wi-Fi and try again.": return "Der Fernseher ist gerade nicht im Heimnetz. Prüf das WLAN und versuch es noch einmal.";
             case "1. Point your phone's camera at the code.\n2. Pick photos, or the kids' art.\n3. They show on the screensaver.": return "1. Richte die Handykamera auf den Code.\n2. Wähle Fotos oder die Bilder der Kinder.\n3. Sie erscheinen im Bildschirmschoner.";
-            // Why is it slow? (ADR 0090)
+            // Why is it slow? (ADR 0091)
             case "Why is it slow?": return "Warum ist es langsam?";
             case "Checking the TV's connection and memory. It takes about 15 seconds.": return "Verbindung und Speicher des Fernsehers werden geprüft. Das dauert etwa 15 Sekunden.";
             case "Check again": return "Nochmal prüfen";

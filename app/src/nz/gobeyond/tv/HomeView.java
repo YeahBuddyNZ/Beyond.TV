@@ -47,8 +47,8 @@ import java.util.function.Consumer;
 /**
  * The home screen, styled after the Apple TV app with the macOS 27 glass:
  *  - at the top left, "Kia ora, Mum", one line with the time, the date and the weather, and the te reo word of the
- *    day in a chip; at the top right, icon-only glass buttons (Live TV, HDMI Inputs, Settings), with the focused
- *    one's name below it;
+ *    day in a chip; at the top right, icon-only glass buttons in two rows (the everyday ones along the top, the newer
+ *    ones under them, ADR 0090), with the focused one's name below it or beside its row;
  *  - tabs (Keep watching, Explore, Movies, Shows) over three little TV screens: what was last opened from here
  *    (Watched), or the titles recommended for right now (Recs, from TMDB); the background is the first one's photo,
  *    heavily blurred and almost white (Backdrop); without one, a light gradient. With neither, a big clock;
@@ -98,6 +98,8 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     private static final float L_TITLE_BASE = 130, L_INFO_BASE = 196, L_KUPU_TOP = 214, L_KUPU_H = 50;
     private static final float L_TABBAR_TOP = 296, L_TABBAR_H = 68, L_CARDS_TOP = 384, L_CARD_W = 360, L_CARD_H = 203;
     private static final float L_CARD_STEP = 400, L_BEZEL = 6, L_BUTTON = 68, L_BUTTON_GAP = 20, L_BUTTON_CY = 103;
+    // The second row of round buttons (ADR 0090): under the info line, clear of Tonight at home, names to its left.
+    private static final float L_ROW2_CY = 244;
     private static final float L_CLOCK_BASE = 530, L_QUOTES_BASE = 694, L_TONIGHT_X = 1300, L_TONIGHT_W = 540;
     private static final int BEZEL = 0xFF15131F, PURPLE = 0xFF6E3DDB, PAPER = 0xFFF7F6F2;
     private static final int L_INK = 0xFF22221F, L_DIM = 0xFF55534B, L_FAINT = 0xFF8A877D;
@@ -186,11 +188,13 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     private List<Recs.Pick> cards = new ArrayList<>();
     // The tabs (up to four), then the round buttons (five today). Room to spare: one past the end would crash the home
     // screen, the way a 13th row crashed Home Settings.
-    private final Spring[] topFocus = new Spring[20];   // tabs (up to 6) and corner buttons (up to 7): room to grow
-    private final RectF[] topRects = new RectF[20];
+    private final Spring[] topFocus = new Spring[32];   // tabs (up to 6) and the round buttons (two rows): room to grow
+    private final RectF[] topRects = new RectF[32];
     private final Spring[] cardFocus = new Spring[3];
     private final RectF[] cardRects = new RectF[3];
     private final List<HomeApps.Item> lightButtons = new ArrayList<>();
+    /** The first mainButtons of lightButtons are the everyday row along the top; the rest are the second row. */
+    private int mainButtons;
     /** Who's watching, read once (a change to the people recreates the home screen), and the title it gives. */
     private People.Person watcher;
     private String helloLine = "", watcherInitial = "";
@@ -206,6 +210,8 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
 
     // Shelf
     private List<HomeApps.Item> shelf = new ArrayList<>();
+    private LinearGradient liveTile;
+    private float liveTileH;
     private Spring[] tileFocus = new Spring[0];
     private RectF[] tileRects = new RectF[0];
     private final RectF banner = new RectF();
@@ -578,38 +584,55 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         String label = watcher.together() ? Ui.tr("Família", "Family", "Familia") : watcher.name == null ? "" : watcher.name;
         watcherLabel = label.length() > 12 ? label.substring(0, 11) + "…" : label;
         boolean kid = watcher.kid;   // kids get fewer: no feedback, no HDMI inputs
-        // NZ election results, live (ElectionActivity, ADR 0039): on New Zealand TVs until 27/11/2026, then gone.
-        if (ElectionActivity.showing()) lightButtons.add(HomeApps.action(HomeApps.ELECTION, "election", Ui.tr("Resultados da eleição", "Election results", "Resultados electorales"), "check"));
-        // Bedtime (ADR 0063), at night: a night light that breathes, a calm sound, then the TV turns itself off.
-        if (nightTarget) lightButtons.add(HomeApps.action(HomeApps.BEDTIME, "bedtime", Ui.tr("Hora de dormir", "Bedtime", "Hora de dormir"), "bedtime"));
-        // The family wall and everyone's to-dos (ADR 0067), linked to Beyond Family: kids included, they're their jobs.
-        if (Family.linked(getContext())) lightButtons.add(HomeApps.action(HomeApps.WALL, "wall", Ui.tr("Mural da família", "Family wall", "Muro de la familia"), "check"));
-        // The Morning board (ADR 0069): today's to-dos, calendar and weather for the house. Linked to Beyond Family only.
-        if (Family.linked(getContext())) lightButtons.add(HomeApps.action(HomeApps.MORNING, "morning", Ui.tr("Hoje", "Today", "Hoy"), "sunny"));
-        // Our week, the Sunday family recap (ADR 0077): on Sundays, and Monday mornings for the week just gone.
-        if (WeekRecap.button(java.util.Calendar.getInstance())) lightButtons.add(HomeApps.action(HomeApps.WEEK, "week", Ui.tr("Nossa semana", "Our week", "Nuestra semana"), "star"));
-        // Beyond™ Christmas (ADR 0089): scenes, Santa watch and the advent calendar, 1 to 26 December while Christmas
-        // touches are on. Same rule as web/home.js (Festive.on): change one, change both.
-        if (Prefs.festive() && Festive.season(System.currentTimeMillis())) lightButtons.add(HomeApps.action(HomeApps.XMAS, "xmas", Ui.tr("Natal", "Christmas", "Navidad"), "sparkles"));
-        // Notes left from a phone in Beyond Family (ADR 0025): the button is there while any are up, and opens them big.
-        notesShown = hasNotes();
-        if (notesShown) lightButtons.add(HomeApps.action(HomeApps.NOTES, "notes", Ui.tr("Bilhetes", "Notes", "Notas"), "bell"));
+        // Two rows (ADR 0090): the everyday buttons along the top, the newer and now-and-then ones on a second row
+        // under them, so none run off the screen. Live TV left the top for the first tile on the shelf.
+        List<HomeApps.Item> extra = new ArrayList<>();
         // The four dots, breathing. Linked to Beyond Family: Ask Beyond, for everyone (AskActivity). Otherwise Talk to
         // Beyond: feedback, spoken or typed (FeedbackActivity), not for kids.
         if (Family.linked(getContext())) lightButtons.add(HomeApps.action(HomeApps.ASK, "ask", Ui.tr("Pergunte à Beyond", "Ask Beyond", "Pregúntale a Beyond"), "dots"));
         else if (!kid) lightButtons.add(HomeApps.action(HomeApps.FEEDBACK, "feedback", Ui.tr("Fale com a Beyond", "Talk to Beyond"), "dots"));
         // Find (ADR 0062): say a game, a channel, an app or a show, and open it with OK. For everyone, kids included.
         lightButtons.add(HomeApps.action(HomeApps.FIND, "find", Ui.tr("Encontrar", "Find", "Buscar"), "mic"));
-        // Live TV (LiveTvActivity, ADR 0042): the aerial, the free-to-air apps and free world news on one screen.
-        lightButtons.add(HomeApps.action(HomeApps.LIVE, "live", Ui.tr("TV aberta", "Live TV"), "live_tv"));
         if (!kid) lightButtons.add(HomeApps.action(HomeApps.INPUTS, "inputs", Ui.tr("Entradas HDMI", "HDMI Inputs"), "hdmi"));
         // Games, for anyone with the remote: karaoke, a party, quiz night and the rest, no phone needed (GamesActivity).
         lightButtons.add(HomeApps.action(HomeApps.GAMES, "games", Ui.tr("Jogos", "Games", "Juegos"), "gamepad"));
-        // Tonight's sky: a star chart for here and the moon (SkyActivity). For everyone, kids included.
-        lightButtons.add(HomeApps.action(HomeApps.SKY, "sky", Ui.tr("Céu de hoje à noite", "Tonight's sky", "El cielo de esta noche"), "star"));
         if (!kid) lightButtons.add(HomeApps.action(HomeApps.SETTINGS, "settings", Ui.tr("Configurações", "Settings"), "settings"));
         // Who's watching: their face and name (Family wears the four dots). Opens the picker (WhoActivity).
         lightButtons.add(HomeApps.action(HomeApps.PEOPLE, "people", Ui.tr("Trocar quem está assistindo", "Change who's watching", "Cambiar quién mira"), "person"));
+        // The second row, left to right.
+        // The family wall and everyone's to-dos (ADR 0067), linked to Beyond Family: kids included, they're their jobs.
+        if (Family.linked(getContext())) extra.add(HomeApps.action(HomeApps.WALL, "wall", Ui.tr("Mural da família", "Family wall", "Muro de la familia"), "check"));
+        // The Morning board (ADR 0069): today's to-dos, calendar and weather for the house. Linked to Beyond Family only.
+        if (Family.linked(getContext())) extra.add(HomeApps.action(HomeApps.MORNING, "morning", Ui.tr("Hoje", "Today", "Hoy"), "sunny"));
+        // Our week, the Sunday family recap (ADR 0077): on Sundays, and Monday mornings for the week just gone.
+        if (WeekRecap.button(java.util.Calendar.getInstance())) extra.add(HomeApps.action(HomeApps.WEEK, "week", Ui.tr("Nossa semana", "Our week", "Nuestra semana"), "star"));
+        // Beyond™ Christmas (ADR 0089): scenes, Santa watch and the advent calendar, 1 to 26 December while Christmas
+        // touches are on. Same rule as web/home.js (Festive.on): change one, change both.
+        if (Prefs.festive() && Festive.season(System.currentTimeMillis())) extra.add(HomeApps.action(HomeApps.XMAS, "xmas", Ui.tr("Natal", "Christmas", "Navidad"), "sparkles"));
+        // Notes left from a phone in Beyond Family (ADR 0025): the button is there while any are up, and opens them big.
+        notesShown = hasNotes();
+        if (notesShown) extra.add(HomeApps.action(HomeApps.NOTES, "notes", Ui.tr("Bilhetes", "Notes", "Notas"), "bell"));
+        // NZ election results, live (ElectionActivity, ADR 0039): on New Zealand TVs until 27/11/2026, then gone.
+        if (ElectionActivity.showing()) extra.add(HomeApps.action(HomeApps.ELECTION, "election", Ui.tr("Resultados da eleição", "Election results", "Resultados electorales"), "check"));
+        // Bedtime (ADR 0063), at night: a night light that breathes, a calm sound, then the TV turns itself off.
+        if (nightTarget) extra.add(HomeApps.action(HomeApps.BEDTIME, "bedtime", Ui.tr("Hora de dormir", "Bedtime", "Hora de dormir"), "bedtime"));
+        // Tonight's sky: a star chart for here and the moon (SkyActivity). For everyone, kids included.
+        extra.add(HomeApps.action(HomeApps.SKY, "sky", Ui.tr("Céu de hoje à noite", "Tonight's sky", "El cielo de esta noche"), "star"));
+        mainButtons = lightButtons.size();
+        lightButtons.addAll(extra);
+    }
+
+    /** Live TV is always the first tile on the shelf (ADR 0090): the aerial and the free-to-air apps, one press away. */
+    private static List<HomeApps.Item> withLive(List<HomeApps.Item> apps) {
+        List<HomeApps.Item> out = new ArrayList<>(apps.size() + 1);
+        out.add(HomeApps.action(HomeApps.LIVE, "live", Ui.tr("TV aberta", "Live TV", "TV en vivo"), "live_tv"));
+        for (HomeApps.Item it : apps) if (it.kind != HomeApps.LIVE) out.add(it);
+        return out;
+    }
+
+    /** Which row a round button is on: 0 the everyday row along the top, 1 the second row. */
+    private int buttonRow(int i) {
+        return i < mainButtons ? 0 : 1;
     }
 
     private static String[] tabs() {
@@ -1311,7 +1334,8 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
 
     // MARK: - Quotes and shelf
 
-    private void setShelf(List<HomeApps.Item> list) {
+    private void setShelf(List<HomeApps.Item> apps) {
+        List<HomeApps.Item> list = withLive(apps);
         wake();
         cancelReorder(true);    // the list changed under the move (an app installed or removed)
         tileShaders = new LinearGradient[0];
@@ -1482,7 +1506,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         // A round button's name shows just under it, over this line: the line steps aside while it does.
         float tip = 0;
         int n = tabCount();
-        for (int i = 0; i < lightButtons.size() && n + i < topFocus.length; i++) tip = Math.max(tip, Ui.clamp(topFocus[n + i].value));
+        for (int i = 0; i < mainButtons && n + i < topFocus.length; i++) tip = Math.max(tip, Ui.clamp(topFocus[n + i].value));
         int keepTime = lInfoTime.getAlpha(), keep = lInfo.getAlpha();
         if (tip > 0.01f) {
             lInfoTime.setAlpha(Math.round(keepTime * (1 - tip)));
@@ -1614,6 +1638,22 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             tileFill.setColor(0xFF161618);
             c.drawRoundRect(cell, r, r, tileFill);
             drawLogo(c, it, cell, s, 0);
+        } else if (it.symbol != null && it.tile == null) {
+            // Ours (Live TV): Beyond's violet, edge to edge, with the symbol in white.
+            if (liveTile == null || liveTileH != bh) {
+                liveTileH = bh;
+                liveTile = new LinearGradient(0, -bh / 2, 0, bh / 2, 0xFF7A4BE6, 0xFF4B23A8, Shader.TileMode.CLAMP);
+            }
+            c.save();
+            c.translate(cx, cy);
+            c.scale(s, s);
+            tmp.set(-bw / 2, -bh / 2, bw / 2, bh / 2);
+            tileFill.setShader(liveTile);
+            tileFill.setAlpha(255);
+            c.drawRoundRect(tmp, r0, r0, tileFill);
+            tileFill.setShader(null);
+            c.restore();
+            Symbols.draw(getContext(), c, it.symbol, cx, cy, bw * 0.36f * s, 0xFFFFFFFF);
         } else if (it.tile != null) {
             // The app's own TV banner is 16:9: on a dark square, full width, so it is never stretched.
             tileFill.setShader(null);
@@ -2719,7 +2759,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     /** Swaps the lifted app with its neighbor; both slide from where they are to their new slots. */
     private void shiftReorder(int dx) {
         int i = shelfIndex, j = i + dx;
-        if (j < 0 || j >= shelf.size()) return;
+        if (j < 0 || j >= shelf.size() || shelf.get(j).kind != HomeApps.APP) return;   // Live TV stays first
         HomeApps.Item it = shelf.get(i);
         shelf.set(i, shelf.get(j));
         shelf.set(j, it);
@@ -2756,7 +2796,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         retarget(false);
         if (!changed) return;
         final List<String> order = new ArrayList<>();
-        for (HomeApps.Item it : shelf) order.add(it.pkg);
+        for (HomeApps.Item it : shelf) if (it.pkg != null) order.add(it.pkg);
         final Context c = getContext().getApplicationContext();
         LOADER.execute(() -> {
             // The saved list may hold more than the shelf shows (apps not installed, past the limit): the shown ones
@@ -3063,14 +3103,17 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             topRects[i].set(x, tabTop, x + tw + 2 * pad, tabBottom);
             x = topRects[i].right + 4 * k;
         }
-        float b = L_BUTTON * k, right = CONTENT_R * k, cy = L_BUTTON_CY * k;
+        float b = L_BUTTON * k;
         personName.setTextSize(26 * k);
-        for (int i = lightButtons.size() - 1; i >= 0; i--) {
+        // Each row sits against the right edge, its last button there.
+        float[] right = {CONTENT_R * k, CONTENT_R * k}, cy = {L_BUTTON_CY * k, L_ROW2_CY * k};
+        for (int i = lightButtons.size() - 1; i >= 0 && n + i < topRects.length; i--) {
+            int row = buttonRow(i);
             // Who's watching is a pill: the face, then the name.
             float wide = "person".equals(lightButtons.get(i).symbol) && !watcherLabel.isEmpty()
                     ? b + 10 * k + personName.measureText(watcherLabel) + 26 * k : b;
-            topRects[n + i].set(right - wide, cy - b / 2, right, cy + b / 2);
-            right -= wide + L_BUTTON_GAP * k;
+            topRects[n + i].set(right[row] - wide, cy[row] - b / 2, right[row], cy[row] + b / 2);
+            right[row] -= wide + L_BUTTON_GAP * k;
         }
         // Three little TV screens on stands, like the Beyond mark.
         for (int i = 0; i < 3; i++) {
@@ -3876,7 +3919,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         applyTone();
         drawTonight(c);
         int n = tabCount();
-        for (int i = 0; i < lightButtons.size(); i++) {
+        for (int i = 0; i < lightButtons.size() && n + i < topRects.length; i++) {
             RectF r = topRects[n + i];
             float f = Ui.clamp(topFocus[n + i].value), s = 1 + 0.1f * f, rad = r.height() / 2 * s, across = r.width() / 2 * s;
             cell.set(r.centerX() - across, r.centerY() - rad, r.centerX() + across, r.centerY() + rad);
@@ -3914,7 +3957,15 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                 Symbols.draw(getContext(), c, lightButtons.get(i).symbol, cell.centerX(), cell.centerY(), 27 * k * s,
                         blend(tone(L_INK, 0xEBFFFFFF), L_INK, f));
             }
-            if (f > 0.01f) {
+            if (f > 0.01f && buttonRow(i) == 1) {
+                // The second row's names show at its left end (under it is Tonight at home), never over its buttons.
+                String label = lightButtons.get(i).label;
+                float left = topRects[n + mainButtons].left - L_BUTTON * k * 0.05f;
+                lTip.setTextAlign(Paint.Align.RIGHT);
+                lTip.setAlpha(Math.round(255 * f));
+                c.drawText(label, left - 18 * k, r.centerY() - (lTip.ascent() + lTip.descent()) / 2, lTip);
+                lTip.setTextAlign(Paint.Align.CENTER);
+            } else if (f > 0.01f) {
                 String label = lightButtons.get(i).label;
                 float half = lTip.measureText(label) / 2;
                 float x = Math.min(r.centerX(), CONTENT_R * k - half);
@@ -3932,7 +3983,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                 if (dy >= 0) return false;
                 if (cards.isEmpty()) {
                     zone = Z_TOP;
-                    topIndex = n > 0 ? tab : 0;
+                    topIndex = n > 0 ? tab : lowestButton(shelf.isEmpty() ? w / 2f : tileRects[shelfIndex].centerX());
                 } else {
                     zone = Z_CARDS;
                     cardIndex = nearest(cardRects, cards.size(), shelf.isEmpty() ? w / 2f : tileRects[shelfIndex].centerX());
@@ -3945,39 +3996,70 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
                     cardIndex = next;
                 } else if (dy < 0) {
                     zone = Z_TOP;
-                    topIndex = tab;     // as on Apple TV: moving up to the tabs focuses the selected tab
+                    // As on Apple TV: moving up to the tabs focuses the selected tab. No tabs: the nearer row of buttons.
+                    topIndex = n > 0 ? tab : lowestButton(cardRects[cardIndex].centerX());
                 } else {
                     zone = Z_SHELF;
                     if (!shelf.isEmpty()) shelfIndex = nearest(tileRects, tileRects.length, cardRects[cardIndex].centerX());
                 }
                 break;
-            case Z_TOP:
+            case Z_TOP: {
+                // The tabs, then two rows of round buttons above them: the everyday row along the top, the second
+                // row under it (ADR 0090). Left and right stay on a row; up and down go between them.
+                boolean second = lightButtons.size() > mainButtons;
+                int row = topIndex < n ? -1 : buttonRow(topIndex - n);
                 if (dx != 0) {
-                    int next = Math.max(0, Math.min(n - 1 + lightButtons.size(), topIndex + dx));
+                    int lo = row < 0 ? 0 : row == 0 ? n : n + mainButtons;
+                    int hi = row < 0 ? n - 1 : row == 0 ? n + mainButtons - 1 : n + lightButtons.size() - 1;
+                    int next = Math.max(lo, Math.min(hi, topIndex + dx));
                     if (next == topIndex) return true;
                     topIndex = next;
                     if (topIndex < n) selectTab(topIndex);   // like Apple TV tabs: focusing a tab selects it
-                } else if (dy > 0 && topIndex >= n && n > 0) {
-                    topIndex = tab;     // down from the buttons in the corner: back to the tabs
-                } else if (dy > 0) {
+                } else if (dy < 0) {
+                    if (row == 0 || lightButtons.isEmpty()) return true;
+                    float x = topRects[topIndex].centerX();
+                    // Up from the tabs: the nearer row of buttons. Up from the second row: the top one.
+                    topIndex = row < 0 && second ? nearestButton(1, x) : nearestButton(0, x);
+                } else if (row == 0 && second) {
+                    topIndex = nearestButton(1, topRects[topIndex].centerX());
+                } else if (row >= 0 && n > 0) {
+                    topIndex = tab;     // down from the buttons: back to the tabs
+                } else {
                     if (cards.isEmpty()) {
                         zone = Z_SHELF;
                     } else {
                         zone = Z_CARDS;
                         cardIndex = topIndex < n ? 0 : cards.size() - 1;
                     }
-                } else if (topIndex < n && !lightButtons.isEmpty()) {
-                    topIndex = n;       // up from the tabs: the buttons in the corner (Live TV, Settings, who's watching)
-                } else {
-                    return true;
                 }
                 break;
+            }
             default:
                 return false;
         }
         retarget(false);
         click.move();
         return true;
+    }
+
+    /** Coming up from below with no tabs: the nearest button on the row closest to the screen's middle. */
+    private int lowestButton(float x) {
+        return lightButtons.isEmpty() ? 0 : nearestButton(lightButtons.size() > mainButtons ? 1 : 0, x);
+    }
+
+    /** The top index of the button on `row` (0 the top row, 1 the second) nearest to x across. */
+    private int nearestButton(int row, float x) {
+        int n = tabCount(), from = row == 0 ? 0 : mainButtons, to = row == 0 ? mainButtons : lightButtons.size();
+        int best = n + from;
+        float bestDistance = Float.MAX_VALUE;
+        for (int i = from; i < to && n + i < topRects.length; i++) {
+            float d = Math.abs(topRects[n + i].centerX() - x);
+            if (d < bestDistance) {
+                bestDistance = d;
+                best = n + i;
+            }
+        }
+        return best;
     }
 
     private static int nearest(RectF[] rects, int count, float x) {

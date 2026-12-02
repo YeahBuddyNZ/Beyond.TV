@@ -1,4 +1,4 @@
-# 0090. Why is it slow?: a check for the TV's connection and memory, Free up memory and Restart the TV
+# 0091. Why is it slow?: a check for the TV's connection and memory, Free up memory and Restart the TV
 
 - Status: Accepted
 - Date: 02/12/2026

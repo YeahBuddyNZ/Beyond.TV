@@ -120,6 +120,12 @@
 
   /** An app's face: its own icon on its brand color (or its name, when the icon can't be read). */
   function face(app, box, wordSize) {
+    if (app.live) {
+      // Ours: Beyond's violet with the Live TV symbol in white.
+      box.className += ' live';
+      sym('live_tv', box, 56);
+      return;
+    }
     var k = shelfKey(app);
     var top = k ? k[3][0] : app.color ? darken(app.color, 0.92) : '#2A2A2E';
     var bottom = k ? k[3][1] : app.color ? darken(app.color, 0.62) : '#161618';
@@ -136,6 +142,7 @@
   }
 
   var apps = [], shelf = [], others = [], inputs = [];
+  var LIVE_TILE = {id: 'beyond.live', live: true, title: ''};
 
   function pickShelf() {
     var chosen = Prefs.shelf(), out = [];
@@ -157,7 +164,9 @@
       }
       if (!out.length) out = apps.slice(0, MAX_SHELF);
     }
-    shelf = out;
+    // Live TV is always the first tile (ADR 0090): the aerial, the free-to-air apps and free world news, one press away.
+    LIVE_TILE.title = tr('TV aberta', 'Live TV', 'TV en vivo');
+    shelf = [LIVE_TILE].concat(out);
     others = apps.filter(function (x) { return shelf.indexOf(x) < 0; });
   }
 
@@ -178,7 +187,16 @@
     }
     list = $('buttons').children;
     for (i = 0; i < list.length; i++) setClass(list[i], 'focus', st.zone === Z.TOP && st.top === kinds.length + i);
+    var tipNode = $('row2tip'), focused = st.zone === Z.TOP && list[st.top - kinds.length];
+    if (tipNode) {
+      var onRow2 = !!(focused && /row2/.test(focused.className));
+      if (onRow2) tipNode.textContent = focused.querySelector('.tip').textContent;
+      setClass(tipNode, 'on', onRow2);
+    }
     setClass($('quotes'), 'hide', st.zone === Z.TOP && st.top >= kinds.length);
+    // An everyday button's name shows just under it, over the info line: the line steps aside while it does.
+    var topRow = buttonRow(topButtons(), 0);
+    setClass($('info'), 'hide', st.zone === Z.TOP && st.top >= topRow[0] && st.top < topRow[1]);
     list = $('cards').children;
     for (i = 0; i < list.length; i++) setClass(list[i], 'focus', st.zone === Z.CARDS && st.card === i);
     list = $('tiles').querySelectorAll('.tile');
@@ -254,49 +272,77 @@
     return Date.now() < Date.UTC(2026, 10, 27, 11, 0, 0);
   }
 
-  /** The round buttons at the top right: Live TV, HDMI Inputs, Settings and whoever's watching (kids get fewer). */
+  /**
+   * The round buttons at the top right, in two rows (ADR 0090): the everyday ones along the top (Ask Beyond, Find,
+   * HDMI Inputs, Games, Settings, whoever's watching), the newer and now-and-then ones on a second row under them, so
+   * none run off the screen. Kids get fewer. Live TV is the first tile on the shelf. Same as HomeView.makeLightButtons:
+   * change one, change both.
+   */
   function topButtons() {
-    var kid = Profiles.kid(), list = [];
+    var kid = Profiles.kid(), list = [], extra = [];
     // Ask Beyond: the four dots, breathing. Linked to Beyond Family it's the assistant, kids included (ask.js, ADR 0025),
     // with Talk to Beyond inside it; without, the dots are feedback, typed on the remote (talkToBeyond).
     if (Family.linked()) list.push({dots: true, label: tr('Pergunte à Beyond', 'Ask Beyond', 'Pregúntale a Beyond'), run: function () { Ask.open(); }});
     else if (!kid) list.push({dots: true, label: tr('Fale com a Beyond', 'Talk to Beyond', 'Habla con Beyond'), run: talkToBeyond});
-    // The family wall and everyone's to-dos, ticked with the remote (wall.js, ADR 0067). Kids included: it's their jobs.
-    if (Family.linked()) list.push({emoji: '\uD83D\uDCCC', label: tr('Mural da família', 'Family wall', 'Muro de la familia'), run: function () { Wall.open(); }});
-    // The Morning board (morning.js, ADR 0069): today's to-dos, calendar and weather for the house. Linked only.
-    if (Family.linked()) list.push({icon: 'sunny', label: tr('Hoje', 'Today', 'Hoy'), run: function () { Morning.open(); }});
-    // Our week, the Sunday family recap (week.js, ADR 0077): on Sundays, and Monday mornings for the week just gone.
-    if (Week.rules.button(Date.now())) list.push({icon: 'star', label: tr('Nossa semana', 'Our week', 'Nuestra semana'), run: function () { Week.open(); }});
-    // Beyond™ Christmas (xmas.js, ADR 0089): scenes, Santa watch and the advent calendar, 1 to 26 December while
-    // Christmas touches are on. Same rule as HomeView (Festive.season and Prefs.festive): change one, change both.
-    if (Festive.on(new Date())) list.push({emoji: '\uD83C\uDF84', label: tr('Natal', 'Christmas', 'Navidad'), run: function () { Xmas.open(); }});
-    // Notes from the family, when there are any up: opens them big (notes.js).
-    if (Notes.count()) list.push({emoji: '\uD83D\uDCDD', label: tr('Bilhetes', 'Notes', 'Notas'), run: function () { Notes.open(); }});
-    // NZ election results, live (ADR 0039): on New Zealand TVs until 27/11/2026, then gone. Opens Beyond's results
-    // page for TVs in the TV's browser. Same as ElectionActivity.java (showing): change one, change both.
-    if (electionOn()) list.push({icon: 'check', label: tr('Resultados da eleição', 'Election results', 'Resultados electorales'), run: function () {
-      TV.openUrl(ELECTION_URL, function (ok) {
-        if (!ok) toast(tr('Abra gobeyond.nz/election no navegador da TV.', 'Open gobeyond.nz/election in the TV\'s browser.', 'Abre gobeyond.nz/election en el navegador de la TV.'));
-      });
-    }});
     // Find (find.js, ADR 0062): say a game, a channel, an app or a show, and open it with OK. For everyone, kids included.
     list.push({icon: 'mic', label: tr('Encontrar', 'Find', 'Buscar'), run: function () { openFind(false); }});
-    // Live TV (livetv.js, ADR 0042): the aerial, the free-to-air apps and free world news on one screen.
-    list.push({icon: 'live_tv', label: tr('TV aberta', 'Live TV', 'TV en vivo'), run: openLive});
     if (!kid) list.push({icon: 'hdmi', label: tr('Entradas HDMI', 'HDMI Inputs', 'Entradas HDMI'), run: function () {
       st.zone = Z.SHELF; openDrawer(); st.drawer = 1 < drawerInputs ? 1 : 0; updateFocus();
     }});
-    // Bedtime (ADR 0063), in the evening: a night light that breathes, a calm sound, then the TV turns itself off.
-    if (Data.isNight(Date.now())) list.push({icon: 'bedtime', label: tr('Hora de dormir', 'Bedtime', 'Hora de dormir'), run: function () { Bedtime.choose(); }});
     // Games, for anyone with the remote: karaoke, a party, quiz night and the rest, no phone needed (games.js).
     list.push({icon: 'gamepad', label: tr('Jogos', 'Games', 'Juegos'), run: function () { Games.open(); }});
-    // Tonight's sky: a star chart for here and the moon (sky.js). For everyone, kids included.
-    list.push({icon: 'star', label: tr('Céu de hoje à noite', 'Tonight\'s sky', 'El cielo de esta noche'), run: function () { Sky.open(); }});
     if (!kid) list.push({icon: 'settings', label: tr('Ajustes', 'Settings', 'Ajustes'), run: function () { openSettings(); }});
     if (kid) list.push({icon: 'sparkles', label: tr('Do seu jeito', 'Make it yours', 'A tu manera'), run: makeItYours});
     if (Profiles.count() > 1 || window.Family) list.push({person: Profiles.current(), label: tr('Trocar quem está assistindo', 'Change who\'s watching', 'Cambiar quién mira'),
       run: function () { Profiles.pick(false, profileChosen); }});
+    // The second row, left to right.
+    // The family wall and everyone's to-dos, ticked with the remote (wall.js, ADR 0067). Kids included: it's their jobs.
+    if (Family.linked()) extra.push({emoji: '\uD83D\uDCCC', label: tr('Mural da família', 'Family wall', 'Muro de la familia'), run: function () { Wall.open(); }});
+    // The Morning board (morning.js, ADR 0069): today's to-dos, calendar and weather for the house. Linked only.
+    if (Family.linked()) extra.push({icon: 'sunny', label: tr('Hoje', 'Today', 'Hoy'), run: function () { Morning.open(); }});
+    // Our week, the Sunday family recap (week.js, ADR 0077): on Sundays, and Monday mornings for the week just gone.
+    if (Week.rules.button(Date.now())) extra.push({icon: 'star', label: tr('Nossa semana', 'Our week', 'Nuestra semana'), run: function () { Week.open(); }});
+    // Beyond™ Christmas (xmas.js, ADR 0089): scenes, Santa watch and the advent calendar, 1 to 26 December while
+    // Christmas touches are on. Same rule as HomeView (Festive.season and Prefs.festive): change one, change both.
+    if (Festive.on(new Date())) extra.push({emoji: '\uD83C\uDF84', label: tr('Natal', 'Christmas', 'Navidad'), run: function () { Xmas.open(); }});
+    // Notes from the family, when there are any up: opens them big (notes.js).
+    if (Notes.count()) extra.push({emoji: '\uD83D\uDCDD', label: tr('Bilhetes', 'Notes', 'Notas'), run: function () { Notes.open(); }});
+    // NZ election results, live (ADR 0039): on New Zealand TVs until 27/11/2026, then gone. Opens Beyond's results
+    // page for TVs in the TV's browser. Same as ElectionActivity.java (showing): change one, change both.
+    if (electionOn()) extra.push({icon: 'check', label: tr('Resultados da eleição', 'Election results', 'Resultados electorales'), run: function () {
+      TV.openUrl(ELECTION_URL, function (ok) {
+        if (!ok) toast(tr('Abra gobeyond.nz/election no navegador da TV.', 'Open gobeyond.nz/election in the TV\'s browser.', 'Abre gobeyond.nz/election en el navegador de la TV.'));
+      });
+    }});
+    // Bedtime (ADR 0063), in the evening: a night light that breathes, a calm sound, then the TV turns itself off.
+    if (Data.isNight(Date.now())) extra.push({icon: 'bedtime', label: tr('Hora de dormir', 'Bedtime', 'Hora de dormir'), run: function () { Bedtime.choose(); }});
+    // Tonight's sky: a star chart for here and the moon (sky.js). For everyone, kids included.
+    extra.push({icon: 'star', label: tr('Céu de hoje à noite', 'Tonight\'s sky', 'El cielo de esta noche'), run: function () { Sky.open(); }});
+    for (var i = 0; i < extra.length; i++) { extra[i].row = 1; list.push(extra[i]); }
     return list;
+  }
+
+  /** The top index range [from, to) of a row of round buttons: 0 the everyday row, 1 the second. */
+  function buttonRow(defs, row) {
+    var first = defs.length;
+    for (var i = 0; i < defs.length; i++) if (defs[i].row) { first = i; break; }
+    return row ? [kinds.length + first, kinds.length + defs.length] : [kinds.length, kinds.length + first];
+  }
+
+  /** The top index of the button on `row` nearest to x across (the row's first when it has none). */
+  function nearestButton(defs, row, x) {
+    var r = buttonRow(defs, row), nodes = $('buttons').children, best = r[0], bestD = Infinity;
+    for (var i = r[0]; i < r[1]; i++) {
+      var node = nodes[i - kinds.length], d = node ? Math.abs(centerX(node) - x) : Infinity;
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    return best;
+  }
+
+  /** Coming up from below with no tabs: the nearest button on the row closest to the middle of the screen. */
+  function lowestButton(x) {
+    var defs = topButtons();
+    return nearestButton(defs, buttonRow(defs, 1)[1] > buttonRow(defs, 1)[0] ? 1 : 0, x);
   }
 
   function renderTop() {
@@ -314,10 +360,10 @@
     }
     var buttons = $('buttons');
     buttons.innerHTML = '';
-    var defs = topButtons(), n = defs.length;
+    var defs = topButtons(), n = defs.length, ends = [buttonRow(defs, 0)[1], buttonRow(defs, 1)[1]];
     for (var b = 0; b < n; b++) {
-      var r = el('button', 'round' + (b === n - 1 ? ' last' : '') + (defs[b].person ? ' me' : ''), buttons);
-      r.style.left = (1772 - 88 * (n - 1 - b)) + 'px';
+      var row = defs[b].row ? 1 : 0, last = kinds.length + b === ends[row] - 1;
+      var r = el('button', 'round' + (row ? ' row2' : '') + (last && !row ? ' last' : '') + (defs[b].person ? ' me' : ''), buttons);
       if (defs[b].person) {
         // A face alone meant nothing to a child: the face, then the name, as a pill.
         UI.avatar(defs[b].person, r, 68);
@@ -329,15 +375,17 @@
       el('div', 'tip', r, defs[b].label);
       hover(r, Z.TOP, kinds.length + b);
     }
-    // The pill is wider than a circle: the buttons to its left move over to make room.
-    var me = buttons.querySelector('.round.me');
-    if (me) {
-      var extra = me.offsetWidth - 68, all = buttons.querySelectorAll('.round');
-      for (var j = 0; j < all.length; j++) {
-        if (all[j] === me) { all[j].style.left = (1772 - extra) + 'px'; continue; }
-        all[j].style.left = (parseInt(all[j].style.left, 10) - extra) + 'px';
-      }
+    // Each row sits against the right edge, its last button there; the pill is wider than a circle.
+    var all = buttons.children, right = [1840, 1840];
+    for (var j = all.length - 1; j >= 0; j--) {
+      var rw = defs[j].row ? 1 : 0, wide = defs[j].person ? all[j].offsetWidth : 68;
+      all[j].style.left = (right[rw] - wide) + 'px';
+      right[rw] -= wide + 20;
     }
+    // The second row's names show at its left end (under it is Tonight at home), never over its other buttons.
+    var tip = $('row2tip');
+    if (!tip) { tip = el('div', 'row2-tip', buttons.parentNode); tip.id = 'row2tip'; }
+    tip.style.right = (1920 - right[1] + 4) + 'px';
   }
 
   function renderQuotes() {
@@ -1313,7 +1361,8 @@
         else if (app) { remember(app, p.title, p.backdrop ? Data.image(p.backdrop, 'w780') : ''); launcher(app.id, app.title)(); }
         return;
       case Z.SHELF:
-        if (shelf[st.shelf]) { remember(shelf[st.shelf]); launcher(shelf[st.shelf].id, shelf[st.shelf].title)(); }
+        if (shelf[st.shelf] && shelf[st.shelf].live) openLive();
+        else if (shelf[st.shelf]) { remember(shelf[st.shelf]); launcher(shelf[st.shelf].id, shelf[st.shelf].title)(); }
         return;
       case Z.DRAWER:
         if (drawerItems[st.drawer]) drawerItems[st.drawer].run();
@@ -1344,26 +1393,34 @@
         else if (dy > 0) { openDrawer(); return; }
         else if (dy < 0) {
           if (cards.length) { st.zone = Z.CARDS; st.card = nearest(cardNodes, centerX(tiles[st.shelf])); }
-          else { st.zone = Z.TOP; st.top = kinds.length ? st.tab : 0; }
+          else { st.zone = Z.TOP; st.top = kinds.length ? st.tab : lowestButton(tiles[st.shelf] ? centerX(tiles[st.shelf]) : 960); }
         }
         break;
       case Z.CARDS:
         if (dx) st.card = Math.max(0, Math.min(cards.length - 1, st.card + dx));
-        else if (dy < 0) { st.zone = Z.TOP; st.top = st.tab; }
+        else if (dy < 0) { st.zone = Z.TOP; st.top = kinds.length ? st.tab : lowestButton(centerX(cardNodes[st.card])); }
         else if (shelf.length) { st.zone = Z.SHELF; st.shelf = nearest(tiles, centerX(cardNodes[st.card])); }
         break;
       case Z.TOP:
+        // The tabs, then two rows of round buttons above them (ADR 0090). Left and right stay on a row; up and down go
+        // between them. Same as HomeView.moveLight: change one, change both.
+        var defs = topButtons(), r0 = buttonRow(defs, 0), r1 = buttonRow(defs, 1), second = r1[1] > r1[0];
+        var row = st.top < kinds.length ? -1 : st.top < r0[1] ? 0 : 1;
+        var here = st.top < kinds.length ? $('tabs').children[st.top] : $('buttons').children[st.top - kinds.length];
         if (dx) {
-          st.top = Math.max(0, Math.min(kinds.length - 1 + topButtons().length, st.top + dx));
+          var range = row < 0 ? [0, kinds.length] : row === 0 ? r0 : r1;
+          st.top = Math.max(range[0], Math.min(range[1] - 1, st.top + dx));
           if (st.top < kinds.length) selectTab(st.top);   // as on Apple TV: focusing a tab selects it
-        } else if (dy > 0 && st.top >= kinds.length && kinds.length) {
-          st.top = st.tab;   // down from the buttons in the corner: back to the tabs
-        } else if (dy > 0) {
-          if (cards.length) { st.zone = Z.CARDS; st.card = Math.min(cards.length - 1, st.top < kinds.length ? 0 : cards.length - 1); }
-          else st.zone = Z.SHELF;
-        } else if (st.top < kinds.length && topButtons().length) {
-          st.top = kinds.length;   // up from the tabs: the buttons in the corner
-        }
+        } else if (dy < 0) {
+          // Up from the tabs: the nearer row of buttons. Up from the second row: the top one.
+          if (row !== 0 && defs.length) st.top = nearestButton(defs, row < 0 && second ? 1 : 0, centerX(here));
+        } else if (row === 0 && second) {
+          st.top = nearestButton(defs, 1, centerX(here));
+        } else if (row >= 0 && kinds.length) {
+          st.top = st.tab;   // down from the buttons: back to the tabs
+        } else if (cards.length) {
+          st.zone = Z.CARDS; st.card = Math.min(cards.length - 1, st.top < kinds.length ? 0 : cards.length - 1);
+        } else st.zone = Z.SHELF;
         break;
       case Z.DRAWER:
         if (dx) st.drawer = Math.max(0, Math.min(drawerItems.length - 1, st.drawer + dx));
@@ -1642,7 +1699,7 @@
   function watchApps() {
     var out = [], i;
     function add(a) { if (a && a.title && out.indexOf(a.title) < 0) out.push(a.title); }
-    for (i = 0; i < shelf.length; i++) add(shelf[i]);
+    for (i = 0; i < shelf.length; i++) if (!shelf[i].live) add(shelf[i]);
     // A kid's answer only ever points at a kid's own shelf.
     if (!Profiles.kid()) for (i = 0; i < apps.length; i++) if (shelfKey(apps[i])) add(apps[i]);
     return out.slice(0, 40);

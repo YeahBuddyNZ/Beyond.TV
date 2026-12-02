@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * "Why is it slow?" (ADR 0090): what the TV measured, and what would help, worst first. Plain Java, so
+ * "Why is it slow?" (ADR 0091): what the TV measured, and what would help, worst first. Plain Java, so
  * tests/SpeedCheckTest.java runs it without a TV. SpeedActivity does the measuring and the words.
  */
 final class SpeedCheck {
