@@ -11,6 +11,15 @@
       "ru": ["Freeview без антенны", "TVNZ 1, TVNZ 2, Three и остальные в прямом эфире на своих номерах. Нажмите 1 для TVNZ 1"]
     },
     {
+      "id": "steady-live-tv",
+      "date": "2026-12-02",
+      "en": ["Steadier Live TV", "When a channel stalls, it starts again or finds a smoother stream by itself"],
+      "pt": ["TV ao vivo mais estável", "Quando um canal trava, ele recomeça ou acha uma transmissão melhor sozinho"],
+      "es": ["TV en vivo más estable", "Cuando un canal se traba, vuelve a empezar o busca una emisión mejor solo"],
+      "de": ["Ruhigeres Live-TV", "Hängt ein Sender, startet er neu oder sucht sich selbst einen besseren Stream"],
+      "ru": ["Стабильнее прямой эфир", "Если канал зависает, он перезапускается или сам находит поток получше"]
+    },
+    {
       "id": "christmas",
       "date": "2026-12-01",
       "en": ["Christmas on your TV", "Sleeps till Christmas, fairy lights and a Christmas tree in the Light show"],

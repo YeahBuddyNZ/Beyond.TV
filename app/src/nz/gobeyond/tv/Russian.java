@@ -609,6 +609,10 @@ final class Russian {
             case "Thanks, ": return "Спасибо, ";
             case "! It's ticked off in Beyond Family.": return "! Отмечено в Beyond Family.";
             // Channels (LiveTvActivity, ADR 0065)
+            // Steady streams (ADR 0086)
+            case "Just a moment, getting the picture going": return "Секунду, загружаем картинку";
+            case "Trying a smoother stream": return "Пробуем более стабильный поток";
+            case "This channel isn't coming through well right now. Press ▲ or ▼ for another one.": return "Этот канал сейчас плохо идёт. Нажмите ▲ или ▼, чтобы выбрать другой.";
             case "Press OK to open ": return "Нажмите OK, чтобы открыть ";
             case "The channels from your aerial": return "Каналы с вашей антенны";
             case "An app on your TV": return "Приложение на вашем телевизоре";

@@ -149,6 +149,12 @@ var LiveTV = (function () {
         if (typeof n.title === 'string' && n.title) copy.now = n.title.slice(0, 120);
         var nx = n.next, nAt = nx && typeof nx.at === 'string' ? Date.parse(nx.at) : NaN;
         if (nx && typeof nx.title === 'string' && nx.title && !isNaN(nAt)) copy.next = {title: nx.title.slice(0, 120), at: nAt};
+        // The channel's other live streams, to fall back to when this one keeps stalling (ADR 0086).
+        var also = [];
+        if (isList(n.also)) for (var j = 0; j < n.also.length && also.length < 2; j++) {
+          if (VIDEO.test(n.also[j] || '') && n.also[j] !== n.video) also.push(n.also[j]);
+        }
+        if (also.length) copy.also = also;
       } else if (fresh) continue;
       out.push(copy);
     }
@@ -334,9 +340,27 @@ var LiveTV = (function () {
   /** The next channel up or down, round and round. */
   function step(i, by, n) { return n ? ((i + by) % n + n) % n : 0; }
 
-  /** YouTube's own player: the live video, or a mix from where it is at this moment and on round its videos. */
-  function embedUrl(c, at) {
-    var opts = 'autoplay=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3';
+  /**
+   * The streams a channel can play, best first (ADR 0086): the video it streams now, its other live streams, then
+   * YouTube's own pick for the channel. A mix is one stream: its videos in turn.
+   */
+  function streamsOf(c) {
+    if (c.videos && c.videos.length) return ['mix'];
+    var out = c.video ? [c.video].concat(c.also || []) : [];
+    if (CHANNEL.test(c.youtube || '')) out.push('channel');
+    return out;
+  }
+
+  /**
+   * YouTube's own player: the live video, or a mix from where it is at this moment and on round its videos. n picks
+   * one of streamsOf(c) (the first when left out); origin is this page's address, so the player can say how it's going.
+   */
+  function embedUrl(c, at, n, origin) {
+    var opts = 'autoplay=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&enablejsapi=1'
+      + (origin && /^https?:\/\/[^\/]+$/.test(origin) ? '&origin=' + encodeURIComponent(origin) : '');
+    var pick = streamsOf(c)[n || 0];
+    if (pick && pick !== 'mix' && pick !== 'channel') return 'https://www.youtube.com/embed/' + pick + '?' + opts;
+    if (pick === 'channel') return 'https://www.youtube.com/embed/live_stream?channel=' + c.youtube + '&' + opts;
     if (c.videos && c.videos.length) {
       var m = mixAt(c.videos, at || 0), rest = [];
       for (var i = 1; i < c.videos.length; i++) rest.push(c.videos[(m.i + i) % c.videos.length].v);
@@ -348,6 +372,49 @@ var LiveTV = (function () {
   }
 
   /** The channel's own logo, kept on our website beside the list (ours for a mix). */
+  /**
+   * Keeping the picture going (ADR 0086). The player says how it's doing ('playing', 'buffering', 'error', and 'tick'
+   * once a second); this says what to do: '' nothing, 'calm' hide the note, 'wait' show "just a moment", 'nudge' load
+   * the same stream again (a fresh start often clears a stall), 'next' try the channel's next stream, 'lost' none of
+   * them would play. A stall of 3 seconds shows the note; 10 seconds nudges once, and if it still won't go it moves on;
+   * a stream that hasn't started yet gets 20 seconds; four stalls in two minutes is too choppy to watch, so it moves on.
+   */
+  var STEADY = {wait: 3000, nudge: 10000, first: 20000, choppy: 4, window: 120000};
+  function steady() { return {src: 0, since: 0, started: false, nudged: false, stalls: []}; }
+  function steadyStep(s, ev, at, streams) {
+    function move() {
+      s.src++;
+      s.since = at;
+      s.started = s.nudged = false;
+      s.stalls = [];
+      return s.src >= streams ? 'lost' : 'next';
+    }
+    if (s.src >= streams) return '';
+    if (ev === 'playing') { s.started = true; s.since = 0; return 'calm'; }
+    if (ev === 'error' || ev === 'ended') return move();
+    if (ev === 'buffering') {
+      if (s.since) return '';
+      s.since = at;
+      if (!s.started) return '';
+      s.stalls.push(at);
+      while (s.stalls.length && at - s.stalls[0] > STEADY.window) s.stalls.shift();
+      return s.stalls.length >= STEADY.choppy ? move() : '';
+    }
+    if (ev !== 'tick' || !s.since) return '';
+    var d = at - s.since;
+    if (d >= (s.started ? STEADY.nudge : STEADY.first)) {
+      if (s.started && !s.nudged) {
+        // A fresh start of the same stream: still a stall of its own, but no longer counted as started.
+        s.nudged = true;
+        s.since = at;
+        s.started = false;
+        return 'nudge';
+      }
+      return move();
+    }
+    return d >= STEADY.wait ? 'wait' : '';
+  }
+
   function logoUrl(c) { return SLUG.test(c.id || '') ? SITE + 'logos/' + c.id + '.jpg' : null; }
 
   /** A number key as a digit (the row along the top and a keypad), or -1. */
@@ -513,16 +580,76 @@ var LiveTV = (function () {
    * (and CH+ and CH-) change channel, numbers jump to one, OK opens the guide, Back goes home.
    */
   function player(ctx, at) {
-    var frame = null, card = null, banner = null, hint = null, hideAt = 0, typed = '', typeAt = 0, a;
+    var spot = null, frame = null, card = null, banner = null, hint = null, note = null, hideAt = 0, typed = '', typeAt = 0, a;
+    var st = null, streams = 0, chan = null, tick = 0;
     function entry() { return ctx.list[at]; }
+    function here() { try { var o = window.location.origin; return /^https?:/.test(o) ? o : ''; } catch (x) { return ''; } }
+    function say(text) {
+      if (!text) { note.style.opacity = 0; return; }
+      note.textContent = text;
+      note.style.opacity = 1;
+    }
+    /** Stops keeping an eye on the picture: another channel, an app's card, or the player closing. */
+    function unwatch() {
+      clearInterval(tick);
+      tick = 0;
+      st = chan = null;
+      if (note) say('');
+    }
+    /** Plays one of the channel's streams in a fresh player, and listens to how it goes once YouTube's API is there. */
+    function load(c, n) {
+      if (frame && frame.parentNode) frame.parentNode.removeChild(frame);
+      var f = frame = UI.el('iframe', 'video', spot);
+      f.setAttribute('allow', 'autoplay; encrypted-media');
+      f.setAttribute('allowfullscreen', 'true');
+      f.src = embedUrl(c, Date.now(), n, here());
+      var mix = !!(c.videos && c.videos.length), yt = window.Karaoke && Karaoke.youtubeApi;
+      if (!yt) return;
+      yt(function (ok) {
+        if (!ok || f !== frame) return;
+        try {
+          new YT.Player(f, {events: {
+            onStateChange: function (ev) {
+              var d = ev.data;
+              heard(f, d === 1 ? 'playing' : d === 3 || d === -1 ? 'buffering' : d === 0 && !mix ? 'ended' : '');
+            },
+            onError: function () { heard(f, 'error'); }
+          }});
+        } catch (x) {}
+      });
+    }
+    /** What the player said. The clock only starts once it has said something, so a TV without the API plays as before. */
+    function heard(f, ev) {
+      if (f !== frame || !st || !ev) return;
+      if (!tick) tick = setInterval(function () { act(steadyStep(st, 'tick', Date.now(), streams)); }, 1000);
+      act(steadyStep(st, ev, Date.now(), streams));
+    }
+    function act(what) {
+      if (what === 'calm') say('');
+      else if (what === 'wait') { if (note.style.opacity !== '1') say(tr('Só um momento, carregando a imagem', 'Just a moment, getting the picture going', 'Un momento, cargando la imagen')); }
+      else if (what === 'nudge') load(chan, st.src);
+      else if (what === 'next') {
+        say(tr('Tentando uma transmissão mais estável', 'Trying a smoother stream', 'Probando una emisión más estable'));
+        load(chan, st.src);
+      } else if (what === 'lost') {
+        clearInterval(tick);
+        say(tr('Este canal não está passando bem agora. Aperte ▲ ou ▼ para outro.',
+          'This channel isn\'t coming through well right now. Press ▲ or ▼ for another one.',
+          'Este canal no se ve bien ahora. Pulsa ▲ o ▼ para otro.'));
+      }
+    }
     function show(i) {
       at = Math.max(0, Math.min(i, ctx.list.length - 1));
       var e = entry();
       if (!e) return;
       store(LAST_KEY, e.key);
+      unwatch();
       if (e.kind === 'channel') {
         card.style.display = 'none';
-        frame.src = embedUrl(e.channel, Date.now());
+        chan = e.channel;
+        st = steady();
+        streams = streamsOf(chan).length;
+        load(chan, 0);
         if (window.Family && Family.now) Family.now('Live TV', e.name);
         // Keep watching on the home screen: this channel, ready to open again with one press. Kept on the TV only.
         if (window.Watched) Watched.add({app: 'beyond:live:' + e.key, name: e.name});
@@ -572,11 +699,10 @@ var LiveTV = (function () {
     a = UI.open({
       cls: 'bt-karaoke-player bt-live-player',
       build: function (layer) {
-        var spot = UI.el('div', 'video', layer);
+        spot = UI.el('div', 'video', layer);
         frame = UI.el('iframe', 'video', spot);
-        frame.setAttribute('allow', 'autoplay; encrypted-media');
-        frame.setAttribute('allowfullscreen', 'true');
         card = UI.el('div', 'card', layer);
+        note = UI.el('div', 'steady', layer);
         banner = UI.el('div', 'banner', layer);
         hint = UI.el('div', 'hint', layer, tr('▲ ▼ muda o canal   ·   OK guia', '▲ ▼ change channel   ·   OK for the guide', '▲ ▼ cambia de canal   ·   OK guía'));
         show(at);
@@ -597,6 +723,7 @@ var LiveTV = (function () {
       closed: function () {
         clearTimeout(hideAt);
         clearTimeout(typeAt);
+        unwatch();
         if (frame) frame.src = 'about:blank';
         if (ctx.player === api) ctx.player = null;
         if (TV.wantKeys) TV.wantKeys(false);
@@ -891,7 +1018,8 @@ var LiveTV = (function () {
   return {open: open, logoUrl: logoUrl, channels: keptNow, rules: {pickList: pickList, onAir: onAir, inGroup: inGroup, sources: sources, step: step,
     embedUrl: embedUrl, logoUrl: logoUrl, nextOf: nextOf, favsOf: favsOf, toggleFav: toggleFav, favourites: favourites, NEWS: NEWS,
     videosOf: videosOf, mixAt: mixAt, nowOf: nowOf, offOf: offOf, toggleOff: toggleOff, lineup: lineup, shown: shown,
-    byNumber: byNumber, startAt: startAt, FREEVIEW: FREEVIEW, freeviewEntry: freeviewEntry, digit: digit, channelKey: channelKey, validChannel: validChannel}};
+    byNumber: byNumber, startAt: startAt, FREEVIEW: FREEVIEW, freeviewEntry: freeviewEntry, digit: digit, channelKey: channelKey, validChannel: validChannel,
+    streamsOf: streamsOf, steady: steady, steadyStep: steadyStep, STEADY: STEADY}};
 })();
 
 if (typeof module !== 'undefined') module.exports = LiveTV;

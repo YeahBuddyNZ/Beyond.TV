@@ -567,6 +567,10 @@ final class German {
             case "Thanks, ": return "Danke, ";
             case "! It's ticked off in Beyond Family.": return "! Es ist in Beyond Family abgehakt.";
             // Channels (LiveTvActivity, ADR 0065)
+            // Steady streams (ADR 0086)
+            case "Just a moment, getting the picture going": return "Einen Moment, das Bild kommt gleich";
+            case "Trying a smoother stream": return "Wir versuchen einen ruhigeren Stream";
+            case "This channel isn't coming through well right now. Press ▲ or ▼ for another one.": return "Dieser Sender kommt gerade nicht gut durch. Drück ▲ oder ▼ für einen anderen.";
             case "Press OK to open ": return "OK drücken zum Öffnen: ";
             case "The channels from your aerial": return "Die Sender über deine Antenne";
             case "An app on your TV": return "Eine App auf deinem Fernseher";

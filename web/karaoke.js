@@ -669,5 +669,5 @@ var Karaoke = (function () {
     });
   }
 
-  return {start: start, play: play, choose: choose, turns: Turns};
+  return {start: start, play: play, choose: choose, turns: Turns, youtubeApi: youtubeApi};
 })();
