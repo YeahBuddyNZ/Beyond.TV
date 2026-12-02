@@ -2,6 +2,15 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "two-rows-live-tv-first",
+      "date": "2026-12-02",
+      "en": ["Tidier home screen", "The round buttons sit in two rows, so they all fit, and Live TV is first on the bottom row"],
+      "pt": ["Tela inicial mais arrumada", "Os botões redondos ficam em duas fileiras e cabem todos, e a TV aberta vem primeiro embaixo"],
+      "es": ["Inicio más ordenado", "Los botones redondos van en dos filas y caben todos, y la TV en vivo va primero abajo"],
+      "de": ["Aufgeräumter Startbildschirm", "Die runden Knöpfe stehen in zwei Reihen und passen alle, und Live-TV ist unten ganz vorn"],
+      "ru": ["Аккуратный главный экран", "Круглые кнопки стоят в два ряда и все помещаются, а прямой эфир первый в нижнем ряду"]
+    },
+    {
       "id": "beyond-christmas",
       "date": "2026-12-02",
       "en": ["Beyond™ Christmas", "Press Christmas on the home screen: Kiwi Christmas scenes, Santa watch and an advent calendar"],
