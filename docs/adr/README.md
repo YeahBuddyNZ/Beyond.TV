@@ -92,4 +92,5 @@ Each file is one decision: what we chose, why, and what it rules out. Short, pla
 | [0082](0082-shape-of-light-for-projectors.md) | Shape of light: trace the couch with the remote on a projector and light up just that shape |
 | [0083](0083-christmas-on-the-tv.md) | Christmas on the TV: the sleeps till Christmas, fairy lights, Christmas notes and a tree in the Light show, 1 to 26 December |
 | [0084](0084-remote-buttons-app-for-play-protect.md) | The remote's app buttons move into a small app of their own, so Play Protect lets Beyond TV install |
-| [0085](0085-steady-live-tv-streams.md) | Steady Live TV: the player watches for stalls, tries again, then tries the channel's other streams |
+| [0085](0085-freeview-channels-over-the-internet.md) | Freeview's channels on Live TV at their own numbers, over the internet with no aerial, opening in the Freeview app; Sky Go under Paid extras |
+| [0086](0086-steady-live-tv-streams.md) | Steady Live TV: the player watches for stalls, tries again, then tries the channel's other streams |

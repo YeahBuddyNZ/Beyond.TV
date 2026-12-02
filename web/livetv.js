@@ -3,12 +3,15 @@
  * Beyond™ TV Channels (ADR 0065): one numbered line-up you surf like a real TV. The Live TV button plays the channel
  * last watched, full screen, straight away; up and down (and CH+ and CH-) change channel, the number keys jump to one,
  * OK opens the guide over the picture and Back goes home. The line-up, in order, only with what this TV has:
- *  - the TV's own aerial and the Freeview, TVNZ+ and ThreeNow apps (a full screen card: OK opens the app, never played here);
+ *  - in New Zealand, Freeview's channels at their own numbers (1 TVNZ 1, 2 TVNZ 2, 3 Three...), over the internet with no
+ *    aerial (ADR 0085): a full screen card, OK opens the Freeview Streaming TV app (else TVNZ+ or ThreeNow, else helps get
+ *    it), never played here;
+ *  - from 40, the TV's own aerial and the TVNZ+ and ThreeNow apps (a full screen card: OK opens the app, never played here);
  *  - NZ News, NZ Music, NZ Shows and NZ Sport: our own mix channels, made of the latest videos of official NZ YouTube
  *    channels (1News, RNZ, the artists' own channels, the All Blacks...), played one after another, picked by the clock
  *    so it feels live;
  *  - Featured, World news, and Weather, space and music: channels that stream free on YouTube around the clock;
- *  - Kids' channels; then Plex's free channels, Samsung TV Plus, LG Channels, Sky Sport Now and Neon (their apps).
+ *  - Kids' channels; then Plex's free channels, Samsung TV Plus, LG Channels, Sky Sport Now, Sky Go and Neon (their apps).
  * Everything plays in YouTube's own player, ads and all. Choose channels (in the guide) turns off the ones a person
  * doesn't watch, kept on the TV for each person: surfing skips them. Kids get the aerial, the NZ apps and the kids'
  * channels. The list lives on our website (docs/live/channels.json), with this copy for when it can't be read; now.json
@@ -59,6 +62,32 @@ var LiveTV = (function () {
     {id: 'pbs-kids', name: 'PBS KIDS', from: 'Kids', youtube: 'UCrNnk0wFBnCS1awGjq_ijGQ', group: 'kids', colour: '#FFFFFF'}
   ];
 
+  /**
+   * Freeview's free-to-air channels over the internet, no aerial needed (ADR 0085): [Freeview number, id, name, tile
+   * colour, the broadcaster's own app that also has it]. Each one is on the line-up at its own Freeview number and opens
+   * in the Freeview Streaming TV app, never played here (the broadcasters' rights). Same as FREEVIEW in LiveTvActivity.java.
+   */
+  var FREEVIEW = [
+    [1, 'tvnz-1', 'TVNZ 1', '#1E5AEC', 'tvnz'],
+    [2, 'tvnz-2', 'TVNZ 2', '#D85A30', 'tvnz'],
+    [3, 'three', 'Three', '#2F7D6D', 'threenow'],
+    [4, 'bravo', 'Bravo', '#A3216B', 'threenow'],
+    [5, 'whakaata-maori', 'Whakaata Māori', '#C2362B', ''],
+    [6, 'duke', 'DUKE', '#22221F', 'tvnz'],
+    [8, 'sky-open', 'Sky Open', '#378ADD', ''],
+    [9, 'rush', 'Rush', '#E8A33D', 'threenow'],
+    [10, 'te-reo', 'Te Reo', '#8E2A22', ''],
+    [18, 'eden', 'eden', '#2F7D6D', 'threenow'],
+    [19, 'hgtv', 'HGTV', '#6E3DDB', 'threenow'],
+    [23, 'trackside-1', 'Trackside 1', '#22221F', ''],
+    [25, 'shine', 'Shine TV', '#378ADD', ''],
+    [31, 'parliament', 'Parliament TV', '#55534B', '']
+  ];
+  /** Everything after Freeview's channels is numbered from here, so the Freeview numbers stay the same as on any NZ TV. */
+  var AFTER_FREEVIEW = 40;
+  /** What the TV's app store finds the Freeview app by. */
+  var FREEVIEW_APP = 'Freeview Streaming TV';
+
   /** Apps by what they are: [key, row, name on the tile, matches the app's title or id]. */
   var APPS = [
     ['freeview', 'nz', 'Freeview', /freeview/i],
@@ -68,6 +97,7 @@ var LiveTV = (function () {
     ['tvplus', 'free', 'Samsung TV Plus', /samsung tv plus|^tv plus$|tvplus/i],
     ['lgchannels', 'free', 'LG Channels', /lg channels|lgchannels/i],
     ['skysportnow', 'paid', 'Sky Sport Now', /sky ?sport ?now/i],
+    ['skygo', 'paid', 'Sky Go', /sky ?go\b|nz\.co\.skygo/i],
     ['neon', 'paid', 'Neon', /neon|nz\.co\.lightbox/i]
   ];
 
@@ -119,7 +149,7 @@ var LiveTV = (function () {
         if (typeof n.title === 'string' && n.title) copy.now = n.title.slice(0, 120);
         var nx = n.next, nAt = nx && typeof nx.at === 'string' ? Date.parse(nx.at) : NaN;
         if (nx && typeof nx.title === 'string' && nx.title && !isNaN(nAt)) copy.next = {title: nx.title.slice(0, 120), at: nAt};
-        // The channel's other live streams, to fall back to when this one keeps stalling (ADR 0085).
+        // The channel's other live streams, to fall back to when this one keeps stalling (ADR 0086).
         var also = [];
         if (isList(n.also)) for (var j = 0; j < n.also.length && also.length < 2; j++) {
           if (VIDEO.test(n.also[j] || '') && n.also[j] !== n.video) also.push(n.also[j]);
@@ -206,15 +236,21 @@ var LiveTV = (function () {
   }
 
   /**
-   * The numbered line-up: [{num, key, kind: 'aerial', 'app' or 'channel', name, app or channel}]. The aerial and the NZ
-   * apps first, then the channels in GROUPS order, then the other apps. A kid gets the aerial, the NZ apps and the
+   * The numbered line-up: [{num, key, kind: 'freeview', 'aerial', 'app' or 'channel', name, app or channel}]. In New
+   * Zealand, Freeview's channels first at their own numbers (1 TVNZ 1, 2 TVNZ 2, 3 Three...), then from 40 the aerial and
+   * the NZ apps, the channels in GROUPS order, then the other apps. A kid gets Freeview, the aerial, the NZ apps and the
    * kids' channels. Numbers come before anything is turned off, so a channel keeps its number.
    */
-  function lineup(channels, rows, aerial, kid) {
-    var out = [], i, g;
-    function push(e) { e.num = out.length + 1; out.push(e); }
+  function lineup(channels, rows, aerial, kid, freeview) {
+    var out = [], i, g, next = 1;
+    function push(e) { if (!e.num) e.num = next; next = e.num + 1; out.push(e); }
+    if (freeview) {
+      for (i = 0; i < FREEVIEW.length; i++) push(freeviewEntry(FREEVIEW[i], rows));
+      next = Math.max(next, AFTER_FREEVIEW);
+    }
     if (aerial) push({key: 'aerial', kind: 'aerial', name: tr('Antena', 'Your aerial', 'Tu antena'), app: aerial});
-    for (i = 0; i < rows.nz.length; i++) push({key: rows.nz[i].key, kind: 'app', name: rows.nz[i].name, app: rows.nz[i].app});
+    // The Freeview app itself is how its channels open; TVNZ+ and ThreeNow keep their own tiles.
+    for (i = 0; i < rows.nz.length; i++) if (!freeview || rows.nz[i].key !== 'freeview') push({key: rows.nz[i].key, kind: 'app', name: rows.nz[i].name, app: rows.nz[i].app});
     var groups = kid ? ['kids'] : GROUPS;
     for (g = 0; g < groups.length; g++) {
       var l = inGroup(channels, groups[g]);
@@ -225,6 +261,17 @@ var LiveTV = (function () {
       for (i = 0; i < more.length; i++) push({key: more[i].key, kind: 'app', name: more[i].name, app: more[i].app});
     }
     return out;
+  }
+
+  /**
+   * One Freeview channel on the line-up. app is what OK opens: the Freeview app, else the broadcaster's own app that has
+   * the channel (TVNZ+, ThreeNow), else nothing yet (OK then helps get the Freeview app); via says which.
+   */
+  function freeviewEntry(f, rows) {
+    var e = {num: f[0], key: 'fv-' + f[1], kind: 'freeview', name: f[2], colour: f[3], app: null, via: ''};
+    for (var i = 0; i < rows.nz.length; i++) if (rows.nz[i].key === 'freeview') { e.app = rows.nz[i].app; e.via = 'Freeview'; }
+    for (i = 0; !e.app && i < rows.nz.length; i++) if (f[4] && rows.nz[i].key === f[4]) { e.app = rows.nz[i].app; e.via = rows.nz[i].name; }
+    return e;
   }
 
   /** The line-up without what was turned off; never empty while there is anything at all. */
@@ -294,7 +341,7 @@ var LiveTV = (function () {
   function step(i, by, n) { return n ? ((i + by) % n + n) % n : 0; }
 
   /**
-   * The streams a channel can play, best first (ADR 0085): the video it streams now, its other live streams, then
+   * The streams a channel can play, best first (ADR 0086): the video it streams now, its other live streams, then
    * YouTube's own pick for the channel. A mix is one stream: its videos in turn.
    */
   function streamsOf(c) {
@@ -326,7 +373,7 @@ var LiveTV = (function () {
 
   /** The channel's own logo, kept on our website beside the list (ours for a mix). */
   /**
-   * Keeping the picture going (ADR 0085). The player says how it's doing ('playing', 'buffering', 'error', and 'tick'
+   * Keeping the picture going (ADR 0086). The player says how it's doing ('playing', 'buffering', 'error', and 'tick'
    * once a second); this says what to do: '' nothing, 'calm' hide the note, 'wait' show "just a moment", 'nudge' load
    * the same stream again (a fresh start often clears a stall), 'next' try the channel's next stream, 'lost' none of
    * them would play. A stall of 3 seconds shows the note; 10 seconds nudges once, and if it still won't go it moves on;
@@ -483,7 +530,7 @@ var LiveTV = (function () {
    */
   function surf(host, channels) {
     var kid = !!(window.Profiles && Profiles.kid());
-    var ctx = {host: host, kid: kid, channels: channels, full: lineup(channels, sources(host.apps), host.aerial, kid), player: null};
+    var ctx = {host: host, kid: kid, channels: channels, full: lineup(channels, sources(host.apps), host.aerial, kid, nz()), player: null};
     ctx.refresh = function () { ctx.list = shown(ctx.full, kid ? [] : offOf(read(OFF_KEY) || {}, who())); };
     ctx.refresh();
     var at = startAt(ctx.list, host.play, read(LAST_KEY));
@@ -492,15 +539,41 @@ var LiveTV = (function () {
     else ctx.player = player(ctx, at);
   }
 
-  /** Opens an app or the aerial from the line-up, leaving Live TV. */
+  /** Opens an app or the aerial from the line-up, leaving Live TV. A Freeview channel opens the app that has it. */
   function launch(ctx, e) {
+    if (e.kind === 'freeview' && !e.app) { getFreeview(ctx); return; }
     UI.closeAll();
     ctx.host.launch(e.app);
+    if (e.kind === 'freeview') UI.toast(tr('Agora escolha o canal no app', 'Now pick the channel in the app', 'Ahora elige el canal en la app') + ': ' + e.name);
     if (e.key === 'plex') UI.toast(tr('Escolha TV ao vivo no Plex', 'Pick Live TV in Plex', 'Elige TV en vivo en Plex'));
   }
 
-  /** A line-up entry's picture: the channel's logo, or the app's own icon. */
-  function picOf(e) { return e.kind === 'channel' ? logoUrl(e.channel) : e.app && e.app.icon || null; }
+  /**
+   * No Freeview app yet: the TV's app store opens on it when the TV can do that, else it says where to look. A kid is
+   * asked to get a grown-up; nothing is installed for them.
+   */
+  function getFreeview(ctx) {
+    if (ctx.kid) { UI.toast(tr('Peça a um adulto para instalar o app grátis Freeview.', 'Ask a grown-up to add the free Freeview app.', 'Pide a un adulto que instale la app gratis Freeview.')); return; }
+    if (ctx.host.store) { UI.closeAll(); ctx.host.store(FREEVIEW_APP); return; }
+    UI.toast(tr('Procure Freeview Streaming TV na loja de apps da TV.', 'Find Freeview Streaming TV in the TV\'s app store, then press Install.',
+      'Busca Freeview Streaming TV en la tienda de apps de la TV.'));
+  }
+
+  /** What a Freeview channel's card says under its tile. */
+  function freeviewLine(e, kid) {
+    if (e.app) return tr('Aperte OK para abrir ', 'Press OK to open ', 'Pulsa OK para abrir ') + e.via;
+    if (kid) return tr('Peça a um adulto para instalar o app grátis Freeview.', 'Ask a grown-up to add the free Freeview app.', 'Pide a un adulto que instale la app gratis Freeview.');
+    return tr('Aperte OK para baixar o app grátis Freeview. Sem antena.', 'Press OK to get the free Freeview app. No aerial needed.',
+      'Pulsa OK para instalar la app gratis Freeview. Sin antena.');
+  }
+
+  /** A Freeview channel's tile: its name on its colour, as Freeview gives us no logo to use. */
+  function entryColour(e) {
+    return e.kind === 'channel' ? e.channel.colour : e.kind === 'freeview' ? e.colour : e.kind === 'aerial' ? '#6E3DDB' : '#2A2A2E';
+  }
+
+  /** A line-up entry's picture: the channel's logo, or the app's own icon. A Freeview channel shows its name. */
+  function picOf(e) { return e.kind === 'channel' ? logoUrl(e.channel) : e.kind === 'freeview' ? null : e.app && e.app.icon || null; }
 
   /**
    * The line-up full screen: a channel plays in YouTube's own player, an app shows a card (OK opens it). Up and down
@@ -583,9 +656,9 @@ var LiveTV = (function () {
       } else {
         frame.src = 'about:blank';
         card.innerHTML = '';
-        var f = tile(card, e.name, '', picOf(e), e.kind === 'aerial' ? '#6E3DDB' : '#2A2A2E', 'featured app' + (e.kind === 'aerial' ? ' aerial' : ''));
+        var f = tile(card, e.name, '', picOf(e), entryColour(e), 'featured' + (e.kind === 'freeview' ? ' freeview' : ' app') + (e.kind === 'aerial' ? ' aerial' : ''));
         if (e.kind === 'aerial') { f.firstChild.firstChild.innerHTML = '📡'; f.firstChild.firstChild.style.visibility = ''; }
-        UI.el('div', 'bt-sub', card, tr('Aperte OK para abrir ', 'Press OK to open ', 'Pulsa OK para abrir ') + e.name);
+        UI.el('div', 'bt-sub', card, e.kind === 'freeview' ? freeviewLine(e, ctx.kid) : tr('Aperte OK para abrir ', 'Press OK to open ', 'Pulsa OK para abrir ') + e.name);
         card.style.display = '';
       }
       showBanner(e);
@@ -604,6 +677,7 @@ var LiveTV = (function () {
         var n = nextLine(e.channel);
         if (n) UI.el('div', 'line next', words, n);
       } else UI.el('div', 'line', words, e.kind === 'aerial' ? tr('Os canais da antena', 'The channels from your aerial', 'Los canales de tu antena')
+        : e.kind === 'freeview' ? tr('Grátis no Freeview, sem antena', 'Free on Freeview, no aerial needed', 'Gratis en Freeview, sin antena')
         : tr('Um app na sua TV', 'An app on your TV', 'Una app en tu TV'));
       banner.style.opacity = 1;
       hint.style.opacity = 1;
@@ -751,7 +825,8 @@ var LiveTV = (function () {
           if (!l.length) return;
           var row = section(title);
           for (var m = 0; m < l.length; m++) (function (e) {
-            var t = tile(row, e.name, '', picOf(e), e.kind === 'aerial' ? '#6E3DDB' : '#2A2A2E', 'app' + (e.kind === 'aerial' ? ' aerial' : ''), false, e.num);
+            var t = tile(row, e.name, e.kind === 'freeview' && !e.app ? tr('Baixe o Freeview', 'Get Freeview', 'Instala Freeview') : '', picOf(e),
+              entryColour(e), (e.kind === 'freeview' ? 'freeview' : 'app') + (e.kind === 'aerial' ? ' aerial' : ''), false, e.num);
             if (e.kind === 'aerial') { t.firstChild.firstChild.innerHTML = '📡'; t.firstChild.firstChild.style.visibility = ''; }
             add(t, function () { launch(ctx, e); });
             if (keepOn === e.key) keepNode = t;
@@ -780,6 +855,8 @@ var LiveTV = (function () {
 
         // Your favourites first: the channels this person pinned by holding OK.
         channelRow(tr('Seus favoritos', 'Your favourites', 'Tus favoritos'), pinned, 'featured', true);
+        // Freeview's channels, over the internet, at their own numbers
+        appRow(tr('Freeview, grátis', 'Freeview, free', 'Freeview, gratis'), byKind(function (e) { return e.kind === 'freeview'; }));
         // Here: the aerial and the free-to-air apps
         appRow(nz() ? tr('Nova Zelândia', 'Here in Aotearoa', 'Nueva Zelanda') : tr('Na sua TV', 'On your TV', 'En tu TV'),
           byKind(function (e) { return nzKeys[e.key]; }));
@@ -792,19 +869,19 @@ var LiveTV = (function () {
           channelRow(tr('Para crianças', 'For kids', 'Para niños'), inGroup(channels, 'kids'));
           appRow(tr('Mais canais grátis', 'More free channels', 'Más canales gratis'),
             byKind(function (e) { return /^(plex|tvplus|lgchannels)$/.test(e.key); }));
-          appRow(tr('Extras pagos', 'Paid extras', 'Extras de pago'), byKind(function (e) { return /^(skysportnow|neon)$/.test(e.key); }));
+          appRow(tr('Extras pagos', 'Paid extras', 'Extras de pago'), byKind(function (e) { return /^(skysportnow|skygo|neon)$/.test(e.key); }));
           var help = UI.el('div', 'bt-buttons help', box);
           add(UI.button(help, tr('Escolher canais', 'Choose channels', 'Elegir canales'), null, 'quiet'), function () {
             choose(ctx, function () { shift = 0; api.rebuild(); });
           });
           if (nz()) add(UI.button(help, tr('Quais canais eu tenho?', 'Which channels can I get?', '¿Qué canales tengo?'), null, 'quiet'), explain);
         }
-        var nzApps = byKind(function (e) { return nzKeys[e.key]; });
+        var nzApps = byKind(function (e) { return nzKeys[e.key] || (e.kind === 'freeview' && e.app); });
         if (!nzApps.length && kid) UI.el('div', 'bt-sub', box,
           tr('Peça a um adulto para instalar o Freeview.', 'Ask a grown-up to add the Freeview app.', 'Pide a un adulto que instale Freeview.'));
         else if (!nzApps.length && nz()) UI.el('div', 'bt-sub tip', box, tr(
           'Sem antena? O app Freeview Streaming TV tem os canais grátis da Nova Zelândia.',
-          'No aerial? The Freeview Streaming TV app has every free NZ channel. Find it in the TV\'s app store.',
+          'No aerial? The free Freeview Streaming TV app has TVNZ 1, TVNZ 2, Three and the rest. Find it in the TV\'s app store.',
           '¿Sin antena? La app Freeview Streaming TV tiene los canales gratis de Nueva Zelanda.'));
         // The channel playing (or the one just pinned) has the focus, in its own row.
         if (keepNode) { var k = keepNode; keepOn = null; setTimeout(function () { a.focusNode(k); }, 0); }
@@ -862,8 +939,7 @@ var LiveTV = (function () {
         for (var i = 0; i < ctx.full.length; i++) (function (e, n) {
           var isOff = off.indexOf(e.key) >= 0;
           var t = tile(grid, e.name, isOff ? tr('Desligado', 'Off', 'Apagado') : tr('Ligado', 'On', 'Encendido'), picOf(e),
-            e.kind === 'channel' ? e.channel.colour : e.kind === 'aerial' ? '#6E3DDB' : '#2A2A2E',
-            (e.kind === 'channel' ? '' : 'app') + (e.kind === 'aerial' ? ' aerial' : '') + (isOff ? ' off' : ''), false, e.num);
+            entryColour(e), (e.kind === 'channel' ? '' : e.kind === 'freeview' ? 'freeview' : 'app') + (e.kind === 'aerial' ? ' aerial' : '') + (isOff ? ' off' : ''), false, e.num);
           if (e.kind === 'aerial') { t.firstChild.firstChild.innerHTML = '📡'; t.firstChild.firstChild.style.visibility = ''; }
           a.add(t, function () {
             var next = toggleOff(read(OFF_KEY) || {}, who(), e.key);
@@ -919,12 +995,14 @@ var LiveTV = (function () {
         var box = UI.el('div', 'bt-box', layer);
         UI.heading(box, tr('Quais canais eu tenho?', 'Which channels can I get?', '¿Qué canales tengo?'));
         var lines = [
-          [tr('Grátis, com antena ou o app Freeview', 'Free, with an aerial or the Freeview app', 'Gratis, con antena o la app Freeview'),
-            'TVNZ 1, TVNZ 2, Three, Sky Open, Whakaata Māori, DUKE, eden ' + tr('e mais', 'and more', 'y más')],
+          [tr('Grátis no Freeview, aqui no Beyond TV, sem antena', 'Free on Freeview, right here on channels 1 to 31, no aerial needed', 'Gratis en Freeview, aquí en los canales 1 a 31, sin antena'),
+            'TVNZ 1, TVNZ 2, Three, Bravo, Whakaata Māori, DUKE, Sky Open, Rush, eden, HGTV ' + tr('e mais. Abrem no app grátis Freeview Streaming TV.', 'and more. They open in the free Freeview Streaming TV app.', 'y más. Se abren en la app gratis Freeview Streaming TV.')],
           [tr('Grátis, aqui no Beyond TV', 'Free, right here in Beyond™ TV', 'Gratis, aquí en Beyond™ TV'),
             'NZ News, NZ Music, NZ Shows, NZ Sport. ' + tr('Notícias 24 horas: ', 'News around the clock: ', 'Noticias las 24 horas: ') + 'Sky News, ABC News, NBC News NOW, Al Jazeera, LiveNOW from FOX ' + tr('e mais', 'and more', 'y más')],
           [tr('Pagos, só na Sky', 'Paid, only from Sky', 'De pago, solo en Sky'),
-            'Sky Sport, Fox News, History, Jones!, Living. ' + tr('Para esportes sem a caixa da Sky: Sky Sport Now.', 'For sport without a Sky box: Sky Sport Now.', 'Para deportes sin la caja de Sky: Sky Sport Now.')]
+            'Sky Sport, Fox News, History, Jones!, Living. ' + tr('Sem a caixa da Sky: Sky Sport Now para esportes, Neon para séries e filmes, Sky Open grátis no canal 8.',
+              'Without a Sky box: Sky Sport Now for sport, Neon for shows and movies, and Sky Open free on channel 8.',
+              'Sin la caja de Sky: Sky Sport Now para deportes, Neon para series y películas, y Sky Open gratis en el canal 8.')]
         ];
         for (var i = 0; i < lines.length; i++) {
           var l = UI.el('div', 'line', box);
@@ -940,7 +1018,7 @@ var LiveTV = (function () {
   return {open: open, logoUrl: logoUrl, channels: keptNow, rules: {pickList: pickList, onAir: onAir, inGroup: inGroup, sources: sources, step: step,
     embedUrl: embedUrl, logoUrl: logoUrl, nextOf: nextOf, favsOf: favsOf, toggleFav: toggleFav, favourites: favourites, NEWS: NEWS,
     videosOf: videosOf, mixAt: mixAt, nowOf: nowOf, offOf: offOf, toggleOff: toggleOff, lineup: lineup, shown: shown,
-    byNumber: byNumber, startAt: startAt, digit: digit, channelKey: channelKey, validChannel: validChannel,
+    byNumber: byNumber, startAt: startAt, FREEVIEW: FREEVIEW, freeviewEntry: freeviewEntry, digit: digit, channelKey: channelKey, validChannel: validChannel,
     streamsOf: streamsOf, steady: steady, steadyStep: steadyStep, STEADY: STEADY}};
 })();
 

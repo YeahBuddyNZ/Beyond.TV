@@ -609,7 +609,7 @@ final class Russian {
             case "Thanks, ": return "Спасибо, ";
             case "! It's ticked off in Beyond Family.": return "! Отмечено в Beyond Family.";
             // Channels (LiveTvActivity, ADR 0065)
-            // Steady streams (ADR 0085)
+            // Steady streams (ADR 0086)
             case "Just a moment, getting the picture going": return "Секунду, загружаем картинку";
             case "Trying a smoother stream": return "Пробуем более стабильный поток";
             case "This channel isn't coming through well right now. Press ▲ or ▼ for another one.": return "Этот канал сейчас плохо идёт. Нажмите ▲ или ▼, чтобы выбрать другой.";
@@ -637,14 +637,22 @@ final class Russian {
             case "Pick Live TV in Plex": return "Выберите «Прямой эфир» в Plex";
             case "Paid extras": return "Платные дополнения";
             case "Which channels can I get?": return "Какие каналы мне доступны?";
+            case "Ask a grown-up to add the free Freeview app.": return "Попросите взрослого установить бесплатное приложение Freeview.";
+            case "Find Freeview Streaming TV in the TV's app store, then press Install.": return "Найдите Freeview Streaming TV в магазине приложений телевизора и нажмите «Установить».";
+            case "Press OK to get the free Freeview app. No aerial needed.": return "Нажмите OK, чтобы получить бесплатное приложение Freeview. Антенна не нужна.";
+            case "Free on Freeview, no aerial needed": return "Бесплатно во Freeview, антенна не нужна";
+            case "Freeview, free": return "Freeview, бесплатно";
+            case "Get Freeview": return "Установить Freeview";
+            case "Now pick the channel in the app": return "Теперь выберите канал в приложении";
+            case "Free on Freeview, right here on channels 1 to 31, no aerial needed": return "Бесплатно во Freeview, здесь на каналах с 1 по 31, антенна не нужна";
+            case "and more. They open in the free Freeview Streaming TV app.": return "и другие. Они открываются в бесплатном приложении Freeview Streaming TV.";
+            case "Without a Sky box: Sky Sport Now for sport, Neon for shows and movies, and Sky Open free on channel 8.": return "Без приставки Sky: Sky Sport Now для спорта, Neon для сериалов и фильмов и Sky Open бесплатно на канале 8.";
+            case "No aerial? The free Freeview Streaming TV app has TVNZ 1, TVNZ 2, Three and the rest. Find it in the TV's app store.": return "Нет антенны? В бесплатном приложении Freeview Streaming TV есть TVNZ 1, TVNZ 2, Three и остальные. Оно есть в магазине приложений телевизора.";
             case "Ask a grown-up to add the Freeview app.": return "Попросите взрослого установить приложение Freeview.";
-            case "No aerial? The Freeview Streaming TV app has every free NZ channel. Find it in the TV's app store.": return "Нет антенны? В приложении Freeview Streaming TV есть все бесплатные каналы Новой Зеландии. Оно есть в магазине приложений телевизора.";
-            case "Free, with an aerial or the Freeview app": return "Бесплатно, с антенной или в приложении Freeview";
             case "and more": return "и другие";
             case "Free, right here in Beyond™ TV": return "Бесплатно, прямо здесь, в Beyond™ TV";
             case "News around the clock: ": return "Новости круглосуточно: ";
             case "Paid, only from Sky": return "Платно, только у Sky";
-            case "For sport without a Sky box: Sky Sport Now.": return "Спорт без приставки Sky: Sky Sport Now.";
             case "Got it": return "Понятно";
             case "How to play": return "Как играть";
             case "▲ ▼ to change channel": return "▲ ▼ переключают канал";

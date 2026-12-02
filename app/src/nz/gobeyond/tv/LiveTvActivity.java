@@ -42,11 +42,13 @@ import java.util.regex.Pattern;
  * Live TV (ADR 0042, tiles and live videos ADR 0053, now and next and favourites ADR 0058, channels ADR 0065).
  * Beyond™ TV Channels (ADR 0065): one numbered line-up you surf like a real TV. Live TV plays the channel last watched,
  * full screen, straight away; up and down (and CH+ and CH-) change channel, the number keys jump to one, OK opens the
- * guide over the picture and Back goes home. The line-up, in order, only with what this TV has: the aerial and the
- * Freeview, TVNZ+ and ThreeNow apps (a full screen card: OK opens the app); NZ News, NZ Music, NZ Shows and NZ Sport,
+ * guide over the picture and Back goes home. The line-up, in order, only with what this TV has: in New Zealand,
+ * Freeview's channels at their own numbers over the internet, no aerial needed (ADR 0085: a full screen card, OK opens
+ * the Freeview Streaming TV app, else TVNZ+ or ThreeNow, else the Play Store on it); then from 40 the aerial and the
+ * TVNZ+ and ThreeNow apps (a full screen card: OK opens the app); NZ News, NZ Music, NZ Shows and NZ Sport,
  * our own mix channels of official NZ YouTube channels' latest videos, picked by the clock so they feel live; Featured,
  * World news, Weather, space and music, and kids' channels, which stream free on YouTube around the clock; then Plex,
- * Samsung TV Plus, Sky Sport Now and Neon (their apps). Kids get the aerial, the NZ apps and the kids' channels.
+ * Samsung TV Plus, Sky Sport Now, Sky Go and Neon (their apps). Kids get Freeview, the aerial, the NZ apps and the kids' channels.
  * Channels play here in YouTube's web player with the moving backdrop off; "Open channels in the YouTube app" (in
  * Choose channels, on by itself on Android 8, where the web player lagged on a Sony) plays a live channel in the TV's
  * YouTube app instead. Choose channels turns off the ones a person doesn't watch, kept on the TV for each person.
@@ -91,7 +93,7 @@ public class LiveTvActivity extends Activity {
     /** The line-up's order: our NZ mixes, then featured, world news, the rest, kids. */
     static final String[] GROUPS = {"nz", "featured", "news", "more", "kids"};
     // Fields of a channel. A mix has no YT, its official channels in MIX (comma separated) and its videos in VIDEOS.
-    // ALSO: the channel's other live streams, comma separated, to fall back to (ADR 0085).
+    // ALSO: the channel's other live streams, comma separated, to fall back to (ADR 0086).
     static final int ID = 0, NAME = 1, FROM = 2, YT = 3, GROUP = 4, COLOUR = 5, VIDEO = 6, NOW = 7, NEXT = 8, NEXT_AT = 9,
             MIX = 10, VIDEOS = 11, ALSO = 12, FIELDS = 13;
     /** How long after the last number key the TV goes to that channel. */
@@ -124,6 +126,32 @@ public class LiveTvActivity extends Activity {
             {"pbs-kids", "PBS KIDS", "Kids", "UCrNnk0wFBnCS1awGjq_ijGQ", "kids", "#FFFFFF"},
     };
 
+    /**
+     * Freeview's free-to-air channels over the internet, no aerial needed (ADR 0085): Freeview number, id, name, tile
+     * colour, the broadcaster's own app that also has it. Each sits on the line-up at its own Freeview number and opens in
+     * the Freeview Streaming TV app, never played here (the broadcasters' rights). Same as FREEVIEW in web/livetv.js.
+     */
+    static final Object[][] FREEVIEW = {
+            {1, "tvnz-1", "TVNZ 1", "#1E5AEC", "tvnz"},
+            {2, "tvnz-2", "TVNZ 2", "#D85A30", "tvnz"},
+            {3, "three", "Three", "#2F7D6D", "threenow"},
+            {4, "bravo", "Bravo", "#A3216B", "threenow"},
+            {5, "whakaata-maori", "Whakaata Māori", "#C2362B", ""},
+            {6, "duke", "DUKE", "#22221F", "tvnz"},
+            {8, "sky-open", "Sky Open", "#378ADD", ""},
+            {9, "rush", "Rush", "#E8A33D", "threenow"},
+            {10, "te-reo", "Te Reo", "#8E2A22", ""},
+            {18, "eden", "eden", "#2F7D6D", "threenow"},
+            {19, "hgtv", "HGTV", "#6E3DDB", "threenow"},
+            {23, "trackside-1", "Trackside 1", "#22221F", ""},
+            {25, "shine", "Shine TV", "#378ADD", ""},
+            {31, "parliament", "Parliament TV", "#55534B", ""},
+    };
+    /** Everything after Freeview's channels is numbered from here, so the Freeview numbers stay as on any NZ TV. */
+    static final int AFTER_FREEVIEW = 40;
+    /** What the Play Store finds the Freeview app by. */
+    private static final String FREEVIEW_APP = "Freeview Streaming TV";
+
     /** Apps by what they are: row, name on the button, matches the app's name or package, key. Same as APPS in livetv.js. */
     private static final Object[][] APPS = {
             {"nz", "Freeview", Pattern.compile("freeview", Pattern.CASE_INSENSITIVE), "freeview"},
@@ -132,14 +160,19 @@ public class LiveTvActivity extends Activity {
             {"free", "Plex", Pattern.compile("plex", Pattern.CASE_INSENSITIVE), "plex"},
             {"free", "Samsung TV Plus", Pattern.compile("samsung tv plus|tvplus", Pattern.CASE_INSENSITIVE), "tvplus"},
             {"paid", "Sky Sport Now", Pattern.compile("sky ?sport ?now", Pattern.CASE_INSENSITIVE), "skysportnow"},
+            {"paid", "Sky Go", Pattern.compile("sky ?go\\b|nz\\.co\\.skygo", Pattern.CASE_INSENSITIVE), "skygo"},
             {"paid", "Neon", Pattern.compile("neon|nz\\.co\\.lightbox", Pattern.CASE_INSENSITIVE), "neon"},
     };
 
-    /** One place on the line-up: the aerial, an app ({package, name, key}) or a channel. */
+    /**
+     * One place on the line-up: a Freeview channel, the aerial, an app ({package, name, key}) or a channel. A Freeview
+     * channel's app is what OK opens (the Freeview app, else TVNZ+ or ThreeNow, else null) and via names it.
+     */
     static final class Entry {
         int num;
         final String key, kind, name;
         final String[] app, channel;
+        String colour = "#2C2458", via = "";
 
         Entry(String key, String kind, String name, String[] app, String[] channel) {
             this.key = key;
@@ -179,7 +212,7 @@ public class LiveTvActivity extends Activity {
     /** What is loaded full screen here (null when nothing is); away: a channel went to the YouTube app or an app opened. */
     private String playing;
     private boolean away;
-    /** Keeping the picture going (ADR 0085): the channel being watched, its streams, the rules, and the note on screen. */
+    /** Keeping the picture going (ADR 0086): the channel being watched, its streams, the rules, and the note on screen. */
     private String[] steadyOn;
     private Steady steady;
     private int streams, loads;
@@ -235,7 +268,7 @@ public class LiveTvActivity extends Activity {
         List<String[]> nzApps = new ArrayList<>(), free = new ArrayList<>(), paid = new ArrayList<>();
         sources(this, nzApps, free, paid);
         boolean kid = People.kid(this);
-        full = lineup(on, nzApps, free, paid, HomeApps.liveTv(this) != null ? Ui.tr("Antena", "Your aerial", "Tu antena") : null, kid);
+        full = lineup(on, nzApps, free, paid, HomeApps.liveTv(this) != null ? Ui.tr("Antena", "Your aerial", "Tu antena") : null, kid, nz());
         line = shown(full, kid ? new ArrayList<>() : offOf(prefs(this).getString("off", "{}"), People.current(this).id));
     }
 
@@ -380,6 +413,8 @@ public class LiveTvActivity extends Activity {
         List<String[]> pinned = favourites(onList.toArray(new String[0][]), favs(this, People.current(this).id));
         // Your favourites first: the channels this person pinned by holding OK.
         channelRow(column, Ui.tr("Seus favoritos", "Your favourites", "Tus favoritos"), pinned, on, true, true, pinned);
+        // Freeview's channels, over the internet, at their own numbers
+        appRow(column, Ui.tr("Freeview, grátis", "Freeview, free", "Freeview, gratis"), "fv-.*");
         appRow(column, nz() ? Ui.tr("Nova Zelândia", "Here in Aotearoa", "Nueva Zelanda") : Ui.tr("Na sua TV", "On your TV", "En tu TV"),
                 "aerial|freeview|tvnz|threenow");
         if (kid) {
@@ -391,7 +426,7 @@ public class LiveTvActivity extends Activity {
             channelRow(column, Ui.tr("Clima, espaço e música", "Weather, space and music", "Clima, espacio y música"), inGroup(channels, "more"), on, false, false, pinned);
             channelRow(column, Ui.tr("Para crianças", "For kids", "Para niños"), inGroup(channels, "kids"), on, false, false, pinned);
             appRow(column, Ui.tr("Mais canais grátis", "More free channels", "Más canales gratis"), "plex|tvplus");
-            appRow(column, Ui.tr("Extras pagos", "Paid extras", "Extras de pago"), "skysportnow|neon");
+            appRow(column, Ui.tr("Extras pagos", "Paid extras", "Extras de pago"), "skysportnow|skygo|neon");
             LinearLayout buttons = new LinearLayout(this);
             buttons.setOrientation(LinearLayout.HORIZONTAL);
             buttons.setClipChildren(false);
@@ -402,12 +437,12 @@ public class LiveTvActivity extends Activity {
             column.addView(buttons, lp);
         }
         boolean nzApps = false;
-        for (Entry e : line) nzApps |= e.key.matches("freeview|tvnz|threenow");
+        for (Entry e : line) nzApps |= e.key.matches("freeview|tvnz|threenow") || "freeview".equals(e.kind) && e.app != null;
         if (!nzApps) {
             TextView tip = FeedbackActivity.text(this, kid
-                    ? Ui.tr("Peça a um adulto para instalar o Freeview.", "Ask a grown-up to add the Freeview app.", "Pide a un adulto que instale Freeview.")
+                    ? Ui.tr("Peça a um adulto para instalar o app grátis Freeview.", "Ask a grown-up to add the free Freeview app.", "Pide a un adulto que instale la app gratis Freeview.")
                     : Ui.tr("Sem antena? O app Freeview Streaming TV tem os canais grátis da Nova Zelândia.",
-                    "No aerial? The Freeview Streaming TV app has every free NZ channel. Find it in the TV's app store.",
+                    "No aerial? The free Freeview Streaming TV app has TVNZ 1, TVNZ 2, Three and the rest. Find it in the TV's app store.",
                     "¿Sin antena? La app Freeview Streaming TV tiene los canales gratis de Nueva Zelanda."),
                     Ui.regular, 28 * k, 0xA6FFFFFF);
             tip.setGravity(Gravity.START);
@@ -450,6 +485,8 @@ public class LiveTvActivity extends Activity {
     private View entryTile(Entry e, boolean off) {
         View t;
         if ("aerial".equals(e.kind)) t = tile(e.name, "", null, Ui.emoji("📡"), 0xFF6E3DDB, false, true);
+        else if ("freeview".equals(e.kind)) t = tile(e.name, e.app == null ? Ui.tr("Baixe o Freeview", "Get Freeview", "Instala Freeview") : "",
+                null, e.name, colourOf(e.colour), false, false);
         else if (!e.isChannel()) t = appTile(e.app);
         else {
             String[] c = e.channel;
@@ -463,8 +500,12 @@ public class LiveTvActivity extends Activity {
     }
 
     private static int colourOf(String[] c) {
+        return colourOf(c[COLOUR]);
+    }
+
+    private static int colourOf(String hex) {
         try {
-            return Color.parseColor(c[COLOUR]);
+            return Color.parseColor(hex);
         } catch (RuntimeException ignored) {
             return 0xFF2C2458;
         }
@@ -755,13 +796,16 @@ public class LiveTvActivity extends Activity {
         box.addView(title);
         String more = Ui.tr("e mais", "and more", "y más");
         String[][] lines = {
-                {Ui.tr("Grátis, com antena ou o app Freeview", "Free, with an aerial or the Freeview app", "Gratis, con antena o la app Freeview"),
-                        "TVNZ 1, TVNZ 2, Three, Sky Open, Whakaata Māori, DUKE, eden " + more},
+                {Ui.tr("Grátis no Freeview, aqui no Beyond TV, sem antena", "Free on Freeview, right here on channels 1 to 31, no aerial needed",
+                        "Gratis en Freeview, aquí en los canales 1 a 31, sin antena"),
+                        "TVNZ 1, TVNZ 2, Three, Bravo, Whakaata Māori, DUKE, Sky Open, Rush, eden, HGTV " + Ui.tr("e mais. Abrem no app grátis Freeview Streaming TV.",
+                        "and more. They open in the free Freeview Streaming TV app.", "y más. Se abren en la app gratis Freeview Streaming TV.")},
                 {Ui.tr("Grátis, aqui no Beyond TV", "Free, right here in Beyond™ TV", "Gratis, aquí en Beyond™ TV"),
                         "NZ News, NZ Music, NZ Shows, NZ Sport. " + Ui.tr("Notícias 24 horas: ", "News around the clock: ", "Noticias las 24 horas: ") + "Sky News, ABC News, NBC News NOW, Al Jazeera, LiveNOW from FOX " + more},
                 {Ui.tr("Pagos, só na Sky", "Paid, only from Sky", "De pago, solo en Sky"),
-                        "Sky Sport, Fox News, History, Jones!, Living. " + Ui.tr("Para esportes sem a caixa da Sky: Sky Sport Now.",
-                        "For sport without a Sky box: Sky Sport Now.", "Para deportes sin la caja de Sky: Sky Sport Now.")},
+                        "Sky Sport, Fox News, History, Jones!, Living. " + Ui.tr("Sem a caixa da Sky: Sky Sport Now para esportes, Neon para séries e filmes, Sky Open grátis no canal 8.",
+                        "Without a Sky box: Sky Sport Now for sport, Neon for shows and movies, and Sky Open free on channel 8.",
+                        "Sin la caja de Sky: Sky Sport Now para deportes, Neon para series y películas, y Sky Open gratis en el canal 8.")},
         };
         for (String[] l : lines) {
             TextView what = FeedbackActivity.text(this, l[0], Ui.displaySemibold, 38 * k, 0xFFFFFFFF);
@@ -794,12 +838,43 @@ public class LiveTvActivity extends Activity {
     // MARK: - Surfing
 
     private void openEntry(Entry e) {
-        if ("aerial".equals(e.kind)) openAerial();
+        if ("freeview".equals(e.kind)) openFreeview(e);
+        else if ("aerial".equals(e.kind)) openAerial();
         else if (e.app != null) {
             openApp(e.app[0], e.app[1]);
             if ("plex".equals(e.key)) Toast.makeText(this, Ui.tr("Escolha TV ao vivo no Plex", "Pick Live TV in Plex",
                     "Elige TV en vivo en Plex"), Toast.LENGTH_LONG).show();
         }
+    }
+
+    /**
+     * A Freeview channel: the app that has it, then which channel to pick there (the apps take no channel from outside).
+     * With no app yet, the Play Store opens on the free Freeview app, where the person presses Install themselves. A kid
+     * is asked to get a grown-up; nothing is installed for them.
+     */
+    private void openFreeview(Entry e) {
+        if (e.app != null) {
+            Toast.makeText(this, Ui.tr("Agora escolha o canal no app", "Now pick the channel in the app", "Ahora elige el canal en la app")
+                    + ": " + e.name, Toast.LENGTH_LONG).show();
+            openApp(e.app[0], e.via);
+            return;
+        }
+        if (People.kid(this)) {
+            Toast.makeText(this, Ui.tr("Peça a um adulto para instalar o app grátis Freeview.", "Ask a grown-up to add the free Freeview app.",
+                    "Pide a un adulto que instale la app gratis Freeview."), Toast.LENGTH_LONG).show();
+            return;
+        }
+        String q = android.net.Uri.encode(FREEVIEW_APP);
+        for (String url : new String[] {"market://search?q=" + q + "&c=apps", "https://play.google.com/store/search?q=" + q + "&c=apps"}) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                away = true;
+                return;
+            } catch (RuntimeException ignored) {
+            }
+        }
+        Toast.makeText(this, Ui.tr("Procure Freeview Streaming TV na loja de apps da TV.", "Find Freeview Streaming TV in the TV's app store, then press Install.",
+                "Busca Freeview Streaming TV en la tienda de apps de la TV."), Toast.LENGTH_LONG).show();
     }
 
     /** Keep watching on the home screen: this channel, ready to open again with one press. Kept on the TV only. */
@@ -960,8 +1035,13 @@ public class LiveTvActivity extends Activity {
             t.setFocusable(false);
             ((LinearLayout) t).getChildAt(1).setVisibility(View.GONE);
             card.addView(t);
-            TextView press = FeedbackActivity.text(this, Ui.tr("Aperte OK para abrir ", "Press OK to open ", "Pulsa OK para abrir ") + e.name,
-                    Ui.regular, 34 * k, 0xA6FFFFFF);
+            String says = !"freeview".equals(e.kind) ? Ui.tr("Aperte OK para abrir ", "Press OK to open ", "Pulsa OK para abrir ") + e.name
+                    : e.app != null ? Ui.tr("Aperte OK para abrir ", "Press OK to open ", "Pulsa OK para abrir ") + e.via
+                    : People.kid(this) ? Ui.tr("Peça a um adulto para instalar o app grátis Freeview.", "Ask a grown-up to add the free Freeview app.",
+                    "Pide a un adulto que instale la app gratis Freeview.")
+                    : Ui.tr("Aperte OK para baixar o app grátis Freeview. Sem antena.", "Press OK to get the free Freeview app. No aerial needed.",
+                    "Pulsa OK para instalar la app gratis Freeview. Sin antena.");
+            TextView press = FeedbackActivity.text(this, says, Ui.regular, 34 * k, 0xA6FFFFFF);
             press.setPadding(0, Math.round(24 * k), 0, 0);
             card.addView(press);
             card.setVisibility(View.VISIBLE);
@@ -996,6 +1076,7 @@ public class LiveTvActivity extends Activity {
             bannerNext.setVisibility(next.isEmpty() ? View.GONE : View.VISIBLE);
         } else {
             bannerNow.setText("aerial".equals(e.kind) ? Ui.tr("Os canais da antena", "The channels from your aerial", "Los canales de tu antena")
+                    : "freeview".equals(e.kind) ? Ui.tr("Grátis no Freeview, sem antena", "Free on Freeview, no aerial needed", "Gratis en Freeview, sin antena")
                     : Ui.tr("Um app na sua TV", "An app on your TV", "Una app en tu TV"));
             bannerNext.setVisibility(View.GONE);
         }
@@ -1071,7 +1152,7 @@ public class LiveTvActivity extends Activity {
     private static final String ORIGIN = "https://yeahbuddynz.github.io";
 
     /**
-     * The streams a channel can play, best first (ADR 0085): the video it streams now, its other live streams, then
+     * The streams a channel can play, best first (ADR 0086): the video it streams now, its other live streams, then
      * YouTube's own pick for the channel. A mix is one stream: its videos in turn.
      */
     static List<String> streamsOf(String[] c) {
@@ -1307,7 +1388,7 @@ public class LiveTvActivity extends Activity {
             boolean isOff = off.contains(e.key);
             View t = e.isChannel() ? tile(e.name, "", logoFile(this, e.channel[ID]), e.name, colourOf(e.channel), false, false)
                     : "aerial".equals(e.kind) ? tile(e.name, "", null, Ui.emoji("📡"), 0xFF6E3DDB, false, true)
-                    : tile(e.name, "", null, e.name, 0xFF2A2A2E, false, false);
+                    : tile(e.name, "", null, e.name, "freeview".equals(e.kind) ? colourOf(e.colour) : 0xFF2A2A2E, false, false);
             number(t, e.num);
             TextView state = (TextView) ((LinearLayout) t).getChildAt(2);
             state.setText(isOff ? Ui.tr("Desligado", "Off", "Apagado") : Ui.tr("Ligado", "On", "Encendido"));
@@ -1431,7 +1512,7 @@ public class LiveTvActivity extends Activity {
                 String v = n == null ? "" : n.optString("video", "");
                 if (!VIDEO_ID.matcher(v).matches()) continue;
                 copy[VIDEO] = v;
-                // The channel's other live streams, to fall back to when this one keeps stalling (ADR 0085).
+                // The channel's other live streams, to fall back to when this one keeps stalling (ADR 0086).
                 JSONArray also = n.optJSONArray("also");
                 StringBuilder backups = new StringBuilder();
                 for (int j = 0, got = 0; also != null && j < also.length() && got < 2; j++) {
@@ -1517,21 +1598,39 @@ public class LiveTvActivity extends Activity {
     // MARK: - The line-up (ADR 0065)
 
     /**
-     * The numbered line-up: the aerial (when aerial is its name) and the NZ apps first, then the channels in GROUPS
-     * order, then the other apps. A kid gets the aerial, the NZ apps and the kids' channels. Numbers come before
-     * anything is turned off, so a channel keeps its number.
+     * The numbered line-up: in New Zealand (freeview), Freeview's channels first at their own numbers; then from 40 the
+     * aerial (when aerial is its name) and the NZ apps, the channels in GROUPS order, then the other apps. A kid gets
+     * Freeview, the aerial, the NZ apps and the kids' channels. Numbers come before anything is turned off, so a channel
+     * keeps its number.
      */
-    static List<Entry> lineup(String[][] channels, List<String[]> nzApps, List<String[]> free, List<String[]> paid, String aerial, boolean kid) {
+    static List<Entry> lineup(String[][] channels, List<String[]> nzApps, List<String[]> free, List<String[]> paid, String aerial, boolean kid,
+                              boolean freeview) {
         List<Entry> out = new ArrayList<>();
+        if (freeview) for (Object[] f : FREEVIEW) out.add(freeviewEntry(f, nzApps));
+        int fv = out.size();
         if (aerial != null) out.add(new Entry("aerial", "aerial", aerial, null, null));
-        for (String[] a : nzApps) out.add(new Entry(a[2], "app", a[1], a, null));
+        // The Freeview app itself is how its channels open; TVNZ+ and ThreeNow keep their own tiles.
+        for (String[] a : nzApps) if (!freeview || !"freeview".equals(a[2])) out.add(new Entry(a[2], "app", a[1], a, null));
         for (String g : kid ? new String[] {"kids"} : GROUPS) for (String[] c : inGroup(channels, g)) out.add(new Entry(c[ID], "channel", c[NAME], null, c));
         if (!kid) {
             for (String[] a : free) out.add(new Entry(a[2], "app", a[1], a, null));
             for (String[] a : paid) out.add(new Entry(a[2], "app", a[1], a, null));
         }
-        for (int i = 0; i < out.size(); i++) out.get(i).num = i + 1;
+        for (int i = fv; i < out.size(); i++) out.get(i).num = (fv > 0 ? AFTER_FREEVIEW : 1) + i - fv;
         return out;
+    }
+
+    /** One Freeview channel: opens in the Freeview app, else the broadcaster's own app that has it, else waits for the app. */
+    static Entry freeviewEntry(Object[] f, List<String[]> nzApps) {
+        String[] app = null;
+        String via = "";
+        for (String[] a : nzApps) if ("freeview".equals(a[2])) { app = a; via = "Freeview"; }
+        for (String[] a : nzApps) if (app == null && !((String) f[4]).isEmpty() && f[4].equals(a[2])) { app = a; via = a[1]; }
+        Entry e = new Entry("fv-" + f[1], "freeview", (String) f[2], app, null);
+        e.num = (Integer) f[0];
+        e.colour = (String) f[3];
+        e.via = via;
+        return e;
     }
 
     /** The line-up without what was turned off; never empty while there is anything at all. */
