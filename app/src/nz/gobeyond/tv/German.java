@@ -6,6 +6,13 @@ final class German {
 
     static String text(String english) {
         switch (english) {
+            // Set up from your phone (ADR 0092)
+            case "Set up from your phone": return "Am Handy einrichten";
+            case "Set up from your phone, with a code to scan": return "Am Handy einrichten, mit einem Code zum Scannen";
+            case "Easy": return "Einfach";
+            case "1. Point your phone's camera at the code.\n2. Tidy your apps and pick a look.\n3. Tap Send to my TV.": return "1. Richte die Handykamera auf den Code.\n2. Ordne deine Apps und wähl ein Aussehen.\n3. Tipp auf An meinen Fernseher senden.";
+            case "Nothing changes until you tap Send.": return "Nichts ändert sich, bis du auf Senden tippst.";
+            case "Done! Your home screen has changed.": return "Fertig! Dein Startbildschirm ist neu.";
             // Getting started (ADR 0078)
             case "Kia ora! Let's get your TV ready.": return "Kia ora! Machen wir deinen Fernseher startklar.";
             case "Three quick questions. Just use the arrows and OK on your remote.": return "Drei kurze Fragen. Nimm einfach die Pfeile und OK auf der Fernbedienung.";

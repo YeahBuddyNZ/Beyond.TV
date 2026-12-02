@@ -13,6 +13,13 @@ final class Russian {
 
     static String text(String english) {
         switch (english) {
+            // Set up from your phone (ADR 0092)
+            case "Set up from your phone": return "Настроить с телефона";
+            case "Set up from your phone, with a code to scan": return "Настроить с телефона, по коду";
+            case "Easy": return "Просто";
+            case "1. Point your phone's camera at the code.\n2. Tidy your apps and pick a look.\n3. Tap Send to my TV.": return "1. Наведите камеру телефона на код.\n2. Расставьте приложения и выберите вид.\n3. Нажмите «Отправить на телевизор».";
+            case "Nothing changes until you tap Send.": return "Ничего не изменится, пока вы не нажмёте «Отправить».";
+            case "Done! Your home screen has changed.": return "Готово! Главный экран изменён.";
             // Getting started (ADR 0078)
             case "Kia ora! Let's get your TV ready.": return "Kia ora! Давайте настроим телевизор.";
             case "Three quick questions. Just use the arrows and OK on your remote.": return "Три коротких вопроса. Просто используйте стрелки и OK на пульте.";

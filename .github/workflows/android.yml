@@ -52,7 +52,8 @@ jobs:
           javac -d out/family-test app/src/nz/gobeyond/tv/KaraokeTurns.java tests/KaraokeTurnsTest.java \
             app/src/nz/gobeyond/tv/ScreenTime.java tests/ScreenTimeTest.java \
             app/src/nz/gobeyond/tv/PhotoDrop.java app/src/nz/gobeyond/tv/Qr.java app/src/nz/gobeyond/tv/LocalHttp.java \
-            tests/PhotoDropTest.java app/src/nz/gobeyond/tv/TidyDays.java tests/TidyDaysTest.java \
+            tests/PhotoDropTest.java app/src/nz/gobeyond/tv/PhoneDesign.java tests/PhoneDesignTest.java \
+            app/src/nz/gobeyond/tv/TidyDays.java tests/TidyDaysTest.java \
             app/src/nz/gobeyond/tv/WarmNotes.java tests/WarmNotesTest.java \
             app/src/nz/gobeyond/tv/WeekRecap.java tests/WeekRecapTest.java \
             app/src/nz/gobeyond/tv/Festive.java tests/FestiveTest.java \
@@ -61,6 +62,7 @@ jobs:
           java -cp out/family-test nz.gobeyond.tv.KaraokeTurnsTest
           java -cp out/family-test nz.gobeyond.tv.ScreenTimeTest
           java -cp out/family-test nz.gobeyond.tv.PhotoDropTest
+          java -cp out/family-test nz.gobeyond.tv.PhoneDesignTest
           java -cp out/family-test nz.gobeyond.tv.TidyDaysTest
           java -cp out/family-test nz.gobeyond.tv.WarmNotesTest
           java -cp out/family-test nz.gobeyond.tv.WeekRecapTest

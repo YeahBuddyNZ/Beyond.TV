@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beyond™ TV: set up from your phone</title>
+<style>
+  * { box-sizing: border-box; }
+  html { background: #0D0C18; }
+  body { margin: 0; font: 17px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif; color: #F7F6F2;
+    background: linear-gradient(180deg, #2C2458 0, #0D0C18 900px) no-repeat #0D0C18; min-height: 100vh; }
+  main { max-width: 520px; margin: 0 auto; padding: 28px 20px 120px; }
+  .dots { display: flex; gap: 8px; margin-bottom: 18px; }
+  .dots i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  h2 { font-size: 20px; margin: 30px 0 4px; }
+  p { margin: 0 0 14px; color: rgba(247, 246, 242, 0.82); }
+  .small { font-size: 15px; color: rgba(247, 246, 242, 0.62); }
+  .hide { display: none !important; }
+  button { font-family: inherit; cursor: pointer; }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #9E7BFF; outline-offset: 3px; }
+  .big { display: block; width: 100%; min-height: 56px; margin: 0 0 12px; border: 0; border-radius: 28px; font-weight: 600;
+    font-size: 19px; color: #fff; background: #6E3DDB; }
+  input[type=text] { width: 100%; min-height: 56px; border-radius: 16px; border: 2px solid #9E7BFF; background: #0D0C18;
+    color: #fff; font-size: 28px; text-align: center; letter-spacing: 8px; margin-bottom: 12px; }
+
+  /* The little TV: the shelf as it will look, in the look picked. */
+  .tv { border-radius: 14px; padding: 14px; aspect-ratio: 16 / 9; display: flex; flex-direction: column; justify-content: flex-end;
+    background: linear-gradient(160deg, #2C2458, #0D0C18); border: 6px solid #22221F; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+  .tv.light { background: linear-gradient(160deg, #F7F6F2, #E4DEF7); }
+  .tv .top { flex: 1; display: flex; justify-content: space-between; font-weight: 600; font-size: 14px; color: #fff; }
+  .tv.light .top { color: #22221F; }
+  .tv .tiles { display: flex; gap: 5px; overflow: hidden; }
+  .tv .tiles b { flex: 0 0 auto; height: 30px; min-width: 30px; max-width: 70px; padding: 0 6px; border-radius: 7px; font-size: 10px;
+    line-height: 30px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: rgba(255,255,255,.16); color: #fff; }
+  .tv.light .tiles b { background: #fff; color: #22221F; }
+  .tv .tiles b.live { background: #6E3DDB; color: #fff; }
+  .stand { width: 30%; height: 8px; margin: 0 auto; background: #22221F; border-radius: 0 0 6px 6px; }
+
+  /* Choices: one row of pills, the picked one violet. */
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pills button { min-height: 48px; padding: 0 18px; border-radius: 24px; border: 2px solid rgba(255,255,255,.22);
+    background: transparent; color: #fff; font-size: 16px; font-weight: 600; }
+  .pills button[aria-pressed=true] { background: #6E3DDB; border-color: #6E3DDB; }
+
+  /* The apps: tick to show, arrows to move. */
+  .apps { list-style: none; margin: 0; padding: 0; }
+  .apps li { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 4px 4px 4px 0;
+    border-bottom: 1px solid rgba(255,255,255,.1); }
+  .apps .tick { flex: 1; display: flex; align-items: center; gap: 12px; min-height: 48px; border: 0; background: none; color: #fff;
+    font-size: 17px; text-align: left; padding: 0; }
+  .apps .box { flex: 0 0 26px; height: 26px; border-radius: 8px; border: 2px solid rgba(255,255,255,.5); display: flex;
+    align-items: center; justify-content: center; font-size: 16px; }
+  .apps li.on .box { background: #6E3DDB; border-color: #6E3DDB; }
+  .apps li:not(.on) .tick { color: rgba(247,246,242,.62); }
+  .apps .move { width: 44px; height: 44px; border-radius: 22px; border: 0; background: rgba(255,255,255,.12); color: #fff; font-size: 20px; }
+  .apps .move:disabled { opacity: .25; }
+
+  .switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px;
+    border-bottom: 1px solid rgba(255,255,255,.1); width: 100%; background: none; border-left: 0; border-right: 0; border-top: 0;
+    color: #fff; font-size: 17px; text-align: left; padding: 0; }
+  .switch i { flex: 0 0 52px; height: 30px; border-radius: 15px; background: rgba(255,255,255,.25); position: relative; }
+  .switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff;
+    transition: left .2s; }
+  .switch[aria-checked=true] i { background: #6E3DDB; }
+  .switch[aria-checked=true] i::after { left: 25px; }
+  select { width: 100%; min-height: 52px; border-radius: 14px; border: 2px solid rgba(255,255,255,.22); background: #0D0C18; color: #fff;
+    font-size: 17px; padding: 0 12px; }
+
+  .send { position: fixed; left: 0; right: 0; bottom: 0; padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, rgba(13,12,24,0), #0D0C18 40%); }
+  .send .big { max-width: 480px; margin: 0 auto; }
+  @media (prefers-reduced-motion: reduce) { .switch i::after { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="dots"><i style="background:#2F7D6D"></i><i style="background:#E8A33D"></i><i style="background:#D85A30"></i><i style="background:#378ADD"></i></div>
+  <h1>Set up your TV</h1>
+
+  <section id="code" class="hide">
+    <p>Type the four numbers on the TV.</p>
+    <input id="digits" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="The code on the TV">
+    <button class="big" id="go">Next</button>
+  </section>
+
+  <section id="wait"><p>Finding your TV…</p></section>
+
+  <section id="edit" class="hide">
+    <p>Change anything you like, then tap Send to my TV. Nothing changes on the TV until then.</p>
+    <div class="tv" id="tv" aria-hidden="true"><div class="top"><span id="tvHi">Kia ora</span><span id="tvTown"></span></div><div class="tiles" id="tiles"></div></div>
+    <div class="stand"></div>
+
+    <h2>Your apps</h2>
+    <p class="small" id="appsNote"></p>
+    <ul class="apps" id="apps"></ul>
+
+    <h2>Look</h2>
+    <div class="pills" id="theme">
+      <button data-v="auto">Day and night</button><button data-v="light">Always light</button><button data-v="dark">Always dark</button>
+    </div>
+
+    <h2>Screensaver</h2>
+    <div class="pills" id="saver">
+      <button data-v="auto">Pick for me</button><button data-v="art">Art</button><button data-v="photos">Film photos</button><button data-v="family">Family photos</button>
+    </div>
+
+    <h2>Your town</h2>
+    <p class="small">For the weather and tonight's sky.</p>
+    <select id="town" aria-label="Your town"></select>
+
+    <h2>On the home screen</h2>
+    <button class="switch" role="switch" data-k="weather">Weather<i></i></button>
+    <button class="switch" role="switch" data-k="kupu">Te reo word of the day<i></i></button>
+    <button class="switch" role="switch" data-k="festive">Christmas touches<i></i></button>
+    <button class="switch" role="switch" data-k="sounds">Clicks from the remote<i></i></button>
+  </section>
+
+  <section id="done" class="hide">
+    <h2>Sent! Have a look at your TV.</h2>
+    <p>Your home screen has changed. To change it again, open Beyond™ TV, Set up from your phone, and scan the new code.</p>
+  </section>
+
+  <p class="small" id="note" role="status"></p>
+</main>
+<div class="send hide" id="sendBar"><button class="big" id="send">Send to my TV</button></div>
+<script>
+(function () {
+  var code = new URLSearchParams(location.search).get('c') || '';
+  var s = null;
+
+  function $(id) { return document.getElementById(id); }
+  function show(id) {
+    ['code', 'wait', 'edit', 'done'].forEach(function (x) { $(x).classList.toggle('hide', x !== id); });
+    $('sendBar').classList.toggle('hide', id !== 'edit');
+    $('note').textContent = '';
+  }
+  function note(t) { $('note').textContent = t; }
+
+  function load() {
+    show('wait');
+    fetch('/design?c=' + encodeURIComponent(code)).then(function (r) {
+      if (r.status === 403) throw new Error('code');
+      if (!r.ok) throw new Error('tv');
+      return r.json();
+    }).then(function (j) {
+      s = j;
+      var t = $('town');
+      t.innerHTML = '';
+      var towns = j.towns.slice();
+      if (j.town && towns.indexOf(j.town) < 0) towns.unshift(j.town);
+      towns.forEach(function (n) {
+        var o = document.createElement('option');
+        o.value = n; o.textContent = n;
+        t.appendChild(o);
+      });
+      t.value = j.town || towns[0];
+      draw();
+      show('edit');
+    }).catch(function (e) {
+      show('code');
+      if (e.message === 'code') note("That code didn't match. Check the numbers on the TV.");
+      else note("Couldn't reach the TV. Is your phone on the same Wi-Fi, and is Set up from your phone still open on the TV?");
+    });
+  }
+
+  function onCount() { return s.apps.filter(function (a) { return a.on; }).length; }
+
+  function draw() {
+    var list = $('apps');
+    list.innerHTML = '';
+    var on = s.apps.filter(function (a) { return a.on; });
+    s.apps.forEach(function (a, i) {
+      var li = document.createElement('li');
+      if (a.on) li.className = 'on';
+      var tick = document.createElement('button');
+      tick.className = 'tick';
+      tick.setAttribute('aria-pressed', a.on ? 'true' : 'false');
+      tick.innerHTML = '<span class="box">' + (a.on ? '✓' : '') + '</span>';
+      tick.appendChild(document.createTextNode(a.name));
+      tick.onclick = function () { toggle(i); };
+      li.appendChild(tick);
+      if (a.on) {
+        var at = on.indexOf(a);
+        [['↑', -1, 'Move ' + a.name + ' left'], ['↓', 1, 'Move ' + a.name + ' right']].forEach(function (m) {
+          var b = document.createElement('button');
+          b.className = 'move';
+          b.textContent = m[0];
+          b.setAttribute('aria-label', m[2]);
+          b.disabled = at + m[1] < 0 || at + m[1] >= on.length;
+          b.onclick = function () { move(i, m[1]); };
+          li.appendChild(b);
+        });
+      }
+      list.appendChild(li);
+    });
+    $('appsNote').textContent = 'Tick the ones you want, up to ' + s.most + '. The arrows move them along. Live TV always comes first.';
+
+    var tiles = $('tiles');
+    tiles.innerHTML = '<b class="live">Live TV</b>';
+    on.forEach(function (a) {
+      var b = document.createElement('b');
+      b.textContent = a.name;
+      tiles.appendChild(b);
+    });
+
+    pills('theme', s.theme);
+    pills('saver', s.saver);
+    var hour = new Date().getHours();
+    var light = s.theme === 'light' || (s.theme === 'auto' && hour >= 7 && hour < 19);
+    $('tv').classList.toggle('light', light);
+    $('tvHi').textContent = s.kupu ? 'Kia ora' : (hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening');
+    $('tvTown').textContent = s.weather ? $('town').value : '';
+    Array.prototype.forEach.call(document.querySelectorAll('.switch'), function (b) {
+      b.setAttribute('aria-checked', s[b.getAttribute('data-k')] ? 'true' : 'false');
+    });
+  }
+
+  function pills(id, value) {
+    Array.prototype.forEach.call($(id).children, function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-v') === value ? 'true' : 'false');
+    });
+  }
+
+  // Ticked apps sit together at the top, in shelf order; a new tick joins the end of them.
+  function toggle(i) {
+    var a = s.apps[i];
+    if (!a.on && onCount() >= s.most) { note('That\'s ' + s.most + ' already. Untick one first.'); return; }
+    s.apps.splice(i, 1);
+    a.on = !a.on;
+    s.apps.splice(onCount(), 0, a);
+    note('');
+    draw();
+  }
+
+  function move(i, dir) {
+    var j = i + dir;
+    if (j < 0 || j >= s.apps.length || !s.apps[j].on) return;
+    var a = s.apps[i];
+    s.apps[i] = s.apps[j];
+    s.apps[j] = a;
+    draw();
+  }
+
+  ['theme', 'saver'].forEach(function (id) {
+    $(id).onclick = function (e) {
+      var v = e.target.getAttribute && e.target.getAttribute('data-v');
+      if (!v) return;
+      s[id] = v;
+      draw();
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.switch'), function (b) {
+    b.onclick = function () { var k = b.getAttribute('data-k'); s[k] = !s[k]; draw(); };
+  });
+  $('town').onchange = draw;
+
+  $('send').onclick = function () {
+    var shelf = s.apps.filter(function (a) { return a.on; }).map(function (a) { return a.id; });
+    if (!shelf.length) { note('Tick at least one app for the home screen.'); return; }
+    var form = 'theme=' + s.theme + '&saver=' + s.saver + '&town=' + encodeURIComponent($('town').value)
+      + '&weather=' + (s.weather ? 1 : 0) + '&kupu=' + (s.kupu ? 1 : 0) + '&festive=' + (s.festive ? 1 : 0)
+      + '&sounds=' + (s.sounds ? 1 : 0) + '&shelf=' + encodeURIComponent(shelf.join(','));
+    $('send').disabled = true;
+    $('send').textContent = 'Sending…';
+    fetch('/design?c=' + encodeURIComponent(code), { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: form })
+      .then(function (r) { if (!r.ok) throw new Error(); show('done'); })
+      .catch(function () { note("Couldn't reach the TV. Is Set up from your phone still open on it? Try again."); })
+      .then(function () { $('send').disabled = false; $('send').textContent = 'Send to my TV'; });
+  };
+  $('go').onclick = function () { code = $('digits').value.replace(/\D/g, ''); load(); };
+
+  if (code) load(); else show('code');
+})();
+</script>
+</body>
+</html>
