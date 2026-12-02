@@ -157,7 +157,7 @@ Moved to `docs/history/sections.md` (section "Adapting it to another TV"). Read 
 - Beyond Family on Android (`Family.java`, `FamilyService.java`, `LinkActivity.java`, all in `:home`): the same Full rule, read before changing this area: `docs/history/rules.md`, "Beyond Family on Android".
 - Seasonal art (`docs/art/`): Art mode shows our own pictures in a season (`seasons.json`: `from`/`to` as MM-DD on the
   TV's clock, may run over New Year) instead of the museum's; `Art.java` and `web/art.js` read it from GitHub Pages, so a
-  new picture is a JPEG (2560 x 1440) and a line there, no app update. `tools/season_art.js` redraws the ones we drew.
+  new picture is a JPEG (2560 x 1440) and a line there, no app update. `tools/season_art.js` (Halloween) and `tools/xmas_art.js` (Christmas, also the Beyond™ Christmas scenes in `web/xmas.js`, ADR 0089) redraw the ones we drew.
   Only art we made or own: free downloads from other studios are usually personal use only (Small Lily Studio's are).
 - How to play (`web/guides.js`, ADR 0043): every game has a guide (the aim, the remote, the rules, tips) in all five
   languages. A new game adds its guide and its id in `ORDER` in the same change; `tests/learn.test.js` checks.

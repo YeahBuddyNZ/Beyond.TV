@@ -14,11 +14,10 @@
     {
       "id": "christmas", "from": "12-01", "to": "12-26",
       "art": [
-        {"file": "christmas/pohutukawa.jpg", "title": "Pōhutukawa Christmas"},
-        {"file": "christmas/beach-tree.jpg", "title": "Christmas at the beach"},
-        {"file": "christmas/tree-lights.jpg", "title": "Lights on the tree"},
-        {"file": "christmas/four-baubles.jpg", "title": "Four baubles"},
-        {"file": "christmas/pavlova.jpg", "title": "Pav for pudding"}
+        {"file": "christmas/beach.jpg", "title": "Christmas at the beach"},
+        {"file": "christmas/fireside.jpg", "title": "By the fire"},
+        {"file": "christmas/snow.jpg", "title": "A snowy night"},
+        {"file": "christmas/kiwi.jpg", "title": "Kiwi in the bush"}
       ]
     }
   ]

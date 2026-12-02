@@ -1,5 +1,5 @@
 /*
- * Draws Beyond TV's own seasonal art for Art mode (Halloween, Christmas) as SVG and renders each to a JPEG in
+ * Draws Beyond TV's own seasonal art for Art mode (Halloween; Christmas is tools/xmas_art.js) as SVG and renders each to a JPEG in
  * docs/art/<season>/, where the TVs fetch them from GitHub Pages (docs/art/seasons.json lists them).
  * Usage: NODE_PATH=$(npm root -g) node tools/season_art.js   (needs Playwright with Chromium)
  *
@@ -192,135 +192,10 @@ const HALLOWEEN = [
   },
 ];
 
-// Christmas in New Zealand is summer: pōhutukawa, the beach, pavlova.
-const XDEFS = `
-  <linearGradient id="summer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FC4F0"/><stop offset="0.55" stop-color="#CDE9F7"/><stop offset="1" stop-color="#FDF3DC"/></linearGradient>
-  <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F8FBF"/><stop offset="1" stop-color="#4FC0D6"/></linearGradient>
-  <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3DDAE"/><stop offset="1" stop-color="#E5C58A"/></linearGradient>
-  <radialGradient id="sun"><stop offset="0" stop-color="#FFF6CF"/><stop offset="0.4" stop-color="#FFE38A" stop-opacity="0.9"/><stop offset="1" stop-color="#FFE38A" stop-opacity="0"/></radialGradient>
-  <linearGradient id="xnight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0D0C18"/><stop offset="1" stop-color="#2C2458"/></linearGradient>
-`;
-
-function pohutukawaFlower(x, y, s, seed) {
-  const r = rng(seed);
-  let g = `<g transform="translate(${x} ${y}) scale(${s})">`;
-  for (let i = 0; i < 26; i++) {
-    const a = r() * Math.PI * 2, l = 30 + r() * 26;
-    const ex = Math.cos(a) * l, ey = Math.sin(a) * l;
-    g += `<path d="M0 0L${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="#C81E2C" stroke-width="3"/><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="3.2" fill="#F2C14E"/>`;
-  }
-  return g + `<circle r="10" fill="#9E1622"/></g>`;
-}
-
-function leaf(x, y, a, s) {
-  return `<path transform="translate(${x} ${y}) rotate(${a}) scale(${s})" d="M0 0q40-24 90 0q-50 24-90 0z" fill="#2E5B3A"/><path transform="translate(${x} ${y}) rotate(${a}) scale(${s})" d="M0 0h86" stroke="#4E7F57" stroke-width="2"/>`;
-}
-
-function tree(cx, base, h, lights) {
-  let s = `<rect x="${cx - 20}" y="${base - 40}" width="40" height="60" fill="#6B4226"/>`;
-  for (let i = 0; i < 4; i++) {
-    const top = base - 40 - h + i * h * 0.22, w = h * (0.22 + i * 0.12);
-    s += `<path d="M${cx} ${top}L${cx + w} ${top + h * 0.38}H${cx - w}z" fill="${['#2E7D5B', '#2A7354', '#25684C', '#205C43'][i]}"/>`;
-  }
-  if (lights) {
-    const r = rng(9);
-    const cols = ['#E8A33D', '#D85A30', '#378ADD', '#9E7BFF', '#FFF2B0'];
-    for (let i = 0; i < 40; i++) {
-      const t = r(), y = base - 40 - h * 0.9 + t * h * 0.95, half = h * (0.06 + t * 0.52) * 0.85;
-      const x = cx + (r() * 2 - 1) * half;
-      const c = cols[i % cols.length];
-      s += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="14" fill="${c}" opacity="0.35" filter="url(#soft)"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="6" fill="${c}"/>`;
-    }
-  }
-  s += `<path transform="translate(${cx} ${base - 48 - h})" d="M0-34l10 22 24 3-18 16 5 24-21-12-21 12 5-24-18-16 24-3z" fill="#FFD866"/>`;
-  return s;
-}
-
-function present(x, y, w, h, c, ribbon) {
-  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${c}"/><rect x="${x + w / 2 - 8}" y="${y}" width="16" height="${h}" fill="${ribbon}"/><rect x="${x}" y="${y + h * 0.35}" width="${w}" height="14" fill="${ribbon}"/>
-    <path d="M${x + w / 2} ${y}q-30 -34 -44 -8q14 14 44 8q30 -34 44 -8q-14 14 -44 8z" fill="${ribbon}"/>`;
-}
-
-const CHRISTMAS = [
-  {
-    file: 'pohutukawa', title: 'Pōhutukawa Christmas',
-    svg: svg(`
-      <rect width="${W}" height="${H}" fill="url(#summer)"/>
-      <circle cx="1250" cy="360" r="260" fill="url(#sun)"/>
-      <path d="M0 640H${W}V1080H0z" fill="url(#sea)"/>
-      <path d="M0 640H${W}" stroke="#FFFFFF" stroke-width="3" opacity="0.6"/>
-      ${Array.from({ length: 10 }, (_, i) => `<path d="M${80 + i * 190} ${700 + (i % 3) * 60}q30 -10 60 0" stroke="#fff" stroke-width="3" opacity="0.5" fill="none"/>`).join('')}
-      <path d="M0 920q500-60 1100 10t820 0V1080H0z" fill="url(#sand)"/>
-      <path d="M0 0Q280 120 360 420T620 1080H0z" fill="#3B2A22" opacity="0.92"/>
-      <path d="M120 0q200 300 120 640" stroke="#3B2A22" stroke-width="40" fill="none"/>
-      ${(() => { const r = rng(4); let s = ''; for (let i = 0; i < 70; i++) { const x = r() * 760, y = r() * 760; s += leaf(x, y, r() * 360, 0.8 + r() * 0.6); } return s; })()}
-      ${(() => { const r = rng(5); let s = ''; for (let i = 0; i < 46; i++) { const x = 40 + r() * 800, y = 20 + r() * 720; s += pohutukawaFlower(x.toFixed(0), y.toFixed(0), 0.7 + r() * 0.7, i + 11); } return s; })()}
-    `, XDEFS),
-  },
-  {
-    file: 'beach-tree', title: 'Christmas at the beach',
-    svg: svg(`
-      <rect width="${W}" height="${H}" fill="url(#summer)"/>
-      <circle cx="1500" cy="300" r="220" fill="url(#sun)"/>
-      <path d="M0 600H${W}V1080H0z" fill="url(#sea)"/>
-      <path d="M0 780q520-70 1000 0t920-10V1080H0z" fill="url(#sand)"/>
-      ${tree(700, 960, 520, true)}
-      ${present(480, 880, 120, 90, '#D85A30', '#FFF6E0')}
-      ${present(840, 900, 100, 70, '#378ADD', '#E8A33D')}
-      ${present(940, 870, 90, 100, '#2F7D6D', '#FFD866')}
-      <g transform="translate(1180 960) rotate(-12)"><ellipse rx="44" ry="96" fill="#378ADD"/><path d="M0 -60l-30 30M0 -60l30 30" stroke="#E8A33D" stroke-width="8"/></g>
-      <g transform="translate(1290 975) rotate(8)"><ellipse rx="44" ry="96" fill="#378ADD"/><path d="M0 -60l-30 30M0 -60l30 30" stroke="#E8A33D" stroke-width="8"/></g>
-      <g transform="translate(1520 900)"><path d="M0 0l-6 180" stroke="#6B4226" stroke-width="8"/><path d="M-200 30q200-120 400 0z" fill="#D85A30"/><path d="M-200 30q60-60 130-80l-30 80zM70-50q70 20 130 80h-100z" fill="#FFF6E0"/></g>
-    `, XDEFS),
-  },
-  {
-    file: 'tree-lights', title: 'Lights on the tree',
-    svg: svg(`
-      <rect width="${W}" height="${H}" fill="url(#xnight)"/>
-      ${stars(77, 180, 800, '#E9E2FF')}
-      <circle cx="720" cy="620" r="420" fill="#6E3DDB" opacity="0.35" filter="url(#glow)"/>
-      ${tree(720, 1000, 720, true)}
-      ${present(470, 920, 130, 100, '#D85A30', '#FFD866')}
-      ${present(860, 930, 120, 90, '#9E7BFF', '#FFF6E0')}
-      <path d="M0 1030H${W}V1080H0z" fill="#120F22"/>
-    `, XDEFS),
-  },
-  {
-    file: 'four-baubles', title: 'Four baubles',
-    svg: svg(`
-      <rect width="${W}" height="${H}" fill="url(#xnight)"/>
-      ${stars(88, 140, 1080, '#E9E2FF')}
-      <path d="M0 40q960 140 1920 0" stroke="#2E7D5B" stroke-width="60" fill="none"/>
-      ${(() => { const r = rng(3); let s = ''; for (let i = 0; i < 60; i++) { const x = i * 33, y = 40 + Math.sin(i / 59 * Math.PI) * 70; s += leaf(x, y + (r() * 30 - 15), r() * 360, 0.6); } return s; })()}
-      ${[['#2F7D6D', 330, 420], ['#E8A33D', 640, 560], ['#D85A30', 950, 470], ['#378ADD', 1260, 600]].map(([c, x, y], i) => `
-        <radialGradient id="b${i}" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity="0.75"/><stop offset="0.25" stop-color="${c}"/><stop offset="1" stop-color="#0D0C18"/></radialGradient>
-        <path d="M${x} ${70 + Math.sin(x / 1920 * Math.PI) * 70}V${y - 130}" stroke="#C9B5FF" stroke-width="3"/>
-        <rect x="${x - 20}" y="${y - 140}" width="40" height="28" rx="4" fill="#D9C27A"/>
-        <circle cx="${x}" cy="${y}" r="120" fill="${c}" opacity="0.3" filter="url(#glow)"/>
-        <circle cx="${x}" cy="${y}" r="115" fill="url(#b${i})"/>`).join('')}
-    `, XDEFS),
-  },
-  {
-    file: 'pavlova', title: 'Pav for pudding',
-    svg: svg(`
-      <rect width="${W}" height="${H}" fill="#F7F1FF"/>
-      <circle cx="760" cy="560" r="560" fill="#E6DCFF"/>
-      <ellipse cx="760" cy="800" rx="460" ry="70" fill="#C9B5FF" opacity="0.6"/>
-      <ellipse cx="760" cy="780" rx="440" ry="60" fill="#FFFFFF" stroke="#D9CCF5" stroke-width="4"/>
-      <path d="M420 770q-20-160 60-200q280-60 560 0q80 40 60 200q-340 40-680 0z" fill="#FFF8EA"/>
-      <path d="M440 590q320 50 640 0q20 10 0 30q-320 50-640 0q-20-20 0-30z" fill="#FFFFFF"/>
-      ${(() => { const r = rng(12); let s = ''; for (let i = 0; i < 22; i++) { const x = 480 + r() * 560, y = 560 + r() * 40; s += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(24 + r() * 14).toFixed(0)}" fill="#FFFDF7" stroke="#F1E6CF" stroke-width="2"/>`; } return s; })()}
-      ${(() => { const r = rng(14); let s = ''; for (let i = 0; i < 8; i++) { const x = 520 + i * 70 + r() * 20, y = 548 + r() * 30; s += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><ellipse rx="34" ry="22" fill="#7FA83B"/><ellipse rx="26" ry="16" fill="#A6CC4F"/><ellipse rx="9" ry="6" fill="#F4F1C8"/>${Array.from({ length: 10 }, (_, k) => `<circle cx="${(Math.cos(k * 0.63) * 15).toFixed(1)}" cy="${(Math.sin(k * 0.63) * 10).toFixed(1)}" r="1.8" fill="#2A2416"/>`).join('')}</g>`; } return s; })()}
-      ${(() => { const r = rng(15); let s = ''; for (let i = 0; i < 7; i++) { const x = 540 + i * 80 + r() * 30, y = 520 + r() * 30; s += `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${(r() * 40 - 20).toFixed(0)})"><path d="M0 34c-30-10-30-44 0-50c30 6 30 40 0 50z" fill="#D8303A"/><path d="M-14 -14l14 -10 14 10z" fill="#3E7D3A"/></g>`; } return s; })()}
-      ${(() => { const r = rng(16); let s = ''; for (let i = 0; i < 26; i++) { const x = 520 + r() * 480, y = 500 + r() * 70; s += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="9" fill="#5B2A86"/>`; } return s; })()}
-      ${[0, 1, 2, 3].map(i => `<circle cx="${1380 + (i % 2) * 70}" cy="${820 + Math.floor(i / 2) * 70}" r="26" fill="${['#2F7D6D', '#E8A33D', '#D85A30', '#378ADD'][i]}"/>`).join('')}
-    `, XDEFS),
-  },
-];
+// Christmas is drawn by tools/xmas_art.js (ADR 0089): a Kiwi beach, a fireside, a snowy night and a kiwi in the bush.
 
 const SEASONS = [
   { id: 'halloween', from: '10-24', to: '11-01', art: HALLOWEEN },
-  { id: 'christmas', from: '12-01', to: '12-26', art: CHRISTMAS },
 ];
 
 (async () => {

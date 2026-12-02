@@ -450,6 +450,7 @@ final class Russian {
             case "TV and sound on, lights down": return "Телевизор и звук включены, свет приглушён";
             case "Morning": return "Утро";
             case "Our week": return "Наша неделя";
+            case "Christmas": return "Рождество";
             case "Lights up": return "Свет включён";
             case "Bedtime": return "Пора спать";
             case "Screens and lights off": return "Экраны и свет выключены";

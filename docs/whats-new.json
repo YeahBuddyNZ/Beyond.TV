@@ -2,6 +2,15 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "beyond-christmas",
+      "date": "2026-12-02",
+      "en": ["Beyond™ Christmas", "Press Christmas on the home screen: Kiwi Christmas scenes, Santa watch and an advent calendar"],
+      "pt": ["Natal Beyond™", "Aperte Natal na tela inicial: cenas de Natal, o radar do Papai Noel e um calendário do advento"],
+      "es": ["Navidad Beyond™", "Pulsa Navidad en el inicio: escenas navideñas, el radar de Papá Noel y un calendario de adviento"],
+      "de": ["Beyond™ Weihnachten", "Drück Weihnachten auf dem Startbildschirm: Weihnachtsbilder, Santa-Radar und ein Adventskalender"],
+      "ru": ["Рождество Beyond™", "Нажмите «Рождество» на главном экране: рождественские картины, где Санта и адвент-календарь"]
+    },
+    {
       "id": "world-channels",
       "date": "2026-12-02",
       "en": ["Free channels from around the world", "Bluey, Peppa Pig, nature, space, sport and music are on Live TV, free"],

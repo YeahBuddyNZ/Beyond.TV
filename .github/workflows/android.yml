@@ -73,6 +73,8 @@ jobs:
           node tests/setup.test.js
           node tests/pads.test.js
           node tests/lightshape.test.js
+          TZ=Pacific/Auckland node tests/xmas.test.js
+          TZ=America/New_York node tests/xmas.test.js
       - name: Signing key
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
