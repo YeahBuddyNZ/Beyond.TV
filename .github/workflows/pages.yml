@@ -30,7 +30,7 @@ jobs:
       - name: Live TV, what's on air
         # A channel YouTube can't be read from here keeps the copy in the repo; a failure never stops the website.
         continue-on-error: true
-        timeout-minutes: 5
+        timeout-minutes: 8
         run: python3 tools/live_now.py docs/live
       - name: Live TV, the Freeview guide
         # Now and next for the Freeview channels (ADR 0087); when Freeview's guide can't be read, the last file stays.
