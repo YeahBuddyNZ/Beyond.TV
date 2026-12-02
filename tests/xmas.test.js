@@ -80,7 +80,7 @@ check('no placeholder left in any door', R.days.every(function (d, i) { return R
 // Words: all five languages, and never an em dash.
 var all = R.all(), short = all.filter(function (w) { return !w || w.length !== 5 || w.some(function (x) { return !x && x !== 0; }); });
 check('every line in five languages (' + short.length + ' short)', short.length === 0);
-var dash = JSON.stringify(all).indexOf('—') >= 0 || fs.readFileSync(path.join(__dirname, '..', 'web', 'xmas.js'), 'utf8').indexOf('—') >= 0;
+var dash = JSON.stringify(all).indexOf('\u2014') >= 0 || fs.readFileSync(path.join(__dirname, '..', 'web', 'xmas.js'), 'utf8').indexOf('\u2014') >= 0;
 check('no em dashes', !dash);
 
 // The scenes and the map.
