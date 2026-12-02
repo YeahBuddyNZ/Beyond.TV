@@ -10,6 +10,7 @@ var sandbox = {window: {}, tr: function (pt, en) { return en; }, UI: {}, TV: {},
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'web', 'livetv.js'), 'utf8'), sandbox, {filename: 'livetv.js'});
 var L = sandbox.LiveTV.rules;
+var java = fs.readFileSync(path.join(__dirname, '..', 'app', 'src', 'nz', 'gobeyond', 'tv', 'LiveTvActivity.java'), 'utf8');
 
 var failed = 0, passed = 0;
 function check(name, ok) {
@@ -145,6 +146,31 @@ check('kids channels are on it', line.some(function (e) { return e.key === 'pbs-
 var kidLine = L.lineup(onAirNow, lineRows, null, true);
 check('a kid gets the NZ apps and the kids channels', kidLine.map(function (e) { return e.key; }).join() === 'freeview,tvnz,threenow,pbs-kids');
 
+// Freeview over the internet (ADR 0085): its channels at their own numbers, then the rest from 40
+var fvLine = L.lineup(onAirNow, lineRows, {id: 'tv', title: 'Live TV'}, false, true);
+check('Freeview first at its own numbers', fvLine[0].key === 'fv-tvnz-1' && fvLine[0].num === 1 && fvLine[2].name === 'Three' && fvLine[2].num === 3);
+check('Sky Open on 8', fvLine.some(function (e) { return e.key === 'fv-sky-open' && e.num === 8; }));
+var after = fvLine[L.FREEVIEW.length];
+check('then the aerial at 40', after.key === 'aerial' && after.num === 40);
+check('the Freeview app has no tile of its own, TVNZ+ and ThreeNow do', !fvLine.some(function (e) { return e.key === 'freeview'; }) && fvLine.some(function (e) { return e.key === 'tvnz'; }));
+check('numbers go up, never twice', fvLine.every(function (e, i) { return i === 0 || e.num > fvLine[i - 1].num; }));
+check('a number still finds its channel', fvLine[L.byNumber(fvLine, 8)].name === 'Sky Open' && L.byNumber(fvLine, 7) === -1);
+check('Freeview opens in the Freeview app', fvLine[0].via === 'Freeview' && fvLine[0].app.id === 'nz.co.dishtv.FreeviewLiveTV');
+var noFv = L.sources([{id: 'tvnz.plus', title: 'TVNZ+'}, {id: 'nz.co.threenow', title: 'ThreeNow'}]);
+var tvnz1 = L.freeviewEntry(L.FREEVIEW[0], noFv), three = L.freeviewEntry(L.FREEVIEW[2], noFv), maori = L.freeviewEntry(L.FREEVIEW[4], noFv);
+check('without Freeview, TVNZ 1 opens TVNZ+ and Three opens ThreeNow', tvnz1.via === 'TVNZ+' && three.via === 'ThreeNow');
+check('and one only Freeview has waits for the app', maori.app === null && maori.via === '');
+check('nothing installed: every Freeview channel still on, helping get the app',
+  L.lineup([], L.sources([]), null, false, true).filter(function (e) { return e.kind === 'freeview' && !e.app; }).length === L.FREEVIEW.length);
+var kidFv = L.lineup(onAirNow, lineRows, null, true, true);
+check('a kid gets Freeview too', kidFv[0].key === 'fv-tvnz-1' && kidFv[kidFv.length - 1].key === 'pbs-kids');
+check('outside NZ, no Freeview', !line.some(function (e) { return e.kind === 'freeview'; }));
+check('Sky Go is a paid extra', L.sources([{id: 'nz.co.skygo', title: 'Sky Go'}]).paid[0].key === 'skygo'
+  && L.sources([{id: 'nz.co.sky.sportnow', title: 'Sky Sport Now'}]).paid[0].key === 'skysportnow');
+var javaFv = java.slice(java.indexOf('static final Object[][] FREEVIEW'), java.indexOf('};', java.indexOf('static final Object[][] FREEVIEW')));
+var javaFvRows = (javaFv.match(/\{[0-9][^}]*\}/g) || []).map(function (r) { return JSON.parse('[' + r.slice(1, -1) + ']'); });
+check('Google TV has the same Freeview channels', JSON.stringify(javaFvRows) === JSON.stringify(L.FREEVIEW));
+
 // Choose channels: off per person, numbers kept, never all off
 var off1 = L.toggleOff({}, 'p1', 'tvnz');
 check('turned off', L.offOf(off1, 'p1').join() === 'tvnz');
@@ -165,7 +191,6 @@ check('else the first channel', line[L.startAt(line, 'gone', 'gone')].kind === '
 // The remote's number and channel keys
 check('number keys', L.digit(48) === 0 && L.digit(57) === 9 && L.digit(101) === 5 && L.digit(13) === -1);
 check('channel keys', L.channelKey(33) === 1 && L.channelKey(427) === 1 && L.channelKey(34) === -1 && L.channelKey(428) === -1 && L.channelKey(38) === 0);
-var java = fs.readFileSync(path.join(__dirname, '..', 'app', 'src', 'nz', 'gobeyond', 'tv', 'LiveTvActivity.java'), 'utf8');
 var javaList = java.slice(java.indexOf('static final String[][] NEWS'), java.indexOf('};', java.indexOf('static final String[][] NEWS')));
 var javaRows = javaList.match(/\{"[^}]*\}/g).map(function (r) { return JSON.parse('[' + r.slice(1, -1) + ']'); });
 check('Google TV list matches the website', JSON.stringify(javaRows) === JSON.stringify(siteLive.map(function (c) { return [c.id, c.name, c.from, c.youtube, c.group, c.colour]; })));
