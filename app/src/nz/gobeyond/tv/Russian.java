@@ -716,6 +716,36 @@ final class Russian {
             case "h": return "ч";
             case "The TV isn't on your home network right now. Check the Wi-Fi and try again.": return "Телевизор сейчас не в домашней сети. Проверьте Wi-Fi и попробуйте ещё раз.";
             case "1. Point your phone's camera at the code.\n2. Pick photos, or the kids' art.\n3. They show on the screensaver.": return "1. Наведите камеру телефона на код.\n2. Выберите фото или детские рисунки.\n3. Они появятся на заставке.";
+            // Why is it slow? (ADR 0090)
+            case "Why is it slow?": return "Почему тормозит?";
+            case "Checking the TV's connection and memory. It takes about 15 seconds.": return "Проверяем подключение и память телевизора. Это займёт около 15 секунд.";
+            case "Check again": return "Проверить ещё раз";
+            case "Free up memory": return "Освободить память";
+            case "Restart the TV": return "Перезапустить телевизор";
+            case "Cable": return "Кабель";
+            case "Other": return "Другое";
+            case "strong signal": return "сильный сигнал";
+            case "OK signal": return "нормальный сигнал";
+            case "weak signal": return "слабый сигнал";
+            case "Connection": return "Подключение";
+            case "Internet speed": return "Скорость интернета";
+            case "Reaching YouTube": return "Ответ YouTube";
+            case "Free storage": return "Свободное место";
+            case "What would help": return "Что поможет";
+            case "The TV isn't reaching the internet. Check the Wi-Fi or cable, and the router.": return "Телевизор не выходит в интернет. Проверьте Wi-Fi или кабель и роутер.";
+            case "The Wi-Fi is weak where the TV is. A network cable to the router helps most, or move the router closer.": return "Wi-Fi у телевизора слабый. Лучше всего поможет сетевой кабель к роутеру, или поставьте роутер ближе.";
+            case "The TV is on the slower 2.4 GHz Wi-Fi. Join the 5 GHz one if your router has it.": return "Телевизор подключён к более медленному Wi-Fi 2,4 ГГц. Подключите его к сети 5 ГГц, если она есть у роутера.";
+            case "The internet is reaching the TV slowly. Try with fewer devices online, or ask your internet provider.": return "Интернет доходит до телевизора медленно. Попробуйте с меньшим числом устройств в сети или спросите провайдера.";
+            case "YouTube is slow to answer. Restart the router, then the TV.": return "YouTube отвечает медленно. Перезапустите роутер, а потом телевизор.";
+            case "The TV is short on memory. Press Free up memory, or Restart the TV.": return "Телевизору не хватает памяти. Нажмите «Освободить память» или «Перезапустить телевизор».";
+            case "The TV is nearly out of storage. Remove apps you don't use in the TV's Settings.": return "На телевизоре почти нет места. Удалите ненужные приложения в настройках телевизора.";
+            case "The connection and the TV look fine. If one channel still stutters, it's that channel's stream: try another.": return "Подключение и телевизор в порядке. Если один канал всё равно тормозит, дело в его трансляции: попробуйте другой.";
+            case "Freeing up…": return "Освобождаем…";
+            case "Done. Free memory now: ": return "Готово. Свободно памяти: ";
+            case "This TV doesn't let Beyond™ TV do that yet. Unplug the TV at the wall for a minute instead: that clears its memory best.": return "Этот телевизор пока не даёт Beyond™ TV это сделать. Выньте вилку из розетки на минуту: так память очищается лучше всего.";
+            case "Press again to restart": return "Нажмите ещё раз для перезапуска";
+            case "This TV doesn't let Beyond™ TV restart it. Unplug the TV at the wall for a minute.": return "Этот телевизор не даёт Beyond™ TV себя перезапустить. Выньте вилку из розетки на минуту.";
+            case "Slow or stuttering? Check the TV": return "Тормозит? Проверить телевизор";
             default:
                 if (english.endsWith(" to go · to-dos today")) return "Осталось: " + english.substring(0, english.length() - 21) + " · дела на сегодня";
                 if (english.startsWith("Asked ") && english.endsWith(". The TV will tell you when they answer."))
