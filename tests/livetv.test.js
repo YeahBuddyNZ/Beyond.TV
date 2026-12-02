@@ -231,5 +231,23 @@ var javaList = java.slice(java.indexOf('static final String[][] NEWS'), java.ind
 var javaRows = javaList.match(/\{"[^}]*\}/g).map(function (r) { return JSON.parse('[' + r.slice(1, -1) + ']'); });
 check('Google TV list matches the website', JSON.stringify(javaRows) === JSON.stringify(siteLive.map(function (c) { return [c.id, c.name, c.from, c.youtube, c.group, c.colour]; })));
 
+// Freeview now and next from the guide (ADR 0087)
+var gAt = Date.parse('2026-12-02T05:20:00Z'), gs = gAt / 1000;
+var fvGuide = {at: '2026-12-02T05:00:00Z', channels: {'tvnz-1': [[gs - 1200, '1News At Six'], [gs + 2400, 'Seven Sharp'], [gs + 4200, 'The Weakest Link']],
+  'three': [[gs + 600, 'ThreeNews']], bad: 'nope'}};
+var g1 = L.guideOf(fvGuide, 'tvnz-1', gAt);
+check('freeview on now', g1.now === '1News At Six');
+check('freeview up next', g1.next && g1.next.title === 'Seven Sharp' && g1.next.at === (gs + 2400) * 1000);
+check('freeview later on', L.guideOf(fvGuide, 'tvnz-1', gAt + 2500 * 1000).now === 'Seven Sharp');
+check('freeview nothing started', !L.guideOf(fvGuide, 'three', gAt).now && !L.guideOf(fvGuide, 'three', gAt).next);
+check('freeview bad or missing', !L.guideOf(fvGuide, 'bad', gAt).now && !L.guideOf(fvGuide, 'duke', gAt).now && !L.guideOf(null, 'tvnz-1', gAt).now);
+check('freeview old guide not shown', !L.guideOf(fvGuide, 'tvnz-1', gAt + 3 * 24 * 3600 * 1000).now);
+var fvLine = L.withGuide(L.lineup(L.NEWS, L.sources([]), null, false, true), fvGuide, gAt);
+check('freeview entries get now and next', fvLine[0].key === 'fv-tvnz-1' && fvLine[0].show.now === '1News At Six' && fvLine[0].show.from === 'Freeview 1');
+check('channels are left alone', fvLine.filter(function (e) { return e.kind === 'channel' && e.show; }).length === 0);
+var guidePy = fs.readFileSync(path.join(__dirname, '..', 'tools', 'freeview_guide.py'), 'utf8');
+var pyIds = (guidePy.slice(guidePy.indexOf('WANT = {'), guidePy.indexOf('}', guidePy.indexOf('WANT = {'))).match(/'([a-z0-9-]+)': /g) || []).map(function (x) { return x.slice(1, -3); });
+check('the guide script reads every Freeview channel', JSON.stringify(pyIds) === JSON.stringify(L.FREEVIEW.map(function (f) { return f[1]; })));
+
 console.log(passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

@@ -151,6 +151,12 @@ public class LiveTvActivity extends Activity {
     static final int AFTER_FREEVIEW = 40;
     /** What the Play Store finds the Freeview app by. */
     private static final String FREEVIEW_APP = "Freeview Streaming TV";
+    /**
+     * What's on Freeview now and next (ADR 0087): Freeview's own public TV guide, titles and start times only, written
+     * hourly beside the list by tools/freeview_guide.py. A guide older than GUIDE_FOR is not shown.
+     */
+    private static final String GUIDE_URL = "https://yeahbuddynz.github.io/Beyond.TV/live/freeview.json";
+    private static final long GUIDE_FOR = 36L * 3600 * 1000;
 
     /** Apps by what they are: row, name on the button, matches the app's name or package, key. Same as APPS in livetv.js. */
     private static final Object[][] APPS = {
@@ -173,6 +179,8 @@ public class LiveTvActivity extends Activity {
         final String key, kind, name;
         final String[] app, channel;
         String colour = "#2C2458", via = "";
+        /** A Freeview channel's now and next from the guide, shaped like a channel (null without a guide). */
+        String[] show;
 
         Entry(String key, String kind, String name, String[] app, String[] channel) {
             this.key = key;
@@ -245,16 +253,17 @@ public class LiveTvActivity extends Activity {
         root.addView(buildNowBar(), nowBarParams());
         // The corner follows the focus: a channel's now and next, nothing for an app or a button.
         root.getViewTreeObserver().addOnGlobalFocusChangeListener((was, now) ->
-                showNow(now == null ? null : (String[]) now.getTag(R_CHANNEL)));
+                showNow(now == null ? null : now.getTag(R_CHANNEL) != null ? (String[]) now.getTag(R_CHANNEL) : (String[]) now.getTag(R_SHOW)));
         setContentView(root);
         // Straight into a channel: the one asked for (Continue, Find), else the one last watched.
         int start = startAt(line, getIntent().getStringExtra(PLAY), prefs(this).getString("last", ""));
         if (start >= 0) handler.post(() -> { if (!gone) watchAt(start, false); });
         else showGuide();
+        String guideWas = prefs(this).getString("freeview", "");
         refresh(getApplicationContext(), () -> {
             // The website had something newer: use it, keeping the TV where it is.
             String[][] fresh = onAir(kept(this), keptNow(this), System.currentTimeMillis());
-            if (gone || same(fresh, shownList)) return;
+            if (gone || same(fresh, shownList) && guideWas.equals(prefs(this).getString("freeview", ""))) return;
             String was = at >= 0 && at < line.size() ? line.get(at).key : null;
             setChannels(fresh);
             relist(was);
@@ -269,6 +278,9 @@ public class LiveTvActivity extends Activity {
         sources(this, nzApps, free, paid);
         boolean kid = People.kid(this);
         full = lineup(on, nzApps, free, paid, HomeApps.liveTv(this) != null ? Ui.tr("Antena", "Your aerial", "Tu antena") : null, kid, nz());
+        String guide = prefs(this).getString("freeview", "");
+        long time = System.currentTimeMillis();
+        for (Entry e : full) if ("freeview".equals(e.kind)) e.show = guideOf(guide, e.key.substring(3), e.name, e.num, time);
         line = shown(full, kid ? new ArrayList<>() : offOf(prefs(this).getString("off", "{}"), People.current(this).id));
     }
 
@@ -477,6 +489,8 @@ public class LiveTvActivity extends Activity {
             View t = entryTile(e, false);
             add(row, t, () -> openEntry(e));
             t.setTag(R_KEY, e.key);
+            // The corner says what's on now and next on a Freeview channel, as on the others.
+            if (e.show != null) t.setTag(R_SHOW, e.show);
             if (e.key.equals(keepOn)) keepTile = t;
         }
     }
@@ -485,7 +499,8 @@ public class LiveTvActivity extends Activity {
     private View entryTile(Entry e, boolean off) {
         View t;
         if ("aerial".equals(e.kind)) t = tile(e.name, "", null, Ui.emoji("📡"), 0xFF6E3DDB, false, true);
-        else if ("freeview".equals(e.kind)) t = tile(e.name, e.app == null ? Ui.tr("Baixe o Freeview", "Get Freeview", "Instala Freeview") : "",
+        else if ("freeview".equals(e.kind)) t = tile(e.name, e.app == null ? Ui.tr("Baixe o Freeview", "Get Freeview", "Instala Freeview")
+                        : e.show != null ? e.show[NOW] : "",
                 null, e.name, colourOf(e.colour), false, false);
         else if (!e.isChannel()) t = appTile(e.app);
         else {
@@ -559,7 +574,7 @@ public class LiveTvActivity extends Activity {
     }
 
     /** Keys for the channel and the line-up entry on a tile (any ids unique to this app do). */
-    private static final int R_CHANNEL = 0x7f0b0001, R_KEY = 0x7f0b0002;
+    private static final int R_CHANNEL = 0x7f0b0001, R_KEY = 0x7f0b0002, R_SHOW = 0x7f0b0003;
 
     /** The star on a pinned channel's picture. */
     private void star(View tile) {
@@ -1041,6 +1056,11 @@ public class LiveTvActivity extends Activity {
                     "Pide a un adulto que instale la app gratis Freeview.")
                     : Ui.tr("Aperte OK para baixar o app grátis Freeview. Sem antena.", "Press OK to get the free Freeview app. No aerial needed.",
                     "Pulsa OK para instalar la app gratis Freeview. Sin antena.");
+            if (e.show != null) {
+                TextView nowText = FeedbackActivity.text(this, Ui.tr("Agora", "Now", "Ahora") + ": " + e.show[NOW], Ui.regular, 34 * k, 0xFFFFFFFF);
+                nowText.setPadding(0, Math.round(24 * k), 0, 0);
+                card.addView(nowText);
+            }
             TextView press = FeedbackActivity.text(this, says, Ui.regular, 34 * k, 0xA6FFFFFF);
             press.setPadding(0, Math.round(24 * k), 0, 0);
             card.addView(press);
@@ -1057,21 +1077,22 @@ public class LiveTvActivity extends Activity {
         bannerWho.setText(e.name);
         bannerLogo.setImageDrawable(null);
         bannerLogo.setVisibility(View.GONE);
-        if (e.isChannel()) {
-            File f = logoFile(this, e.channel[ID]);
+        String[] c = e.isChannel() ? e.channel : e.show;
+        if (c != null) {
+            File f = e.isChannel() ? logoFile(this, c[ID]) : null;
             Bitmap b = f != null && f.isFile() ? BitmapFactory.decodeFile(f.getPath()) : null;
             if (b != null) {
                 bannerLogo.setImageBitmap(b);
                 bannerLogo.setVisibility(View.VISIBLE);
             }
-            String now = nowOf(e.channel, System.currentTimeMillis());
+            String now = nowOf(c, System.currentTimeMillis());
             android.text.SpannableString line1 = new android.text.SpannableString(Ui.tr("Agora", "Now", "Ahora") + "  "
-                    + (now != null ? now : e.channel[FROM]));
+                    + (now != null ? now : c[FROM]));
             int end = Ui.tr("Agora", "Now", "Ahora").length();
             line1.setSpan(new android.text.style.ForegroundColorSpan(Glow.LILAC), 0, end, 0);
             line1.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, end, 0);
             bannerNow.setText(line1);
-            String next = nextText(e.channel, System.currentTimeMillis());
+            String next = nextText(c, System.currentTimeMillis());
             bannerNext.setText(next);
             bannerNext.setVisibility(next.isEmpty() ? View.GONE : View.VISIBLE);
         } else {
@@ -1620,6 +1641,48 @@ public class LiveTvActivity extends Activity {
         return out;
     }
 
+    /**
+     * One Freeview channel's now and next from the guide file ({at, channels: {id: [[start in seconds, title], ...]}}),
+     * shaped like a channel for the tiles, banner and corner; null when the guide is missing, too old or has nothing on.
+     */
+    static String[] guideOf(String json, String id, String name, int num, long time) {
+        try {
+            JSONObject g = new JSONObject(json);
+            long made = parseTime(g.optString("at", ""));
+            JSONObject chans = g.optJSONObject("channels");
+            JSONArray l = chans == null ? null : chans.optJSONArray(id);
+            if (made <= 0 || Math.abs(time - made) >= GUIDE_FOR || l == null) return null;
+            String now = null, next = null, nextAt = null;
+            for (int i = 0; i < l.length(); i++) {
+                JSONArray x = l.optJSONArray(i);
+                if (x == null || x.length() < 2 || !(x.opt(0) instanceof Number) || x.optString(1, "").isEmpty()) continue;
+                long start = x.getLong(0) * 1000;
+                String title = x.getString(1).length() > 120 ? x.getString(1).substring(0, 120) : x.getString(1);
+                if (start <= time) {
+                    now = title;
+                    next = nextAt = null;
+                } else if (now != null && next == null) {
+                    next = title;
+                    nextAt = String.valueOf(start);
+                }
+            }
+            if (now == null) return null;
+            String[] c = new String[FIELDS];
+            c[ID] = "fv-" + id;
+            c[NAME] = name;
+            c[FROM] = "Freeview " + num;
+            c[YT] = "";
+            c[GROUP] = "freeview";
+            c[COLOUR] = "#FFFFFF";
+            c[NOW] = now;
+            c[NEXT] = next;
+            c[NEXT_AT] = nextAt;
+            return c;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     /** One Freeview channel: opens in the Freeview app, else the broadcaster's own app that has it, else waits for the app. */
     static Entry freeviewEntry(Object[] f, List<String[]> nzApps) {
         String[] app = null;
@@ -1813,6 +1876,18 @@ public class LiveTvActivity extends Activity {
                 }
             } catch (Exception e) {
                 AppLog.w("live tv now: " + e.getMessage());
+            }
+            if (nz()) {
+                try {
+                    String json = Http.get(GUIDE_URL, "application/json", 512 * 1024);
+                    JSONObject g = new JSONObject(json);
+                    if (g.has("channels") && parseTime(g.optString("at", "")) > 0 && !json.equals(prefs(app).getString("freeview", ""))) {
+                        prefs(app).edit().putString("freeview", json).apply();
+                        changed = true;
+                    }
+                } catch (Exception e) {
+                    AppLog.w("live tv freeview guide: " + e.getMessage());
+                }
             }
             if (changed) handler.post(then);
         }, "beyond-live-list").start();

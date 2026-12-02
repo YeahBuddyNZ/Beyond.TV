@@ -2,6 +2,15 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "freeview-guide",
+      "date": "2026-12-02",
+      "en": ["Freeview, now and next", "Every Freeview channel on Live TV says what's on now and what's up next"],
+      "pt": ["Freeview, agora e a seguir", "Cada canal Freeview no Live TV mostra o que está passando e o que vem a seguir"],
+      "es": ["Freeview, ahora y a continuación", "Cada canal de Freeview en Live TV dice qué dan ahora y qué viene después"],
+      "de": ["Freeview, jetzt und danach", "Jeder Freeview-Sender in Live TV zeigt, was gerade läuft und was danach kommt"],
+      "ru": ["Freeview: сейчас и далее", "Каждый канал Freeview в Live TV показывает, что идёт сейчас и что будет дальше"]
+    },
+    {
       "id": "freeview",
       "date": "2026-12-02",
       "en": ["Freeview, no aerial needed", "TVNZ 1, TVNZ 2, Three and the rest are on Live TV at their own numbers. Press 1 for TVNZ 1"],
