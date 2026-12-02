@@ -589,7 +589,9 @@ final class German {
             case "On your TV": return "Auf deinem Fernseher";
             case "Your aerial": return "Deine Antenne";
             case "Featured": return "Empfohlen";
-            case "Weather, space and music": return "Wetter, Weltraum und Musik";
+            case "World sport": return "Sport aus aller Welt";
+            case "Nature, space and documentaries": return "Natur, Weltraum und Dokus";
+            case "Live around the world": return "Live aus aller Welt";
             case "For kids": return "Für Kinder";
             case "World news, free": return "Weltnachrichten, kostenlos";
             case "More free channels": return "Mehr kostenlose Sender";

@@ -97,10 +97,14 @@ check('favourites in pinned order, only what is on air', L.favourites(L.NEWS, ['
 
 // Rows: every channel lands in one, and a channel with no group is news
 var total = 0;
-['featured', 'news', 'more', 'kids'].forEach(function (g) { total += L.inGroup(L.NEWS, g).length; });
+['featured', 'news', 'sport', 'nature', 'world', 'music', 'more', 'kids'].forEach(function (g) { total += L.inGroup(L.NEWS, g).length; });
 check('every channel in one row', total === L.NEWS.length);
 check('featured row has channels', L.inGroup(L.NEWS, 'featured').length >= 4);
 check('kids row has channels', L.inGroup(L.NEWS, 'kids').length >= 1);
+// Worldwide picks (ADR 0088): every row has channels, and the kids' row has plenty
+['nature', 'world', 'music'].forEach(function (g) { check(g + ' row has channels', L.inGroup(L.NEWS, g).length >= 2); });
+check('kids row has plenty', L.inGroup(L.NEWS, 'kids').length >= 10);
+check('nothing lands in news by mistake', L.NEWS.every(function (c) { return L.GROUPS.indexOf(c.group) >= 0; }));
 check('no group is news', L.inGroup([{name: 'x', youtube: 'UCabcdefghijklmnopqrstuv'}], 'news').length === 1);
 check('every channel has a logo on the site', L.NEWS.every(function (c) { return fs.existsSync(path.join(__dirname, '..', 'docs', 'live', 'logos', c.id + '.jpg')); }));
 
@@ -144,7 +148,8 @@ check('then the NZ mixes', line[4].key === 'nz-music' && line[4].kind === 'chann
 check('the other apps last', line.slice(-3).map(function (e) { return e.key; }).join() === 'plex,skysportnow,neon');
 check('kids channels are on it', line.some(function (e) { return e.key === 'pbs-kids'; }));
 var kidLine = L.lineup(onAirNow, lineRows, null, true);
-check('a kid gets the NZ apps and the kids channels', kidLine.map(function (e) { return e.key; }).join() === 'freeview,tvnz,threenow,pbs-kids');
+var kidsKeys = L.inGroup(onAirNow, 'kids').map(function (c) { return c.id; }).join();
+check('a kid gets the NZ apps and the kids channels', kidLine.map(function (e) { return e.key; }).join() === 'freeview,tvnz,threenow,' + kidsKeys);
 
 // Freeview over the internet (ADR 0085): its channels at their own numbers, then the rest from 40
 var fvLine = L.lineup(onAirNow, lineRows, {id: 'tv', title: 'Live TV'}, false, true);
@@ -163,7 +168,7 @@ check('and one only Freeview has waits for the app', maori.app === null && maori
 check('nothing installed: every Freeview channel still on, helping get the app',
   L.lineup([], L.sources([]), null, false, true).filter(function (e) { return e.kind === 'freeview' && !e.app; }).length === L.FREEVIEW.length);
 var kidFv = L.lineup(onAirNow, lineRows, null, true, true);
-check('a kid gets Freeview too', kidFv[0].key === 'fv-tvnz-1' && kidFv[kidFv.length - 1].key === 'pbs-kids');
+check('a kid gets Freeview too', kidFv[0].key === 'fv-tvnz-1' && kidFv[kidFv.length - 1].key === L.inGroup(onAirNow, 'kids').pop().id);
 check('outside NZ, no Freeview', !line.some(function (e) { return e.kind === 'freeview'; }));
 check('Sky Go is a paid extra', L.sources([{id: 'nz.co.skygo', title: 'Sky Go'}]).paid[0].key === 'skygo'
   && L.sources([{id: 'nz.co.sky.sportnow', title: 'Sky Sport Now'}]).paid[0].key === 'skysportnow');

@@ -2,6 +2,15 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "world-channels",
+      "date": "2026-12-02",
+      "en": ["Free channels from around the world", "Bluey, Peppa Pig, nature, space, sport and music are on Live TV, free"],
+      "pt": ["Canais grátis do mundo todo", "Bluey, Peppa Pig, natureza, espaço, esporte e música estão na TV ao vivo, grátis"],
+      "es": ["Canales gratis de todo el mundo", "Bluey, Peppa Pig, naturaleza, espacio, deporte y música están en Live TV, gratis"],
+      "de": ["Kostenlose Sender aus aller Welt", "Bluey, Peppa Wutz, Natur, Weltraum, Sport und Musik gibt es jetzt kostenlos in Live TV"],
+      "ru": ["Бесплатные каналы со всего мира", "Bluey, Свинка Пеппа, природа, космос, спорт и музыка теперь бесплатно в Live TV"]
+    },
+    {
       "id": "freeview-guide",
       "date": "2026-12-02",
       "en": ["Freeview, now and next", "Every Freeview channel on Live TV says what's on now and what's up next"],

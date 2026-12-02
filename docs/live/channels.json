@@ -1,5 +1,5 @@
 {
-  "about": "Free channels Beyond TV plays. A channel with \"youtube\" is that channel's own official 24/7 YouTube live stream; a channel with \"mix\" is ours, made of the latest uploads of those official YouTube channels (ADR 0065). group: nz, featured, news, more or kids (kids profiles see kids only). Read by web/livetv.js and LiveTvActivity.java; edit here to add or drop one without an app update. tools/live_now.py writes now.json (the live video and logo of each, and each mix's videos) when the website builds.",
+  "about": "Free channels Beyond TV plays. A channel with \"youtube\" is that channel's own official 24/7 YouTube live stream; a channel with \"mix\" is ours, made of the latest uploads of those official YouTube channels (ADR 0065). group: nz, featured, news, sport, nature, world, music, more or kids (kids profiles see kids only). Read by web/livetv.js and LiveTvActivity.java; edit here to add or drop one without an app update. tools/live_now.py writes now.json (the live video and logo of each, and each mix's videos) when the website builds.",
   "channels": [
     {
       "id": "nz-news",
@@ -203,6 +203,155 @@
       "colour": "#CFDCE4"
     },
     {
+      "id": "cbs-news",
+      "name": "CBS News 24/7",
+      "from": "USA",
+      "youtube": "UC8p1vwvWtl6T73JiExfWs1g",
+      "group": "news",
+      "colour": "#FFFFFF"
+    },
+    {
+      "id": "cbc-news",
+      "name": "CBC News",
+      "from": "Canada",
+      "youtube": "UCuFFtHWoLl5fauMMD5Ww2jA",
+      "group": "news",
+      "colour": "#D52B1E"
+    },
+    {
+      "id": "talktv",
+      "name": "TalkTV",
+      "from": "UK",
+      "youtube": "UCm0yTweyAa0PwEIp0l3N_gA",
+      "group": "news",
+      "colour": "#FFFFFF"
+    },
+    {
+      "id": "world-sport",
+      "name": "World Sport",
+      "from": "F1, NBA, rugby, cricket and more",
+      "mix": [
+        "UCB_qr75-ydFVKSF9Dmo6izg",
+        "UCWJ2lWNubArHWmf3FIHbfcQ",
+        "UCE28rwYoaV7jvU6GVzdu_GQ",
+        "UCt2JXOLNxqry7B_4rRZME3Q",
+        "UCTl3QQTvqHFjurroKxexy2Q",
+        "UCpcTrCXblq78GZrTUTLWeBw",
+        "UCblfuW_4rakIf2h6aqANefA"
+      ],
+      "group": "sport",
+      "colour": "#C2362B"
+    },
+    {
+      "id": "nasa",
+      "name": "NASA",
+      "from": "Space station, live",
+      "youtube": "UCLA_DiR1FfKNvjuUpBHmylQ",
+      "group": "nature",
+      "colour": "#FFFFFF"
+    },
+    {
+      "id": "sen",
+      "name": "Sen",
+      "from": "Earth from space, in 4K",
+      "youtube": "UCkvW_7kp9LJrztmgA4q4bJQ",
+      "group": "nature",
+      "colour": "#000000"
+    },
+    {
+      "id": "explore",
+      "name": "Explore Nature Cams",
+      "from": "Bears, eagles and more",
+      "youtube": "UC-2KSeUU5SMCX6XLRD-AEvw",
+      "group": "nature",
+      "colour": "#2F7D6D"
+    },
+    {
+      "id": "monterey",
+      "name": "Monterey Bay Aquarium",
+      "from": "Jellies and sea otters",
+      "youtube": "UCnM5iMGiKsZg-iOlIO2ZkdQ",
+      "group": "nature",
+      "colour": "#FFFFFF"
+    },
+    {
+      "id": "cornell-birds",
+      "name": "Cornell Bird Cams",
+      "from": "Birds, live",
+      "youtube": "UCZXZQxS3d6NpR-eH_gdDwYA",
+      "group": "nature",
+      "colour": "#FFFFFF"
+    },
+    {
+      "id": "natgeo",
+      "name": "National Geographic",
+      "from": "USA",
+      "youtube": "UCpVm7bg6pXKo1Pr6k5kxG9A",
+      "group": "nature",
+      "colour": "#FFCC00"
+    },
+    {
+      "id": "animal-planet",
+      "name": "Animal Planet",
+      "from": "Animals",
+      "youtube": "UCkEBDbzLyH-LbB2FgMoSMaQ",
+      "group": "nature",
+      "colour": "#FFFFFF"
+    },
+    {
+      "id": "documentaries",
+      "name": "Documentaries",
+      "from": "DW, BBC Earth and more",
+      "mix": [
+        "UCW39zufHfsuGgpLviKh297Q",
+        "UCwmZiChSryoWQCZMIQezgTg",
+        "UCijcd0GR0fkxCAZwkiuWqtQ",
+        "UCYm9MWccmz9n2yyMx9vRrXg"
+      ],
+      "group": "nature",
+      "colour": "#2C2458"
+    },
+    {
+      "id": "earthcam",
+      "name": "EarthCam",
+      "from": "Cities, live",
+      "youtube": "UC6qrG3W8SMK0jior2olka3g",
+      "group": "world",
+      "colour": "#FFFFFF"
+    },
+    {
+      "id": "virtual-railfan",
+      "name": "Virtual Railfan",
+      "from": "Trains, live",
+      "youtube": "UCOIkT9bq-1N2BvrsBjhNlag",
+      "group": "world",
+      "colour": "#FFFFFF"
+    },
+    {
+      "id": "lofi",
+      "name": "Lofi Girl",
+      "from": "Beats to relax to",
+      "youtube": "UCSJ4gkVC6NrvII8umztf0Ow",
+      "group": "music",
+      "colour": "#FFFFFF"
+    },
+    {
+      "id": "chillhop",
+      "name": "Chillhop Radio",
+      "from": "Jazzy beats",
+      "youtube": "UCOxqgCwgOqC2lMqC5PYz_Dg",
+      "group": "music",
+      "colour": "#FFFFFF"
+    },
+    {
+      "id": "cafe-music",
+      "name": "Cafe Music",
+      "from": "Cosy jazz",
+      "youtube": "UCJhjE7wbdYAae1G25m0tHAA",
+      "group": "music",
+      "colour": "#FFFFFF"
+    },
+    {
       "id": "fox-weather",
       "name": "FOX Weather",
       "from": "USA",
@@ -211,26 +360,122 @@
       "colour": "#FFFFFF"
     },
     {
-      "id": "nasa",
-      "name": "NASA",
-      "from": "Space station",
-      "youtube": "UCLA_DiR1FfKNvjuUpBHmylQ",
-      "group": "more",
-      "colour": "#FFFFFF"
-    },
-    {
-      "id": "lofi",
-      "name": "Lofi Girl",
-      "from": "Music",
-      "youtube": "UCSJ4gkVC6NrvII8umztf0Ow",
-      "group": "more",
-      "colour": "#FFFFFF"
-    },
-    {
       "id": "pbs-kids",
       "name": "PBS KIDS",
       "from": "Kids",
       "youtube": "UCrNnk0wFBnCS1awGjq_ijGQ",
+      "group": "kids",
+      "colour": "#FFFFFF"
+    },
+    {
+      "id": "bluey",
+      "name": "Bluey",
+      "from": "Australia",
+      "youtube": "UCVzLLZkDuFGAE2BGdBuBNBg",
+      "group": "kids",
+      "colour": "#88CAF0"
+    },
+    {
+      "id": "peppa",
+      "name": "Peppa Pig",
+      "from": "UK",
+      "youtube": "UCAOtE1V7Ots4DjM8JLlrYgg",
+      "group": "kids",
+      "colour": "#FFFFFF"
+    },
+    {
+      "id": "paw-patrol",
+      "name": "PAW Patrol",
+      "from": "Rescue pups",
+      "youtube": "UCSVSJ1OCSv5ClFgKFTHIDew",
+      "group": "kids",
+      "colour": "#FFFFFF"
+    },
+    {
+      "id": "sesame",
+      "name": "Sesame Street",
+      "from": "USA",
+      "youtube": "UCoookXUzPciGrEZEXmh4Jjg",
+      "group": "kids",
+      "colour": "#FFFFFF"
+    },
+    {
+      "id": "numberblocks",
+      "name": "Numberblocks",
+      "from": "Counting fun",
+      "youtube": "UCPlwvN0w4qFSP1FllALB92w",
+      "group": "kids",
+      "colour": "#FFFFFF"
+    },
+    {
+      "id": "hey-duggee",
+      "name": "Hey Duggee",
+      "from": "UK",
+      "youtube": "UCj_mFUb-47d9QNiJ5556LjQ",
+      "group": "kids",
+      "colour": "#FFFFFF"
+    },
+    {
+      "id": "wiggles",
+      "name": "The Wiggles",
+      "from": "Australia",
+      "youtube": "UC5vVe2R4ucoMzJP53o38Yaw",
+      "group": "kids",
+      "colour": "#FFFFFF"
+    },
+    {
+      "id": "pocoyo",
+      "name": "Pocoyo",
+      "from": "Cartoons",
+      "youtube": "UCdknlZNiH-2VWrvjXkx9dJA",
+      "group": "kids",
+      "colour": "#FFFFFF"
+    },
+    {
+      "id": "masha",
+      "name": "Masha and the Bear",
+      "from": "Cartoons",
+      "youtube": "UCu59yAFE8fM0sVNTipR4edw",
+      "group": "kids",
+      "colour": "#FFFFFF"
+    },
+    {
+      "id": "teletubbies",
+      "name": "Teletubbies",
+      "from": "Little ones",
+      "youtube": "UCOk55dAgB8VnMlhaTEMeX5A",
+      "group": "kids",
+      "colour": "#FFFFFF"
+    },
+    {
+      "id": "super-simple",
+      "name": "Super Simple Songs",
+      "from": "Songs",
+      "youtube": "UCLsooMJoIpl_7ux2jvdPB-Q",
+      "group": "kids",
+      "colour": "#FFFFFF"
+    },
+    {
+      "id": "pinkfong",
+      "name": "Baby Shark",
+      "from": "Pinkfong songs",
+      "youtube": "UCcdwLMPsaU2ezNSJU1nFoBQ",
+      "group": "kids",
+      "colour": "#FFFFFF"
+    },
+    {
+      "id": "wb-kids",
+      "name": "WB Kids",
+      "from": "Tom and Jerry, Looney Tunes",
+      "youtube": "UC9trsD1jCTXXtN3xIOIU8gg",
+      "group": "kids",
+      "colour": "#FFFFFF"
+    },
+    {
+      "id": "mr-bean",
+      "name": "Mr Bean",
+      "from": "Comedy",
+      "youtube": "UCkAGrHCLFmlK3H2kd6isipg",
       "group": "kids",
       "colour": "#FFFFFF"
     }
