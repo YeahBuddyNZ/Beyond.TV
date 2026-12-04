@@ -79,7 +79,7 @@ public class WhoActivity extends Activity {
         SettingsGuard.open();
         SettingsActivity.unlock();
         // A way out the guard caught, or one from All Apps: the PIN lets it through, so open it again.
-        Intent i = THEN_TV_SETTINGS.equals(then) ? new Intent(Settings.ACTION_SETTINGS)
+        Intent i = THEN_TV_SETTINGS.equals(then) ? new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
                 : THEN_APP.equals(then) || THEN_GUARD.equals(then) ? appIntent(getIntent().getStringExtra(APP))
                 : new Intent().setComponent(new ComponentName(this, SettingsActivity.class));
         if (i == null) {

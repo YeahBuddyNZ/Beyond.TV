@@ -1192,7 +1192,8 @@ public class SettingsActivity extends Activity {
                 LinkActivity.open(c);
                 return;
             } else {
-                activity.startActivity(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                activity.startActivity(new Intent(Settings.ACTION_SETTINGS)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
             }
             for (Spring s : pop) s.snap(0);
             invalidate();
