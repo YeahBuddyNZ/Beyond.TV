@@ -70,7 +70,7 @@ public class WhoActivity extends Activity {
             return;
         }
         SettingsActivity.unlock();
-        Intent i = THEN_TV_SETTINGS.equals(then) ? new Intent(Settings.ACTION_SETTINGS)
+        Intent i = THEN_TV_SETTINGS.equals(then) ? new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
                 : new Intent().setComponent(new ComponentName(this, SettingsActivity.class));
         try {
             startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));

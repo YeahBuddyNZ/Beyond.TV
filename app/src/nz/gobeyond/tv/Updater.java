@@ -347,6 +347,9 @@ final class Updater {
                 android.net.Uri.parse("package:" + a.getPackageName()));
         if (page.resolveActivity(a.getPackageManager()) == null)
             page = new Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS);
+        // A fresh Settings task: without it some TVs (a Sony BRAVIA, 04/12/2026) bring back whatever Settings screen was
+        // open last, such as Developer options, instead of this page.
+        page.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         try {
             a.startActivity(page);
         } catch (Exception e) {
