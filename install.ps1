@@ -81,23 +81,70 @@ if (-not $Ip) {
         if ($a -notmatch '^[nN]') { $Ip = $found[0] }
     } elseif ($found.Count -gt 1) {
         Write-Host 'These could be your TV:'; $found | ForEach-Object { Write-Host "  $_" }
+    } else {
+        Write-Host "No TV answered with debugging on. Type its address anyway: the next step says what's wrong." -ForegroundColor DarkGray
     }
     while (-not $Ip) { $Ip = (Read-Host "Type the TV's IP address (like 192.168.1.50)").Trim() }
 }
-$Ip = $Ip -replace ':5555$', ''
-$T = "${Ip}:5555"
+# Newer TVs debug over Wi-Fi on a port of their own (Wireless debugging), so an address may come with one.
+if ($Ip -match ':') { $T = $Ip; $Ip = $Ip -replace ':\d+$', '' } else { $T = "${Ip}:5555" }
+
+# Android 11 and newer can debug over Wi-Fi with a pairing code instead of port 5555 (Wireless debugging).
+function Pair-Wireless {
+    Tv 'Settings > System > Developer options > turn on "Wireless debugging", open it, then "Pair device with pairing code".'
+    $p = (Read-Host "Type the IP address & port shown with the code (like ${Ip}:37123), or press Enter to skip").Trim()
+    if (-not $p) { return }
+    $c = (Read-Host 'Type the six-digit code').Trim()
+    if ((A pair $p $c) -match 'uccess') {
+        Write-Host 'Paired.'
+        Tv 'the Wireless debugging screen shows "IP address & port" (a different port from the pairing one).'
+        $n = (Read-Host "Type that IP address & port (like ${Ip}:41234)").Trim()
+        if ($n -match ':') { $script:T = $n }
+    } else {
+        Write-Host "That didn't pair. The code changes each time: open the pairing box again and we'll try once more."
+        $script:asked = $false
+    }
+}
+
+# Says once what's in the way, in words, each time that changes; adb's own messages tell the cases apart.
+function Explain($why) {
+    switch ($why) {
+        'unauthorized' {
+            Tv 'a box asks "Allow USB debugging?". Tick "Always allow from this computer", then OK.'
+            Write-Host '  (No box? Press a button on the remote: it can hide behind the screensaver. Still nothing:' -ForegroundColor DarkGray
+            Write-Host '  Developer options > Revoke USB debugging authorisations. The box comes up again by itself.)' -ForegroundColor DarkGray
+        }
+        'refused' {
+            Write-Host '  The TV is there, but its debugging door is shut.'
+            Tv 'Settings > System > Developer options > switch "USB debugging" off, then on again.'
+        }
+        'timeout' {
+            Write-Host "  Nothing answers at $Ip. Check the address on the TV (Settings > Network & Internet) and that"
+            Write-Host '  this computer is on the same network as the TV.'
+        }
+        'offline' { Write-Host '  The TV answered but went quiet. Waiting for it...' }
+        default   { Write-Host '  Still trying to reach the TV...' -ForegroundColor DarkGray }
+    }
+}
 
 Write-Host "Connecting to $T"
 [void](A start-server)
-$state = ''; $told = $false
+$state = ''; $last = ''; $refused = 0; $script:asked = $false
 for ($n = 0; $n -lt 90; $n++) {
-    [void](A connect $T)
+    $out = A connect $T
     $state = (A -s $T get-state).Trim()
     if ($state -eq 'device') { break }
-    if (-not $told) {
-        Tv 'a box asks "Allow USB debugging?". Tick "Always allow from this computer", then OK.'
-        Write-Host "  (No box? Check USB debugging is on and the TV is on the same Wi-Fi. Waiting up to 3 minutes.)" -ForegroundColor DarkGray
-        $told = $true
+    $all = "$out $state"
+    $why = if ($all -match 'nauthori') { 'unauthorized' } elseif ($all -match 'efused') { 'refused' } `
+        elseif ($all -match 'timed out|imeout|unreachable|No route') { 'timeout' } elseif ($all -match 'offline') { 'offline' } else { 'other' }
+    if ($why -ne $last) { Explain $why; $last = $why }
+    if ($why -eq 'refused') { $refused++ } else { $refused = 0 }
+    # Shut for 20 seconds after switching debugging off and on: likely a TV that only debugs over Wi-Fi.
+    if ($refused -ge 10 -and -not $script:asked) {
+        $script:asked = $true
+        Write-Host "  Newer TVs open a different door. Let's try that."
+        Pair-Wireless
+        $last = ''; $refused = 0
     }
     Start-Sleep -Seconds 2
 }

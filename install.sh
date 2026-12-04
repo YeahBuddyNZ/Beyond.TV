@@ -100,11 +100,13 @@ if [ -z "$IP" ]; then
     case "$a" in n*|N*) ;; *) IP="$found" ;; esac
   elif [ "$count" -gt 1 ]; then
     say "These could be your TV:"; printf '%s\n' "$found" | sed 's/^/  /'
+  else
+    say "${D}No TV answered with debugging on. Type its address anyway: the next step says what's wrong.${N}"
   fi
   while [ -z "$IP" ]; do IP="$(ask "Type the TV's IP address (like 192.168.1.50):")"; done
 fi
-IP="${IP%:5555}"
-T="$IP:5555"
+# Newer TVs debug over Wi-Fi on a port of their own (Wireless debugging), so an address may come with one.
+case "$IP" in *:*) T="$IP"; IP="${IP%:*}" ;; *) T="$IP:5555" ;; esac
 
 say "Connecting to $T"
 # On a Mac, Local Network privacy blocks an adb server that adb starts in the background ("No route to host"),
@@ -116,16 +118,73 @@ if [ "$(uname -s)" = Darwin ]; then
 else
   adb_ start-server >/dev/null 2>&1 || true
 fi
+# Android 11 and newer can debug over Wi-Fi with a pairing code instead of port 5555 (Wireless debugging).
+pair_wireless() {
+  local p c n
+  tv "Settings → System → Developer options → turn on ${B}Wireless debugging${N}, open it, then ${B}Pair device with pairing code${N}."
+  p="$(ask "Type the IP address & port shown with the code (like $IP:37123), or press Enter to skip:")"
+  [ -n "$p" ] || return 0
+  c="$(ask "Type the six-digit code:")"
+  if adb_ pair "$p" "$c" 2>&1 | grep -qi "success"; then
+    say "Paired."
+    tv "the Wireless debugging screen shows ${B}IP address & port${N} (a different port from the pairing one)."
+    n="$(ask "Type that IP address & port (like $IP:41234):")"
+    case "$n" in *:*) T="$n" ;; esac
+  else
+    say "That didn't pair. The code changes each time: open the pairing box again and we'll try once more."
+    asked=no
+  fi
+}
+
+# Says once what's in the way, in words, each time that changes; adb's own messages tell the cases apart.
+explain() {
+  case "$1" in
+    unauthorized)
+      tv "a box asks ${B}Allow USB debugging?${N} Tick ${B}Always allow from this computer${N}, then OK."
+      say "  ${D}(No box? Press a button on the remote: it can hide behind the screensaver. Still nothing:"
+      say "  Developer options → Revoke USB debugging authorisations. The box comes up again by itself.)${N}" ;;
+    refused)
+      say "  The TV is there, but its debugging door is shut."
+      tv "Settings → System → Developer options → switch ${B}USB debugging${N} off, then on again." ;;
+    noroute)
+      say "  This computer isn't allowed to reach the TV."
+      if [ "$(uname -s)" = Darwin ]; then
+        say "  On a Mac: System Settings → Privacy & Security → Local Network → turn on your terminal app, then run this again."
+      fi ;;
+    timeout)
+      say "  Nothing answers at $IP. Check the address on the TV (Settings → Network & Internet) and that"
+      say "  this computer is on the same network as the TV." ;;
+    offline)
+      say "  The TV answered but went quiet. Waiting for it…" ;;
+    *)
+      say "  ${D}Still trying to reach the TV…${N}" ;;
+  esac
+}
+
 state=""
-told=no
+last=""
+refused=0
+asked=no
 for _ in $(seq 1 90); do
-  adb_ connect "$T" >/dev/null 2>&1 || true
-  state="$(adb_ -s "$T" get-state 2>/dev/null || true)"
+  out="$(adb_ connect "$T" 2>&1 || true)"
+  state="$(adb_ -s "$T" get-state 2>&1 || true)"
   [ "$state" = "device" ] && break
-  if [ "$told" = no ]; then
-    tv "a box asks ${B}Allow USB debugging?${N} Tick ${B}Always allow from this computer${N}, then OK."
-    say "  ${D}(No box? Check USB debugging is on and the TV is on the same Wi-Fi. Waiting up to 3 minutes.)${N}"
-    told=yes
+  case "$out $state" in
+    *nauthori*) why=unauthorized ;;
+    *efused*) why=refused ;;
+    *"No route"*|*"not permitted"*) why=noroute ;;
+    *"timed out"*|*imeout*|*"unreachable"*) why=timeout ;;
+    *offline*) why=offline ;;
+    *) why=other ;;
+  esac
+  [ "$why" = "$last" ] || { explain "$why"; last="$why"; }
+  if [ "$why" = refused ]; then refused=$((refused + 1)); else refused=0; fi
+  # Shut for 20 seconds after switching debugging off and on: likely a TV that only debugs over Wi-Fi.
+  if [ "$refused" -ge 10 ] && [ "$asked" = no ]; then
+    asked=yes
+    say "  Newer TVs open a different door. Let's try that."
+    pair_wireless
+    last=""; refused=0
   fi
   sleep 2
 done
