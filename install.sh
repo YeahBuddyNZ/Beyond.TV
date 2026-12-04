@@ -191,8 +191,8 @@ for _ in $(seq 1 90); do
     *offline*) why=offline ;;
     *) why=other ;;
   esac
-  # A Wireless debugging port changes when it's switched off and on: the TV announces the new one over mDNS.
-  if [ "$why" = refused ] && [ "${T##*:}" != 5555 ]; then
+  # A TV on Wireless debugging announces its port over mDNS (it changes when switched off and on), so use that.
+  if [ "$why" = refused ]; then
     n="$(adb_ mdns services 2>/dev/null | awk -v ip="$IP" '/_adb-tls-connect/ { for (i = 1; i <= NF; i++) if (index($i, ip ":") == 1) print $i }' | head -1)"
     if [ -n "$n" ] && [ "$n" != "$T" ]; then T="$n"; say "  The TV moved to $T. Trying that."; last=""; refused=0; continue; fi
   fi
