@@ -129,9 +129,17 @@ pair_wireless() {
   c="$(ask "Type the six-digit code:")"
   if adb_ pair "$p" "$c" 2>&1 | grep -qi "success"; then
     say "Paired."
-    tv "the Wireless debugging screen shows ${B}IP address & port${N} (a different port from the pairing one)."
-    n="$(ask "Type that IP address & port (like $IP:41234):")"
-    case "$n" in *:*) T="$n" ;; esac
+    # The TV announces the port it debugs on over mDNS; asking for it saves a mistyped or stale port.
+    sleep 2
+    n="$(adb_ mdns services 2>/dev/null | awk -v ip="$IP" '/_adb-tls-connect/ { for (i = 1; i <= NF; i++) if (index($i, ip ":") == 1) print $i }' | head -1)"
+    if [ -n "$n" ]; then
+      T="$n"; say "The TV is on $T."
+    else
+      tv "the Wireless debugging screen shows ${B}IP address & port${N}: not the pairing box, its port is different."
+      n="$(ask "Type that IP address & port (like $IP:41234):")"
+      while [ "$n" = "$p" ]; do n="$(ask "That's the pairing port. Type the one on the Wireless debugging screen itself:")"; done
+      case "$n" in *:*) T="$n" ;; esac
+    fi
   else
     say "That didn't pair. The code changes each time: open the pairing box again and we'll try once more."
     asked=no
@@ -183,6 +191,11 @@ for _ in $(seq 1 90); do
     *offline*) why=offline ;;
     *) why=other ;;
   esac
+  # A Wireless debugging port changes when it's switched off and on: the TV announces the new one over mDNS.
+  if [ "$why" = refused ] && [ "${T##*:}" != 5555 ]; then
+    n="$(adb_ mdns services 2>/dev/null | awk -v ip="$IP" '/_adb-tls-connect/ { for (i = 1; i <= NF; i++) if (index($i, ip ":") == 1) print $i }' | head -1)"
+    if [ -n "$n" ] && [ "$n" != "$T" ]; then T="$n"; say "  The TV moved to $T. Trying that."; last=""; refused=0; continue; fi
+  fi
   [ "$why" = "$last" ] || { explain "$why"; last="$why"; }
   if [ "$why" = refused ]; then refused=$((refused + 1)); else refused=0; fi
   # Shut for 20 seconds after switching debugging off and on: likely a TV that only debugs over Wi-Fi.
