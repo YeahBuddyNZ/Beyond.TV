@@ -104,3 +104,4 @@ Each file is one decision: what we chose, why, and what it rules out. Short, pla
 | [0094](0094-google-play-build.md) | A Google Play build: `build.sh --play` makes the bundle (no updater, no Remote Buttons app, API 34), one signing key for both, and Report this answer in Ask Beyond |
 | [0095](0095-kids-accounts-on-the-tv.md) | Kids' accounts set up on the TV: each kid's apps, Live TV, screen time and bedtime on one page behind the grown-up PIN |
 | [0096](0096-installer-says-why-and-pairs-over-wifi.md) | The installer says why it can't reach the TV, and pairs over Wi-Fi (Wireless debugging) when port 5555 is shut |
+| [0097](0097-installer-opens-5555-for-wireless-debugging-tvs.md) | The installer opens port 5555 (`adb tcpip`) on TVs reached over Wireless debugging, so the switch works; it closes again when the TV restarts |

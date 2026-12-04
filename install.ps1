@@ -170,6 +170,18 @@ if ($state -ne 'device') {
     Oops "Couldn't reach the TV at $Ip. Check the address, that USB debugging is on, and that both are on the same Wi-Fi, then run this again."
 }
 
+# Beyond TV switches the home screen through the TV's own ADB on 127.0.0.1:5555. A TV reached over Wireless
+# debugging keeps 5555 shut, so it's opened here (until the TV restarts) and the rest goes through it.
+if ($T -notmatch ':5555$') {
+    [void](A -s $T tcpip 5555)
+    Start-Sleep -Seconds 3
+    for ($k = 0; $k -lt 10; $k++) {
+        [void](A connect "${Ip}:5555")
+        if ((A -s "${Ip}:5555" get-state).Trim() -eq 'device') { $T = "${Ip}:5555"; break }
+        Start-Sleep -Seconds 2
+    }
+}
+
 function Prop($p) { (A -s $T shell getprop $p).Trim() }
 $brandName = Prop ro.product.brand
 $sdk = Prop ro.build.version.sdk

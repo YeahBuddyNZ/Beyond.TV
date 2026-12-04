@@ -213,6 +213,18 @@ if [ "$state" != "device" ]; then
   oops "Couldn't reach the TV at $IP. Check the address, that USB debugging is on, and that both are on the same Wi-Fi, then run this again."
 fi
 
+# Beyond™ TV switches the home screen through the TV's own ADB on 127.0.0.1:5555. A TV reached over Wireless
+# debugging keeps 5555 shut, so it's opened here (until the TV restarts) and the rest goes through it.
+if [ "${T##*:}" != 5555 ]; then
+  adb_ -s "$T" tcpip 5555 >/dev/null 2>&1 || true
+  sleep 3
+  for _ in $(seq 1 10); do
+    adb_ connect "$IP:5555" >/dev/null 2>&1 || true
+    [ "$(adb_ -s "$IP:5555" get-state 2>/dev/null || true)" = device ] && { T="$IP:5555"; break; }
+    sleep 2
+  done
+fi
+
 prop() { adb_ -s "$T" shell getprop "$1" 2>/dev/null | tr -d '\r'; }
 brand="$(prop ro.product.brand)"; model="$(prop ro.product.model)"; sdk="$(prop ro.build.version.sdk)"
 say "Found ${B}$brand $model${N} (Android $(prop ro.build.version.release))"
