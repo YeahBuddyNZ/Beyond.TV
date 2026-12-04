@@ -46,10 +46,12 @@ try { $Listener.Start() } catch { Oops "Couldn't start. Close anything using por
 
 Step '2. On the TV'
 Write-Host 'If Windows asks whether to allow PowerShell on the network, choose Allow (private networks).'
-Tv 'press Smart Hub, then the red A button (or Samsung Account in the menu).'
-Tv 'sign in as develop. If it asks for a password: sso1029dev!'
-Tv "hold OK on any app, choose IP Setting and type $Ip"
+Tv 'press MENU, then Smart Hub, Samsung Account, Log In.'
+Tv 'type develop, leave the password empty (or 000000) and sign in.'
+Tv 'press SMART HUB, open Apps, hold OK on any app for 5 seconds,'
+Tv "choose IP Setting and type $Ip"
 Tv 'hold OK again and choose Start User App Sync.'
+Write-Host 'Step by step, and what to do if a step does not work: https://gobeyond.nz/tv/older-samsung'
 Write-Host ''
 Write-Host 'Waiting for the TV. When Beyond TV shows up in Smart Hub, press Ctrl+C here.'
 

@@ -5,9 +5,9 @@
     python3 orsay/serve.py --ip 192.168.1.20   # when this computer has more than one address
 
 Build first (python3 orsay/build.py). Then, on the TV, once:
-  1. Menu > Smart Features > Samsung Account > Log In. Email: develop (some firmware also wants the password
-     sso1029dev!). Log in.
-  2. Open Smart Hub, go to Apps, pick any app and hold OK on the remote until a menu opens.
+  1. Menu > Smart Hub > Samsung Account > Log In (2013 F series: Smart Features). Email: develop, password empty
+     (or 000000; other years quote sso1029dev!). Log in.
+  2. Open Smart Hub, go to Apps, pick any app and hold OK on the remote for about 5 seconds until a menu opens.
   3. IP Setting: type this computer's address (printed below).
   4. Same menu again: Start User App Sync. Beyond TV appears among the apps (a restart of the TV may be needed).
 Run it again with the new zip to update. On Linux, port 80 needs sudo; macOS and Windows allow it.
