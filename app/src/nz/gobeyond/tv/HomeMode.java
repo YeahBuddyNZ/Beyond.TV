@@ -583,6 +583,17 @@ final class HomeMode {
         return owners;
     }
 
+    /** The package of the TV's own home screen, for the settings lock (ADR 0098). Empty when not known. */
+    static String originalHomePackage(Context c) {
+        String home = originalHome(state(c));
+        return home.isEmpty() ? packageOf(GOOGLE_HOME) : packageOf(home);
+    }
+
+    /** Is Beyond TV the TV's home screen right now (not Original)? */
+    static boolean beyondMode(Context c) {
+        return FREE.equals(state(c).optString("mode"));
+    }
+
     /** The recorded home screen of the TV, as {@link #realHome}. */
     private static String originalHome(JSONObject s) {
         return realHome(s.optString("originalHome", ""));

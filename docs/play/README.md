@@ -123,6 +123,10 @@ app is a home screen for the household, set up by parents.
 - *Special use* (`ScreenTimeService`): "Parental controls. While a kid with a daily limit set by a grown-up is
   watching another app, it counts their minutes and shows the time-up card when the limit is reached. It runs only
   then." Video: a kid profile with a 1 minute limit, opening YouTube, the time-up card.
+- *Special use* (`SettingsGuard`, ADR 0098): "Parental controls. Once a grown-up sets a PIN, it notices when the TV's
+  settings or its original home screen come up and asks for the PIN over them, so kids can't change settings or leave
+  the family home screen. It runs only while a PIN is set and Beyond TV is the home screen." Video: the remote's
+  Settings button on the Family profile, the PIN over the TV's settings, Back going home.
 
 **Data safety:**
 
@@ -154,8 +158,11 @@ history, financial info, health info.
    Original turns them back on.
 3. **Draw over other apps.** Family messages and the screen time card show over other apps (`SYSTEM_ALERT_WINDOW`,
    granted through ADB). Say it's for messages from the family and screen time limits.
-4. **Foreground service videos.** Play rejects a foreground service declaration without a working video link.
-5. **New personal developer accounts** (made after 13/11/2023) must run a closed test with at least 12 testers for 14
+4. **Usage access.** The settings lock (ADR 0098) reads which app just came to the front (`PACKAGE_USAGE_STATS`,
+   granted through ADB) and nothing else; nothing leaves the TV. Say it's for parental controls: the grown-up PIN over
+   the TV's settings.
+5. **Foreground service videos.** Play rejects a foreground service declaration without a working video link.
+6. **New personal developer accounts** (made after 13/11/2023) must run a closed test with at least 12 testers for 14
    days before they can publish to production. An organisation account doesn't.
-6. **TV review is separate.** The Android TV form factor gets its own quality review (D-pad works everywhere, banner,
+7. **TV review is separate.** The Android TV form factor gets its own quality review (D-pad works everywhere, banner,
    landscape, no touchscreen needed). Beyond™ TV already meets these.

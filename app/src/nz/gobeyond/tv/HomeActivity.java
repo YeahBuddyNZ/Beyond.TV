@@ -117,6 +117,8 @@ public class HomeActivity extends Activity implements Family.Screen {
         // Off to an app (or a game): a kid with a screen time limit is counted from here (ADR 0060).
         ScreenTimeService.homeInFront = false;
         ScreenTimeService.start(this);
+        // Settings for grown-ups (ADR 0098): keeps watch for the remote's Settings button and the TV's other ways out.
+        SettingsGuard.start(this);
         handler.removeCallbacks(quiet);
         if (Family.screen == this) Family.screen = null;
         Family.onChange = null;

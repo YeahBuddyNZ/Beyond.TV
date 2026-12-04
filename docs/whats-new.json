@@ -2,6 +2,15 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "settings-for-grown-ups",
+      "date": "2026-12-04",
+      "en": ["Settings for grown-ups", "The TV's settings now need a grown-up PIN, even on Family"],
+      "pt": ["Configurações para adultos", "Com um PIN de adulto, as configurações da TV pedem o PIN, até na Família"],
+      "es": ["Ajustes para adultos", "Con un PIN de adulto, los ajustes de la TV lo piden, también en Familia"],
+      "de": ["Einstellungen für Erwachsene", "Mit einer Erwachsenen-PIN fragen die Einstellungen danach, auch bei Familie"],
+      "ru": ["Настройки для взрослых", "Если есть PIN взрослого, настройки ТВ спрашивают его, даже в профиле Семья"]
+    },
+    {
       "id": "any-nz-town",
       "date": "2026-12-04",
       "en": ["Any town in New Zealand", "Set up from your phone: type your town under the list if it isn't there, then pick it"],

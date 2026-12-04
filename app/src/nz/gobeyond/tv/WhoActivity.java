@@ -36,6 +36,8 @@ public class WhoActivity extends Activity {
     static final String THEN_MORE_TIME = "more-time";
     /** Straight to adding people: the end of Getting started, for a house with kids (SetupActivity, ADR 0078). */
     static final String THEN_PEOPLE = "people";
+    /** Settings for grown-ups (ADR 0098): the PIN over a way out SettingsGuard caught; THEN_APP opens one from All Apps. */
+    static final String THEN_GUARD = "guard", THEN_APP = "app", APP = "pkg";
 
     private FrameLayout root;
     private LinearLayout column;
@@ -51,9 +53,14 @@ public class WhoActivity extends Activity {
         root.addView(new FeedbackActivity.Backdrop(this), new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
         String then = getIntent().getStringExtra(THEN);
-        // Settings for a kid: the grown-up PIN, or with no PIN set, switching to a grown-up first.
-        if (then != null && !People.kid(this)) openThen();
+        if (THEN_GUARD.equals(then)) SettingsGuard.asking = true;
+        // Settings, once a grown-up PIN is set, for everybody (ADR 0098); for a kid with no PIN set, switching to a
+        // grown-up first. More screen time is always a kid's ask.
+        boolean ask = settings(then) ? SettingsGuard.locked(this) : People.kid(this);
+        if (then != null && !ask) openThen();
         else if (then != null && People.hasPin(this)) askPin(Ui.tr("PIN de adulto", "Grown-up PIN"), this::openThen);
+        // No PIN yet and a grown-up or Family watching: settings need one, so set it first, then open them.
+        else if (settings(then) && !People.kid(this)) setPin(this::openThen);
         else pick();
     }
 
@@ -69,14 +76,32 @@ public class WhoActivity extends Activity {
             manage();
             return;
         }
+        SettingsGuard.open();
         SettingsActivity.unlock();
+        // A way out the guard caught, or one from All Apps: the PIN lets it through, so open it again.
         Intent i = THEN_TV_SETTINGS.equals(then) ? new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                : THEN_APP.equals(then) || THEN_GUARD.equals(then) ? appIntent(getIntent().getStringExtra(APP))
                 : new Intent().setComponent(new ComponentName(this, SettingsActivity.class));
+        if (i == null) {
+            finish();
+            return;
+        }
         try {
             startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (Exception ignored) {
         }
         finish();
+    }
+
+    private static boolean settings(String then) {
+        return THEN_SETTINGS.equals(then) || THEN_TV_SETTINGS.equals(then) || THEN_GUARD.equals(then) || THEN_APP.equals(then);
+    }
+
+    /** The TV's way of opening an app: its TV entry, else its phone one. */
+    private Intent appIntent(String pkg) {
+        if (pkg == null) return null;
+        Intent i = getPackageManager().getLeanbackLaunchIntentForPackage(pkg);
+        return i != null ? i : getPackageManager().getLaunchIntentForPackage(pkg);
     }
 
     /** Clears the screen for the next step and returns the column to fill. */
@@ -341,14 +366,29 @@ public class WhoActivity extends Activity {
         else go.run();
     }
 
-    /** Runs then straight away for grown-ups (or with no PIN set), else after the PIN. */
+    /**
+     * Managing people and Beyond Family: with a PIN set, after it whoever is watching, Family included (ADR 0098, or a
+     * kid could make themselves a grown-up from Family); with none, straight away.
+     */
     private void guard(Runnable then) {
-        if (!People.kid(this) || !People.hasPin(this)) then.run();
-        else askPin(Ui.tr("PIN de adulto", "Grown-up PIN"), then);
+        if (!People.hasPin(this) || !SettingsGuard.locked(this)) then.run();
+        else askPin(Ui.tr("PIN de adulto", "Grown-up PIN"), () -> {
+            SettingsGuard.open();
+            then.run();
+        });
     }
 
     @Override public void onBackPressed() {
         People.asked(this);   // asked, and they kept whoever it was: don't ask again straight away
+        // No PIN for the TV's settings: home, not back to them (ADR 0098).
+        if (THEN_GUARD.equals(getIntent().getStringExtra(THEN))) {
+            try {
+                startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (Exception ignored) {
+            }
+            finish();
+            return;
+        }
         super.onBackPressed();
     }
 
@@ -752,12 +792,23 @@ public class WhoActivity extends Activity {
     }
 
     private void setPin() {
-        Runnable choose = () -> pinPage(Ui.tr("Novo PIN de adulto", "New grown-up PIN"),
-                Ui.tr("Quatro números que as crianças não sabem.", "Four numbers the kids don't know."), first -> {
+        setPin(this::manage);
+    }
+
+    /** Sets the grown-up PIN (twice; with one already, the current one first), then runs after. */
+    private void setPin(Runnable after) {
+        boolean first0 = !People.hasPin(this);
+        Runnable choose = () -> pinPage(first0 ? Ui.tr("Crie um PIN de adulto", "Set a grown-up PIN first", "Crea primero un PIN de adulto") : Ui.tr("Novo PIN de adulto", "New grown-up PIN"),
+                first0 ? Ui.tr("As configurações são só para adultos. Quatro números que as crianças não sabem.",
+                        "Settings are for grown-ups. Four numbers the kids don't know.",
+                        "Los ajustes son para adultos. Cuatro números que los niños no saben.")
+                        : Ui.tr("Quatro números que as crianças não sabem.", "Four numbers the kids don't know."), first -> {
                     handler.post(() -> pinPage(Ui.tr("Digite de novo", "Type it again"), null, again -> {
                         if (!again.equals(first)) return false;
                         People.setPin(this, first);
-                        manage();
+                        android.widget.Toast.makeText(this, Ui.tr("PIN salvo. As configurações agora pedem o PIN.", "PIN saved. Settings ask for it now.",
+                                "PIN guardado. Los ajustes ahora lo piden."), android.widget.Toast.LENGTH_LONG).show();
+                        after.run();
                         return true;
                     }, null));
                     return true;
@@ -890,6 +941,7 @@ public class WhoActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        if (THEN_GUARD.equals(getIntent().getStringExtra(THEN))) SettingsGuard.asking = false;
         stopAsking();
         handler.removeCallbacksAndMessages(null);
         super.onDestroy();
@@ -899,6 +951,20 @@ public class WhoActivity extends Activity {
         Intent i = new Intent(c, WhoActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         if (then != null) i.putExtra(THEN, then);
         c.startActivity(i);
+    }
+
+    /** The PIN, then this app: the TV's settings or its original home screen, opened from All Apps (ADR 0098). */
+    static void openApp(Context c, String pkg) {
+        open(c, THEN_APP, pkg);
+    }
+
+    /** The PIN over a way out SettingsGuard caught (pkg: the app that came up), then that app again. */
+    static void guardOver(Context c, String pkg) {
+        open(c, THEN_GUARD, pkg);
+    }
+
+    private static void open(Context c, String then, String pkg) {
+        c.startActivity(new Intent(c, WhoActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(THEN, then).putExtra(APP, pkg));
     }
 
     // MARK: - Faces and swatches

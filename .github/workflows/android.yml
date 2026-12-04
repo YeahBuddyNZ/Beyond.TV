@@ -47,7 +47,7 @@ jobs:
             app/src/nz/gobeyond/tv/LocalHttp.java tests/MusicTest.java
           java -cp out/music-test nz.gobeyond.tv.MusicTest
       - name: Family features
-        # Take turns at karaoke (ADR 0059), screen time (ADR 0060), the photo drop with its QR code (ADR 0061) the tidy-up alarm's days (ADR 0064) the warm notes on Who's watching (ADRs 0066, 0072) and when Our week shows (ADR 0077).
+        # Take turns at karaoke (ADR 0059), screen time (ADR 0060), the photo drop with its QR code (ADR 0061) the tidy-up alarm's days (ADR 0064) the warm notes on Who's watching (ADRs 0066, 0072) when Our week shows (ADR 0077) and which apps need the grown-up PIN (ADR 0098).
         run: |
           mkdir -p out/family-test
           javac -d out/family-test app/src/nz/gobeyond/tv/KaraokeTurns.java tests/KaraokeTurnsTest.java \
@@ -59,7 +59,8 @@ jobs:
             app/src/nz/gobeyond/tv/WeekRecap.java tests/WeekRecapTest.java \
             app/src/nz/gobeyond/tv/Festive.java tests/FestiveTest.java \
             app/src/nz/gobeyond/tv/Steady.java tests/SteadyTest.java \
-            app/src/nz/gobeyond/tv/SpeedCheck.java tests/SpeedCheckTest.java
+            app/src/nz/gobeyond/tv/SpeedCheck.java tests/SpeedCheckTest.java \
+            app/src/nz/gobeyond/tv/Lock.java tests/LockTest.java
           java -cp out/family-test nz.gobeyond.tv.KaraokeTurnsTest
           java -cp out/family-test nz.gobeyond.tv.ScreenTimeTest
           java -cp out/family-test nz.gobeyond.tv.PhotoDropTest
@@ -70,6 +71,7 @@ jobs:
           java -cp out/family-test nz.gobeyond.tv.FestiveTest
           java -cp out/family-test nz.gobeyond.tv.SteadyTest
           java -cp out/family-test nz.gobeyond.tv.SpeedCheckTest
+          java -cp out/family-test nz.gobeyond.tv.LockTest
           node tests/livetv.test.js
           node tests/warm.test.js
           node tests/festive.test.js

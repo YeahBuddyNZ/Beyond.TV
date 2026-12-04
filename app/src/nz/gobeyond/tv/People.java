@@ -246,6 +246,7 @@ final class People {
     static void use(Context c, String id) {
         sp(c).edit().putString("who", id).putLong("chosenAt", System.currentTimeMillis()).apply();
         Prefs.version++;
+        SettingsGuard.close();   // somebody new watching: settings lock again (ADR 0098)
     }
 
     /** They were asked and kept whoever it was. */
