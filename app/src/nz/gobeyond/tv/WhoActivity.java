@@ -361,8 +361,10 @@ public class WhoActivity extends Activity {
         };
         // A grown-up with their own PIN (ADR 0066): theirs, typed on the remote or allowed from their phone.
         if (!p.together() && !p.kid && !p.id.equals(now.id) && People.hasOwnPin(this, p)) askOwnPin(p, go);
-        // A kid moving to Family or a grown-up needs the PIN; anyone moving to a kid's profile doesn't.
-        else if (now.kid && !p.kid && People.hasPin(this)) askPin(Ui.tr("PIN de adulto", "Grown-up PIN"), go);
+        // A kid moving to Family or a grown-up needs the PIN; anyone moving to a kid's profile doesn't. Family needs it
+        // too unless a grown-up is the one moving, so a kid can't stay on Family when the TV comes on (ADR 0100).
+        else if (People.hasPin(this) && ((now.kid && !p.kid) || (p.together() && (now.kid || now.together()))))
+            askPin(Ui.tr("PIN de adulto", "Grown-up PIN"), go);
         else go.run();
     }
 

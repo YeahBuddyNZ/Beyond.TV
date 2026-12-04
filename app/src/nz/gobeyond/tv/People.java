@@ -247,6 +247,19 @@ final class People {
         sp(c).edit().putString("who", id).putLong("chosenAt", System.currentTimeMillis()).apply();
         Prefs.version++;
         SettingsGuard.close();   // somebody new watching: settings lock again (ADR 0098)
+        sp(c).edit().remove("familyLocked").apply();
+    }
+
+    /**
+     * The TV came on with Family watching and a PIN set (ADR 0100): until somebody is picked, the home screen keeps
+     * asking who's watching, so a kid can't just stay on Family.
+     */
+    static void lockFamily(Context c) {
+        if (hasPin(c) && current(c).together()) sp(c).edit().putBoolean("familyLocked", true).apply();
+    }
+
+    static boolean familyLocked(Context c) {
+        return sp(c).getBoolean("familyLocked", false) && hasPin(c) && current(c).together();
     }
 
     /** They were asked and kept whoever it was. */
@@ -321,14 +334,11 @@ final class People {
     }
 
     /**
-     * May the kid watching open this app? Until a grown-up picks their apps, anything (as before ADR 0095); after,
-     * only those. Grown-ups and Family may open anything.
+     * May the kid watching open this app? Only the apps on their home screen (ADR 0100, replacing ADR 0095's "anything
+     * until a grown-up picks"): the ones a grown-up picked, else the kids' apps. Grown-ups and Family may open anything.
      */
     static boolean mayOpen(Context c, String pkg) {
-        Person p = current(c);
-        if (!p.kid || p.together()) return true;
-        List<String> own = kidApps(c, p.id);
-        return own == null || own.contains(pkg);
+        return allowed(c, pkg);
     }
 
     /** Is this app on the kid's home screen: the ones a grown-up picked, else the kids' apps (a teen's, for a teen). */

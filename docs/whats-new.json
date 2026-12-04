@@ -2,6 +2,15 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "kids-only-their-apps",
+      "date": "2026-12-04",
+      "en": ["Only their own apps", "A kid can't open other apps by voice or casting now: the TV takes them back home"],
+      "pt": ["Só os apps deles", "Uma criança não abre outros apps por voz ou transmissão: a TV volta ao início"],
+      "es": ["Solo sus apps", "Un niño ya no abre otras apps por voz o transmisión: la TV vuelve al inicio"],
+      "de": ["Nur ihre eigenen Apps", "Kinder öffnen per Sprache oder Streamen keine anderen Apps mehr: zurück zum Start"],
+      "ru": ["Только свои приложения", "Ребёнок не откроет другие приложения голосом или трансляцией: ТВ вернётся на главный"]
+    },
+    {
       "id": "settings-for-grown-ups",
       "date": "2026-12-04",
       "en": ["Settings for grown-ups", "The TV's settings now need a grown-up PIN, even on Family"],
