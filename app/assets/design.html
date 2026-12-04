@@ -67,6 +67,12 @@
   select { width: 100%; min-height: 52px; border-radius: 14px; border: 2px solid rgba(255,255,255,.22); background: #0D0C18; color: #fff;
     font-size: 17px; padding: 0 12px; }
 
+  input.find { margin: 10px 0 0; min-height: 52px; border-color: rgba(255,255,255,.22); font-size: 17px; letter-spacing: 0;
+    text-align: left; padding: 0 14px; }
+  .found button { display: block; width: 100%; min-height: 48px; margin-top: 6px; border-radius: 14px; border: 0;
+    background: rgba(255,255,255,.08); color: #fff; font-size: 17px; text-align: left; padding: 0 14px; }
+  .found p { margin: 8px 2px 0; color: rgba(255,255,255,.6); font-size: 15px; }
+
   /* Kids: one card each, behind the grown-up PIN. */
   .kid { margin: 14px 0 0; padding: 16px; border-radius: 18px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); }
   .kid h3 { font-size: 19px; margin: 0 0 10px; }
@@ -116,6 +122,8 @@
     <h2>Your town</h2>
     <p class="small">For the weather and tonight's sky.</p>
     <select id="town" aria-label="Your town"></select>
+    <input id="townFind" type="text" class="find" autocomplete="off" placeholder="Not there? Type your town" aria-label="Search for your town">
+    <div id="townFound" class="found" role="list"></div>
 
     <h2>On the home screen</h2>
     <button class="switch" role="switch" data-k="weather">Weather<i></i></button>
@@ -279,6 +287,52 @@
   });
   $('town').onchange = draw;
 
+  // Not on the list: look the town up (only in the TV's own country) and add the one picked to the list.
+  var where = {}, findTimer = 0;
+  $('townFind').oninput = function () {
+    clearTimeout(findTimer);
+    var q = this.value.trim(), out = $('townFound');
+    if (q.length < 2) { out.innerHTML = ''; return; }
+    findTimer = setTimeout(function () {
+      fetch('https://geocoding-api.open-meteo.com/v1/search?count=8&format=json&language=en&name=' + encodeURIComponent(q)
+        + (/^[A-Z]{2}$/.test(s.country || '') ? '&countryCode=' + s.country : ''))
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          out.innerHTML = '';
+          var seen = {};
+          (j.results || []).forEach(function (p) {
+            var label = p.name + (p.admin1 && p.admin1 !== p.name ? ', ' + p.admin1 : '');
+            if (seen[label] || typeof p.latitude !== 'number') return;
+            seen[label] = 1;
+            var b = document.createElement('button');
+            b.type = 'button'; b.setAttribute('role', 'listitem'); b.textContent = label;
+            b.onclick = function () { pickTown(p.name, p.latitude, p.longitude); };
+            out.appendChild(b);
+          });
+          if (!out.children.length) {
+            var none = document.createElement('p');
+            none.textContent = 'No town by that name. Try another spelling or a town nearby.';
+            out.appendChild(none);
+          }
+        })
+        .catch(function () { out.innerHTML = '<p>Couldn\'t look that up. Check the phone\'s internet.</p>'; });
+    }, 350);
+  };
+
+  function pickTown(name, lat, lon) {
+    var t = $('town');
+    if (s.towns.indexOf(name) < 0) {
+      where[name] = [lat.toFixed(4), lon.toFixed(4)];
+      var have = false;
+      for (var i = 0; i < t.options.length; i++) if (t.options[i].value === name) have = true;
+      if (!have) { var o = document.createElement('option'); o.value = name; o.textContent = name; t.insertBefore(o, t.firstChild); }
+    }
+    t.value = name;
+    $('townFind').value = '';
+    $('townFound').innerHTML = '';
+    draw();
+  }
+
   // Kids (ADR 0099): nothing shows until the grown-up PIN is right; a TV with no PIN takes the one picked here.
   var kd = null, pin = '';
   var TIME = {0: 'No limit', 30: '30 min', 60: '1 hour', 90: '1½ hours', 120: '2 hours', 180: '3 hours'};
@@ -434,7 +488,9 @@
     if (['auto', 'light', 'dark'].indexOf(h.get('theme')) >= 0) s.theme = h.get('theme');
     if (['auto', 'art', 'photos', 'family'].indexOf(h.get('saver')) >= 0) s.saver = h.get('saver');
     var town = h.get('town');
+    var lat = parseFloat(h.get('lat')), lon = parseFloat(h.get('lon'));
     if (town && s.towns.indexOf(town) >= 0) $('town').value = town;
+    else if (town && /^[A-Za-z\u00C0-\u024F \-'.,()]{1,60}$/.test(town) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) pickTown(town, lat, lon);
     ['weather', 'kupu', 'festive', 'sounds'].forEach(function (k) {
       if (h.get(k) === '1') s[k] = true;
       else if (h.get(k) === '0') s[k] = false;
@@ -459,7 +515,9 @@
   function send(missing) {
     var shelf = s.apps.filter(function (a) { return a.on; }).map(function (a) { return a.id; });
     if (!shelf.length) { note('Tick at least one app for the home screen.'); return; }
-    var form = 'theme=' + s.theme + '&saver=' + s.saver + '&town=' + encodeURIComponent($('town').value)
+    var town = $('town').value;
+    var form = 'theme=' + s.theme + '&saver=' + s.saver + '&town=' + encodeURIComponent(town)
+      + (where[town] ? '&lat=' + where[town][0] + '&lon=' + where[town][1] : '')
       + '&weather=' + (s.weather ? 1 : 0) + '&kupu=' + (s.kupu ? 1 : 0) + '&festive=' + (s.festive ? 1 : 0)
       + '&sounds=' + (s.sounds ? 1 : 0) + '&shelf=' + encodeURIComponent(shelf.join(',')) + kidsForm();
     $('send').disabled = true;

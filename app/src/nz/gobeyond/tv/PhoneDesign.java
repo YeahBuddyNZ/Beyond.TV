@@ -16,6 +16,8 @@ final class PhoneDesign {
 
     /** What the phone chose; null (or an empty shelf list) where it left something as it was. */
     String theme, saver, town;
+    /** Set with a town the phone searched for (not on the TV's list): where it is, as "-37.8833". */
+    String latitude, longitude;
     Boolean weather, kupu, festive, sounds;
     List<String> shelf;
 
@@ -33,6 +35,11 @@ final class PhoneDesign {
         if (contains(SAVERS, v)) { d.saver = v; any = true; }
         v = PhotoDrop.param(form, "town");
         if (towns.contains(v)) { d.town = v; any = true; }
+        else if (placeName(v)) {
+            // A town found with the phone's search (any place, not only the list) comes with where it is.
+            String lat = coordinate(PhotoDrop.param(form, "lat"), 90), lon = coordinate(PhotoDrop.param(form, "lon"), 180);
+            if (lat != null && lon != null) { d.town = v; d.latitude = lat; d.longitude = lon; any = true; }
+        }
         d.weather = flag(form, "weather");
         d.kupu = flag(form, "kupu");
         d.festive = flag(form, "festive");
@@ -49,6 +56,23 @@ final class PhoneDesign {
             }
         }
         return any ? d : null;
+    }
+
+    /** A place's name as the search gives it: letters (macrons too), spaces and a little punctuation, up to 60. */
+    static boolean placeName(String v) {
+        if (v == null || v.trim().isEmpty() || v.length() > 60) return false;
+        for (int i = 0; i < v.length(); i++) {
+            char c = v.charAt(i);
+            if (!Character.isLetter(c) && " -'.,()".indexOf(c) < 0) return false;
+        }
+        return true;
+    }
+
+    /** A latitude (most 90) or longitude (most 180) in decimal degrees, to four places; null if it isn't one. */
+    static String coordinate(String v, int most) {
+        if (v == null || !v.matches("-?\\d{1,3}(\\.\\d{1,8})?")) return null;
+        double d = Double.parseDouble(v);
+        return Math.abs(d) <= most ? String.format(java.util.Locale.US, "%.4f", d) : null;
     }
 
     private static Boolean flag(String form, String name) {
@@ -204,11 +228,17 @@ final class PhoneDesign {
      */
     static String state(String theme, String saver, String town, boolean weather, boolean kupu, boolean festive, boolean sounds,
                         List<String> towns, List<String[]> apps, Set<String> onShelf, int most, String tv) {
+        return state(theme, saver, town, weather, kupu, festive, sounds, towns, apps, onShelf, most, tv, "");
+    }
+
+    /** country: the TV's two-letter country (tmdb_region), so the phone's town search only finds places there. */
+    static String state(String theme, String saver, String town, boolean weather, boolean kupu, boolean festive, boolean sounds,
+                        List<String> towns, List<String[]> apps, Set<String> onShelf, int most, String tv, String country) {
         StringBuilder b = new StringBuilder("{\"ok\":true");
         b.append(",\"tv\":").append(quote(tv));
         b.append(",\"theme\":").append(quote(theme)).append(",\"saver\":").append(quote(saver)).append(",\"town\":").append(quote(town));
         b.append(",\"weather\":").append(weather).append(",\"kupu\":").append(kupu).append(",\"festive\":").append(festive)
-                .append(",\"sounds\":").append(sounds).append(",\"most\":").append(most);
+                .append(",\"sounds\":").append(sounds).append(",\"most\":").append(most).append(",\"country\":").append(quote(country));
         b.append(",\"towns\":[");
         for (int i = 0; i < towns.size(); i++) b.append(i == 0 ? "" : ",").append(quote(towns.get(i)));
         b.append("],\"apps\":[");
