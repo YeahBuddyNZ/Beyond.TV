@@ -92,6 +92,8 @@ if ($Ip -match ':') { $T = $Ip; $Ip = $Ip -replace ':\d+$', '' } else { $T = "${
 # Android 11 and newer can debug over Wi-Fi with a pairing code instead of port 5555 (Wireless debugging).
 function Pair-Wireless {
     Tv 'Settings > System > Developer options > turn on "Wireless debugging", open it, then "Pair device with pairing code".'
+    # Keys pressed while it was waiting would answer the next question, so they're thrown away first.
+    try { $Host.UI.RawUI.FlushInputBuffer() } catch { }
     $p = (Read-Host "Type the IP address & port shown with the code (like ${Ip}:37123), or press Enter to skip").Trim()
     if (-not $p) { return }
     $c = (Read-Host 'Type the six-digit code').Trim()
@@ -115,8 +117,10 @@ function Explain($why) {
             Write-Host '  Developer options > Revoke USB debugging authorisations. The box comes up again by itself.)' -ForegroundColor DarkGray
         }
         'refused' {
-            Write-Host '  The TV is there, but its debugging door is shut.'
-            Tv 'Settings > System > Developer options > switch "USB debugging" off, then on again.'
+            if ($T -match ':5555$') {
+                Write-Host '  The TV is there, but its debugging door is shut.'
+                Tv 'Settings > System > Developer options > switch "USB debugging" off, then on again.'
+            } else { Write-Host "  The TV hasn't let this computer in yet: it needs pairing first." }
         }
         'timeout' {
             Write-Host "  Nothing answers at $Ip. Check the address on the TV (Settings > Network & Internet) and that"
@@ -140,9 +144,10 @@ for ($n = 0; $n -lt 90; $n++) {
     if ($why -ne $last) { Explain $why; $last = $why }
     if ($why -eq 'refused') { $refused++ } else { $refused = 0 }
     # Shut for 20 seconds after switching debugging off and on: likely a TV that only debugs over Wi-Fi.
-    if ($refused -ge 10 -and -not $script:asked) {
+    # A Wireless debugging port that says no isn't paired yet, so ask straight away.
+    if (($refused -ge 10 -or ($refused -ge 1 -and $T -notmatch ':5555$')) -and -not $script:asked) {
         $script:asked = $true
-        Write-Host "  Newer TVs open a different door. Let's try that."
+        if ($T -match ':5555$') { Write-Host "  Newer TVs open a different door. Let's try that." }
         Pair-Wireless
         $last = ''; $refused = 0
     }
