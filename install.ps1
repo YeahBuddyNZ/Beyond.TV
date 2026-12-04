@@ -148,8 +148,8 @@ for ($n = 0; $n -lt 90; $n++) {
     $all = "$out $state"
     $why = if ($all -match 'nauthori') { 'unauthorized' } elseif ($all -match 'efused') { 'refused' } `
         elseif ($all -match 'timed out|imeout|unreachable|No route') { 'timeout' } elseif ($all -match 'offline') { 'offline' } else { 'other' }
-    # A Wireless debugging port changes when it's switched off and on: the TV announces the new one over mDNS.
-    if ($why -eq 'refused' -and $T -notmatch ':5555$') {
+    # A TV on Wireless debugging announces its port over mDNS (it changes when switched off and on), so use that.
+    if ($why -eq 'refused') {
         $seen = (A mdns services) -split '\s+' | Where-Object { $_ -like "${Ip}:*" } | Select-Object -First 1
         if ($seen -and $seen -ne $T) { $T = $seen; Write-Host "  The TV moved to $T. Trying that."; $last = ''; $refused = 0; continue }
     }
