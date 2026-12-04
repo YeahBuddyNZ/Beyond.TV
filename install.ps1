@@ -99,9 +99,16 @@ function Pair-Wireless {
     $c = (Read-Host 'Type the six-digit code').Trim()
     if ((A pair $p $c) -match 'uccess') {
         Write-Host 'Paired.'
-        Tv 'the Wireless debugging screen shows "IP address & port" (a different port from the pairing one).'
-        $n = (Read-Host "Type that IP address & port (like ${Ip}:41234)").Trim()
-        if ($n -match ':') { $script:T = $n }
+        # The TV announces the port it debugs on over mDNS; asking for it saves a mistyped or stale port.
+        Start-Sleep -Seconds 2
+        $n = (A mdns services) -split '\s+' | Where-Object { $_ -like "${Ip}:*" } | Select-Object -First 1
+        if ($n) { $script:T = $n; Write-Host "The TV is on $n." }
+        else {
+            Tv 'the Wireless debugging screen shows "IP address & port": not the pairing box, its port is different.'
+            $n = (Read-Host "Type that IP address & port (like ${Ip}:41234)").Trim()
+            while ($n -eq $p) { $n = (Read-Host "That's the pairing port. Type the one on the Wireless debugging screen itself").Trim() }
+            if ($n -match ':') { $script:T = $n }
+        }
     } else {
         Write-Host "That didn't pair. The code changes each time: open the pairing box again and we'll try once more."
         $script:asked = $false
@@ -141,6 +148,11 @@ for ($n = 0; $n -lt 90; $n++) {
     $all = "$out $state"
     $why = if ($all -match 'nauthori') { 'unauthorized' } elseif ($all -match 'efused') { 'refused' } `
         elseif ($all -match 'timed out|imeout|unreachable|No route') { 'timeout' } elseif ($all -match 'offline') { 'offline' } else { 'other' }
+    # A Wireless debugging port changes when it's switched off and on: the TV announces the new one over mDNS.
+    if ($why -eq 'refused' -and $T -notmatch ':5555$') {
+        $seen = (A mdns services) -split '\s+' | Where-Object { $_ -like "${Ip}:*" } | Select-Object -First 1
+        if ($seen -and $seen -ne $T) { $T = $seen; Write-Host "  The TV moved to $T. Trying that."; $last = ''; $refused = 0; continue }
+    }
     if ($why -ne $last) { Explain $why; $last = $why }
     if ($why -eq 'refused') { $refused++ } else { $refused = 0 }
     # Shut for 20 seconds after switching debugging off and on: likely a TV that only debugs over Wi-Fi.
