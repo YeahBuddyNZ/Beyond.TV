@@ -656,6 +656,8 @@ final class German {
             case "Start singing": return "Los singen";
             case "Counting screen time": return "Bildschirmzeit wird gezählt";
             case "Settings for grown-ups only": return "Einstellungen nur für Erwachsene";
+            case "Set a grown-up PIN first": return "Lege zuerst eine Erwachsenen-PIN fest";
+            case "Settings are for grown-ups. Four numbers the kids don't know.": return "Einstellungen sind für Erwachsene. Vier Ziffern, die die Kinder nicht kennen.";
             case "PIN saved. Settings ask for it now.": return "PIN gespeichert. Die Einstellungen fragen jetzt danach.";
             case "Send from a phone": return "Vom Handy senden";
             case "Family photos": return "Familienfotos";

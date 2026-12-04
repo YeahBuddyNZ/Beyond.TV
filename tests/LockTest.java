@@ -33,7 +33,8 @@ public class LockTest {
         check("nothing", !Lock.wayOut(null, own, home) && !Lock.wayOut("", own, home));
         // When the PIN comes first.
         long now = 50 * 60_000L;
-        check("no pin, grown-up: open", !Lock.locked(false, false, 0, now));
+        check("no pin, grown-up: locked (set one first)", Lock.locked(false, false, 0, now));
+        check("no pin, just set: open", !Lock.locked(true, false, now - 1_000, now));
         check("no pin, kid: locked", Lock.locked(false, true, 0, now));
         check("pin, family: locked", Lock.locked(true, false, 0, now));
         check("pin, kid: locked", Lock.locked(true, true, 0, now));

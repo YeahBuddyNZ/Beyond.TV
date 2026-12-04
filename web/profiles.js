@@ -123,8 +123,14 @@ var Profiles = (function () {
    */
   var OPEN_MS = 10 * 60000, openedAt = 0;
   function settingsOpen(now) { return openedAt > 0 && now >= openedAt && now - openedAt < OPEN_MS; }
-  function guardSettings(reason, then) {
-    if (!pin() || settingsOpen(Date.now())) { then(); return; }
+  function guardSettings(reason, then, needPin) {
+    if (settingsOpen(Date.now())) { then(); return; }
+    // No PIN yet: Settings get one set first (Kyle, 04/12/2026: Family needs one too); Manage profiles opens as before.
+    if (!pin()) {
+      if (needPin) setPin(function () { openedAt = Date.now(); then(); });
+      else then();
+      return;
+    }
     askPin(reason, function (typed) {
       if (typed === pin()) { openedAt = Date.now(); then(); return true; }
       return false;

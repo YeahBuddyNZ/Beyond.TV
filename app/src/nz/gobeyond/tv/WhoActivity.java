@@ -59,6 +59,8 @@ public class WhoActivity extends Activity {
         boolean ask = settings(then) ? SettingsGuard.locked(this) : People.kid(this);
         if (then != null && !ask) openThen();
         else if (then != null && People.hasPin(this)) askPin(Ui.tr("PIN de adulto", "Grown-up PIN"), this::openThen);
+        // No PIN yet and a grown-up or Family watching: settings need one, so set it first, then open them.
+        else if (settings(then) && !People.kid(this)) setPin(this::openThen);
         else pick();
     }
 
@@ -790,14 +792,23 @@ public class WhoActivity extends Activity {
     }
 
     private void setPin() {
-        Runnable choose = () -> pinPage(Ui.tr("Novo PIN de adulto", "New grown-up PIN"),
-                Ui.tr("Quatro números que as crianças não sabem.", "Four numbers the kids don't know."), first -> {
+        setPin(this::manage);
+    }
+
+    /** Sets the grown-up PIN (twice; with one already, the current one first), then runs after. */
+    private void setPin(Runnable after) {
+        boolean first0 = !People.hasPin(this);
+        Runnable choose = () -> pinPage(first0 ? Ui.tr("Crie um PIN de adulto", "Set a grown-up PIN first", "Crea primero un PIN de adulto") : Ui.tr("Novo PIN de adulto", "New grown-up PIN"),
+                first0 ? Ui.tr("As configurações são só para adultos. Quatro números que as crianças não sabem.",
+                        "Settings are for grown-ups. Four numbers the kids don't know.",
+                        "Los ajustes son para adultos. Cuatro números que los niños no saben.")
+                        : Ui.tr("Quatro números que as crianças não sabem.", "Four numbers the kids don't know."), first -> {
                     handler.post(() -> pinPage(Ui.tr("Digite de novo", "Type it again"), null, again -> {
                         if (!again.equals(first)) return false;
                         People.setPin(this, first);
                         android.widget.Toast.makeText(this, Ui.tr("PIN salvo. As configurações agora pedem o PIN.", "PIN saved. Settings ask for it now.",
                                 "PIN guardado. Los ajustes ahora lo piden."), android.widget.Toast.LENGTH_LONG).show();
-                        manage();
+                        after.run();
                         return true;
                     }, null));
                     return true;

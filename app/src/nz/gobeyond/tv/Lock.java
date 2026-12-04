@@ -7,9 +7,9 @@ import java.util.regex.Pattern;
 
 /**
  * Settings for grown-ups (ADR 0098): the rules, with nothing from Android so tests/LockTest.java runs them anywhere.
- * Once a grown-up PIN is set, the ways out of Beyond TV (its own Settings, the TV's settings and Developer options, the
- * TV's original home screen) need that PIN, whoever is watching, Family included. A kid with no PIN set still has to
- * switch to a grown-up first, as before. After the PIN they stay open for ten minutes, until somebody else is picked.
+ * The ways out of Beyond TV (its own Settings, the TV's settings and Developer options, the TV's original home screen)
+ * need the grown-up PIN, whoever is watching, Family included. With none set yet, a grown-up sets one first; a kid
+ * switches to a grown-up. After the PIN they stay open for ten minutes, until somebody else is picked.
  */
 final class Lock {
     private Lock() {}
@@ -36,9 +36,11 @@ final class Lock {
         return SETTINGS.matcher(pkg).find();
     }
 
-    /** Must the PIN (or, for a kid with no PIN set, a grown-up's profile) come first? */
+    /**
+     * Must the PIN come first? Always, until it was typed in the last ten minutes. With no PIN set yet, a grown-up or
+     * Family sets one first, and a kid switches to a grown-up (Kyle, 04/12/2026: Family needs one too).
+     */
     static boolean locked(boolean hasPin, boolean kid, long openedAt, long now) {
-        if (!hasPin && !kid) return false;
         return !(openedAt > 0 && now >= openedAt && now - openedAt < OPEN_MS);
     }
 }

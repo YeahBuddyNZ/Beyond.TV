@@ -698,6 +698,8 @@ final class Russian {
             case "Start singing": return "Начать петь";
             case "Counting screen time": return "Считаем экранное время";
             case "Settings for grown-ups only": return "Настройки только для взрослых";
+            case "Set a grown-up PIN first": return "Сначала задайте PIN взрослого";
+            case "Settings are for grown-ups. Four numbers the kids don't know.": return "Настройки для взрослых. Четыре цифры, которых не знают дети.";
             case "PIN saved. Settings ask for it now.": return "PIN сохранён. Теперь настройки его спрашивают.";
             case "Send from a phone": return "Отправить с телефона";
             case "Family photos": return "Семейные фото";

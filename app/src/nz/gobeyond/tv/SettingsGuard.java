@@ -71,7 +71,6 @@ public class SettingsGuard extends Service {
 
     /** Leaving the home screen: keeps watch while the lock applies. Safe to call often. */
     static void start(Context c) {
-        if (!People.hasPin(c) && !People.kid(c)) return;
         try {
             c.startForegroundService(new Intent(c, SettingsGuard.class));
         } catch (Throwable t) {
@@ -106,7 +105,6 @@ public class SettingsGuard extends Service {
 
     /** One look. Returns how long until the next, or -1 when there's nothing left to guard. */
     private long step() {
-        if (!People.hasPin(this) && !People.kid(this)) return -1;
         long now = System.currentTimeMillis();
         // Original mode gives the TV back as it was: nothing of ours stands in the way there.
         if (now - modeAt > 30_000) {
