@@ -533,6 +533,11 @@ var LiveTV = (function () {
    * guide}; the home screen gives what it knows about the TV.
    */
   function open(host) {
+    // A kid whose grown-up turned Live TV off (ADR 0095), however they got here.
+    if (window.Profiles && Profiles.liveOff()) {
+      UI.toast(tr('A TV ao vivo está desligada para você. Peça a um adulto.', 'Live TV is off for you. Ask a grown-up.', 'La TV en vivo está apagada para ti. Pide a un adulto.'));
+      return;
+    }
     var channels = null, fvGuide = null, waiting = 2;
     function one() { if (!--waiting) surf(host, channels, fvGuide); }
     load(function (c) { channels = c; one(); });

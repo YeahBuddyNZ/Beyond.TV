@@ -143,6 +143,8 @@ Moved to `docs/history/sections.md` (section "Adapting it to another TV"). Read 
   A teen (`Person.teen`, always also `kid`, ADR 0019) is a kid of 13 or more: Beyond Family sends `teen` from the
   birthday, and the only difference is the shelf (`People.teenApp`: the kids' apps plus YouTube and music). Same in
   `web/profiles.js` (`Profiles.teen`, `teenApp`).
+  Kids' accounts (ADR 0095): `WhoActivity.kidRules` and `kidRules` in `web/profiles.js` set a kid's apps (`People.kidApps`,
+  `p.allow`), Live TV (`liveOff`), screen time and bedtime (`ScreenTime` `beds`/`later`). Change one, change both.
 - On-screen text: `Ui.tr("pt", "en")`, with the Spanish, German and Russian in `Spanish.java`, `German.java` and
   `Russian.java` (keyed by the English); text built at runtime uses `Ui.tr(pt, en, es)`, and its German and Russian
   come from those files too (patterns for the parts built at runtime). Add them all. Comments in English, short, only where the why

@@ -51,6 +51,29 @@ public class ScreenTimeTest {
         check("a new day starts fresh", tomorrow.day.equals("2026-11-24") && !tomorrow.used.containsKey("p3")
                 && !tomorrow.extra.containsKey("p3") && tomorrow.limits.get("p3") == 60);
 
+
+        // Bedtime (ADR 0095): the same cases as tests/screentime.test.js.
+        ScreenTime.Day b = ScreenTime.fresh(new ScreenTime.Day(), evening);
+        check("bedtimes start with none", ScreenTime.BEDTIMES[0] == 0 && ScreenTime.BEDTIMES[1] == 19 * 60);
+        check("no bedtime, never asleep", !ScreenTime.asleep(b, "p3", 23 * 60) && ScreenTime.toBed(b, "p3", 18 * 60) == -1);
+        b.beds.put("p3", 20 * 60);
+        check("awake before bedtime", !ScreenTime.asleep(b, "p3", 19 * 60 + 59) && ScreenTime.toBed(b, "p3", 19 * 60 + 55) == 5);
+        check("asleep at bedtime", ScreenTime.asleep(b, "p3", 20 * 60) && ScreenTime.toBed(b, "p3", 20 * 60) == -1);
+        check("asleep after midnight", ScreenTime.asleep(b, "p3", 2 * 60) && ScreenTime.asleep(b, "p3", 6 * 60 + 29));
+        check("awake from 6:30", !ScreenTime.asleep(b, "p3", 6 * 60 + 30) && !ScreenTime.asleep(b, "p3", 12 * 60));
+        b.later.put("p3", 20 * 60 + 15);
+        check("a grown-up's 15 more minutes", !ScreenTime.asleep(b, "p3", 20 * 60 + 10) && ScreenTime.asleep(b, "p3", 20 * 60 + 15)
+                && ScreenTime.toBed(b, "p3", 20 * 60 + 10) == 5);
+        b.later.put("p3", 60 + 15);
+        check("15 more minutes after midnight", !ScreenTime.asleep(b, "p3", 60 + 5) && ScreenTime.asleep(b, "p3", 60 + 15)
+                && ScreenTime.asleep(b, "p3", 20 * 60));
+        b.later.put("p3", 20 * 60 + 15);
+        ScreenTime.Day next = ScreenTime.fresh(b, evening + 24 * H);
+        check("extra bedtime is for one night", !next.later.containsKey("p3") && next.beds.get("p3") == 20 * 60);
+        check("minute of day", ScreenTime.minuteOfDay(evening) == 18 * 60);
+        check("clock", ScreenTime.clock(19 * 60 + 30).equals("7:30 pm") && ScreenTime.clock(21 * 60).equals("9:00 pm")
+                && ScreenTime.clock(6 * 60 + 30).equals("6:30 am") && ScreenTime.clock(0).isEmpty());
+
         System.out.println(passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
     }

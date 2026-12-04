@@ -285,6 +285,60 @@ final class People {
 
     static void setPin(Context c, String pin) { sp(c).edit().putString("pin", pin == null ? "" : pin).apply(); }
 
+    // MARK: - What a kid can use (ADR 0095), kept on this TV with the other extras
+
+    /** The apps a grown-up picked for this kid, by package, or null when the TV picks the kids' apps by itself. */
+    static List<String> kidApps(Context c, String id) {
+        JSONObject x = extras(c).optJSONObject(id);
+        if (x == null || !x.has("apps")) return null;
+        List<String> out = new ArrayList<>();
+        try {
+            JSONArray a = new JSONArray(x.optString("apps", "[]"));
+            for (int i = 0; i < a.length(); i++) out.add(a.optString(i));
+        } catch (Exception ignored) {
+        }
+        return out;
+    }
+
+    /** Keeps the apps a grown-up picked for this kid (null: let the TV pick the kids' apps again). */
+    static void setKidApps(Context c, String id, List<String> apps) {
+        setExtra(c, id, "apps", apps == null ? "" : new JSONArray(apps).toString());
+    }
+
+    /** Live TV is off for this kid. */
+    static boolean liveOff(Context c, String id) {
+        JSONObject x = extras(c).optJSONObject(id);
+        return x != null && "off".equals(x.optString("live"));
+    }
+
+    static void setLiveOff(Context c, String id, boolean off) { setExtra(c, id, "live", off ? "off" : ""); }
+
+    /** The kid watching has Live TV turned off. */
+    static boolean liveOff(Context c) {
+        Person p = current(c);
+        return p.kid && !p.together() && liveOff(c, p.id);
+    }
+
+    /**
+     * May the kid watching open this app? Until a grown-up picks their apps, anything (as before ADR 0095); after,
+     * only those. Grown-ups and Family may open anything.
+     */
+    static boolean mayOpen(Context c, String pkg) {
+        Person p = current(c);
+        if (!p.kid || p.together()) return true;
+        List<String> own = kidApps(c, p.id);
+        return own == null || own.contains(pkg);
+    }
+
+    /** Is this app on the kid's home screen: the ones a grown-up picked, else the kids' apps (a teen's, for a teen). */
+    static boolean allowed(Context c, String pkg) {
+        Person p = current(c);
+        if (!p.kid || p.together()) return true;
+        List<String> own = kidApps(c, p.id);
+        if (own != null) return own.contains(pkg);
+        return p.teen ? teenApp(pkg) : kidApp(pkg);
+    }
+
     // MARK: - The kids' shelf
 
     static boolean kidApp(String pkg) { return pkg != null && KID_APPS.matcher(pkg).find(); }

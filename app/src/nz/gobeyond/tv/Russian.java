@@ -13,6 +13,21 @@ final class Russian {
 
     static String text(String english) {
         switch (english) {
+            // What a kid can use and bedtime (ADR 0095)
+            case "Ask a grown-up to turn this app on for you.": return "Попроси взрослого включить для тебя это приложение.";
+            case "Apps, Live TV and bedtime": return "Приложения, эфир и время сна";
+            case "Only a grown-up can change this. It stays on this TV.": return "Изменить это может только взрослый. Хранится на этом телевизоре.";
+            case "Screen time a day: ": return "Экранное время в день: ";
+            case "Bedtime: ": return "Время сна: ";
+            case "Live TV: ": return "Эфир: ";
+            case "kids' channels": return "детские каналы";
+            case "none": return "нет";
+            case "No apps on this TV yet.": return "На этом телевизоре пока нет приложений.";
+            case "Let the TV pick kids' apps": return "Пусть телевизор выберет детские приложения";
+            case "Live TV is off for you. Ask a grown-up.": return "Эфир для тебя выключен. Спроси взрослого.";
+            case "🌙 bedtime": return "🌙 пора спать";
+            case "What a great day! Time for teeth, pyjamas and a story.": return "Какой хороший день! Чистим зубы, пижама и сказка.";
+            case "The TV will be here in the morning. Sleep well.": return "Телевизор будет ждать тебя утром. Спокойной ночи.";
             // Set up from your phone (ADR 0092)
             case "Use my phone": return "С телефона";
             case "1. Point your phone's camera at the code.\n2. Designed yours on gobeyond.nz? It's there. If not, do it now.\n3. Tap Send to my TV.": return "1. Наведите камеру телефона на код.\n2. Уже собрали свой на gobeyond.nz? Он там. Если нет, сделайте сейчас.\n3. Нажмите «Отправить на телевизор».";
@@ -756,6 +771,17 @@ final class Russian {
             case "This TV doesn't let Beyond™ TV restart it. Unplug the TV at the wall for a minute.": return "Этот телевизор не даёт Beyond™ TV себя перезапустить. Выньте вилку из розетки на минуту.";
             case "Slow or stuttering? Check the TV": return "Тормозит? Проверить телевизор";
             default:
+                // What a kid can use and bedtime (ADR 0095)
+                if (english.startsWith("What ") && english.endsWith(" can use")) return "Что можно " + english.substring(5, english.length() - 8);
+                if (english.startsWith("Apps on ") && english.endsWith("'s home screen. Only these open."))
+                    return "Приложения на экране: " + english.substring(8, english.length() - 32) + ". Открываются только они.";
+                if (english.startsWith("🌙 bed at ")) return "🌙 спать в " + english.substring(10);
+                if (english.startsWith("Time for bed, ")) return "Пора спать, " + english.substring(14);
+                if (english.startsWith("Bedtime in ") && english.contains(" minutes, ")) {
+                    int at = english.indexOf(" minutes, ");
+                    String name = english.substring(at + 10).replace(". Time to find a good place to stop.", "");
+                    return name + ", через " + english.substring(11, at) + " мин пора спать. Найди хорошее место, чтобы остановиться.";
+                }
                 if (english.endsWith(" to go · to-dos today")) return "Осталось: " + english.substring(0, english.length() - 21) + " · дела на сегодня";
                 if (english.startsWith("Asked ") && english.endsWith(". The TV will tell you when they answer."))
                     return "Попросили: " + english.substring(6, english.length() - 40) + ". Телевизор скажет, когда ответят.";

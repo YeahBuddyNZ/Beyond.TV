@@ -196,13 +196,11 @@ final class HomeApps {
     /** The shelf's packages in order: the user's list (Settings > Shelf), or the built-in one. */
     static List<String> shelfPackages(Context c) {
         if (People.kid(c)) {
-            // A kids' profile: the kids' apps the TV has, the well-known ones first. A teen gets YouTube and music too.
-            boolean teen = People.teen(c);
+            // A kids' profile: the apps a grown-up picked for them (ADR 0095), else the kids' apps the TV has, the
+            // well-known ones first. A teen gets YouTube and music too.
             List<String> kids = new ArrayList<>();
-            for (String[] app : shelfCandidates(c)) {
-                if (kids.size() < MAX_SHELF && (teen ? People.teenApp(app[0]) : People.kidApp(app[0]))) kids.add(app[0]);
-            }
-            if (!kids.isEmpty()) return kids;
+            for (String[] app : shelfCandidates(c)) if (kids.size() < MAX_SHELF && People.allowed(c, app[0])) kids.add(app[0]);
+            if (!kids.isEmpty() || People.kidApps(c, People.current(c).id) != null) return kids;
         }
         List<String> custom = Prefs.shelf();
         if (custom != null) return custom;
@@ -390,6 +388,7 @@ final class HomeApps {
         for (String[] app : launchable(c)) {
             String pkg = app[0];
             if (skip.contains(pkg) || !seen.add(pkg)) continue;
+            if (!People.mayOpen(c, pkg)) continue;   // a kid's All Apps holds only what they may open (ADR 0095)
             Item it = new Item();
             it.kind = APP;
             it.pkg = pkg;

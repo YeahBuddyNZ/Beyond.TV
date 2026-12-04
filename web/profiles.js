@@ -80,6 +80,8 @@ var Profiles = (function () {
       p.offered = old.offered;
       // Kept on this TV only (ADR 0066): Mum or Dad, a kid's stage chosen here, a grown-up's own PIN.
       p.parent = old.parent; p.stageHere = old.stageHere; p.ownPin = old.ownPin;
+      // What a grown-up decided a kid can use on this TV (ADR 0095): kept here, never sent anywhere.
+      p.allow = old.allow; p.liveOff = old.liveOff;
       if (old.pending) { p.pending = old.pending; return p; }
       // Made up on this TV before Beyond Family kept looks: send it up once, so it isn't lost.
       if (old.look && !prof) p.pending = 1;
@@ -459,29 +461,30 @@ var Profiles = (function () {
             tr('As escolhas na tela inicial vêm daqui.', 'Their picks on the home screen come from this.', 'Sus sugerencias salen de aquí.'),
             p.likes || [], function (picked) { p.likes = picked; });
         });
-        // Screen time a day (screentime.js, ADR 0060): kept on this TV, saved with the rest.
-        var limit = window.ScreenTime ? ScreenTime.limit(p.id) : 0;
-        var timeBtn = UI.button(actions, '', null, 'toggle-row');
-        function timeLabel() { timeBtn.lastChild.textContent = tr('Tempo de tela por dia: ', 'Screen time a day: ', 'Pantalla al día: ') + ScreenTime.label(limit); }
-        timeBtn.style.display = p.kid && window.ScreenTime ? '' : 'none';
-        if (window.ScreenTime) timeLabel();
-        api.add(timeBtn, function () {
-          if (!p.kid || !window.ScreenTime) return;
-          var all = ScreenTime.CHOICES, at = all.indexOf(limit);
-          limit = all[(at + 1) % all.length];
-          timeLabel();
-        });
-        api.add(UI.button(actions, tr('Salvar', 'Save', 'Guardar'), 'check', 'primary'), function () {
+        // A kid's apps, Live TV, screen time and bedtime are on their own page (ADR 0095), opened after saving.
+        var timeBtn = UI.button(actions, tr('Apps, TV ao vivo e hora de dormir', 'Apps, Live TV and bedtime', 'Apps, TV en vivo y hora de dormir'), 'settings');
+        timeBtn.style.display = p.kid ? '' : 'none';
+        /** Saves this page; false while the name is empty. */
+        function saveIt() {
           p.name = (kb.text() || '').replace(/^\s+|\s+$/g, '');
-          if (!p.name) { UI.toast(tr('Dê um nome ao perfil.', 'Give the profile a name.', 'Ponle un nombre al perfil.')); return; }
-          if (p.kid) { delete p.parent; delete p.ownPin; } else delete p.stageHere;
+          if (!p.name) { UI.toast(tr('Dê um nome ao perfil.', 'Give the profile a name.', 'Ponle un nombre al perfil.')); return false; }
+          if (p.kid) { delete p.parent; delete p.ownPin; } else { delete p.stageHere; delete p.allow; delete p.liveOff; }
           if (isNew) list.push(p);
           else for (var i = 0; i < list.length; i++) if (list[i].id === p.id) list[i] = p;
-          if (window.ScreenTime) ScreenTime.setLimit(p.id, p.kid ? limit : 0);
+          if (window.ScreenTime && !p.kid) { ScreenTime.setLimit(p.id, 0); ScreenTime.setBed(p.id, 0); }
           if (!isNew && (p.emoji !== person.emoji || p.colour !== person.colour)) { p.look = true; touched(p); }
           changed();
           api.close();
-          if (done) done();
+          return true;
+        }
+        api.add(timeBtn, function () {
+          if (!p.kid || !saveIt()) return;
+          setTimeout(function () { kidRules(p.id, done); }, 0);
+        });
+        api.add(UI.button(actions, tr('Salvar', 'Save', 'Guardar'), 'check', 'primary'), function () {
+          if (!saveIt()) return;
+          if (isNew && p.kid) setTimeout(function () { kidRules(p.id, done); }, 0);
+          else if (done) done();
         });
         if (!isNew && p.visitor) {
           api.add(UI.button(actions, tr('Sair desta TV', 'Sign out of this TV', 'Cerrar sesión en este TV'), null, 'danger'), function () {
@@ -502,6 +505,94 @@ var Profiles = (function () {
             if (done) done();
           });
         }
+      }
+    });
+  }
+
+  // MARK: - What a kid can use (ADR 0095)
+
+  /** The TV's apps, from the home screen (home.js), for choosing a kid's. */
+  var appsOf = function () { return []; };
+
+  /** On a kid's home screen: the apps a grown-up picked, else the kids' apps (a teen's, for a teen). */
+  function fits(p, app) {
+    if (p.allow) return p.allow.indexOf(app.id) >= 0;
+    return KID_APPS.test(app.title || '') || KID_APPS.test(app.id || '') ||
+      (!!p.teen && (TEEN_APPS.test(app.title || '') || TEEN_APPS.test(app.id || '')));
+  }
+
+  /**
+   * Everything a grown-up decides for one kid, on one page with the remote: screen time a day, bedtime, Live TV, and
+   * the apps on their home screen (once picked, the only ones they can open). Kept on this TV, behind the PIN like
+   * the rest of Manage profiles. Same as kidRules in WhoActivity.java.
+   */
+  function kidRules(id, done) {
+    var p = find(id);
+    if (!p) { if (done) done(); return; }
+    var apps = appsOf() || [], picked = [], auto = !p.allow, live = !p.liveOff, i;
+    var limit = window.ScreenTime ? ScreenTime.limit(p.id) : 0, bed = window.ScreenTime ? ScreenTime.bed(p.id) : 0;
+    function autoPick() { picked = []; var q = {teen: p.teen}; for (var j = 0; j < apps.length; j++) if (fits(q, apps[j])) picked.push(apps[j].id); }
+    if (auto) autoPick(); else picked = p.allow.slice();
+    function next(all, now) { var at = all.indexOf(now); return all[(at + 1) % all.length]; }
+    UI.open({
+      cls: 'bt-likes bt-kidrules',
+      build: function (layer, api) {
+        var box = UI.el('div', 'bt-box', layer);
+        UI.heading(box, tr('O que ' + p.name + ' pode usar', 'What ' + p.name + ' can use', 'Lo que ' + p.name + ' puede usar'),
+          tr('Só um adulto pode mudar isto. Fica guardado nesta TV.', 'Only a grown-up can change this. It stays on this TV.', 'Solo un adulto puede cambiar esto. Se queda en esta TV.'));
+        var top = UI.el('div', 'bt-buttons', box);
+        var time = UI.button(top, ''), night = UI.button(top, ''), tv = UI.button(top, '');
+        function labels() {
+          time.lastChild.textContent = '⏳ ' + tr('Tela por dia: ', 'Screen time a day: ', 'Pantalla al día: ') + (window.ScreenTime ? ScreenTime.label(limit) : '');
+          night.lastChild.textContent = '🌙 ' + tr('Hora de dormir: ', 'Bedtime: ', 'A la cama: ') + (bed && window.ScreenTime ? ScreenTime.clock(bed) : tr('sem', 'none', 'sin hora'));
+          tv.lastChild.textContent = '📺 ' + tr('TV ao vivo: ', 'Live TV: ', 'TV en vivo: ') + (live ? tr('canais infantis', "kids' channels", 'canales infantiles') : tr('desligada', 'off', 'apagada'));
+        }
+        labels();
+        api.add(time, function () { if (window.ScreenTime) { limit = next(ScreenTime.CHOICES, limit); labels(); } }, {first: true});
+        api.add(night, function () { if (window.ScreenTime) { bed = next(ScreenTime.BEDTIMES, bed); labels(); } });
+        api.add(tv, function () { live = !live; labels(); });
+        UI.el('div', 'bt-sub', box, tr('Apps na tela de ' + p.name + '. Só estes abrem.', 'Apps on ' + p.name + "'s home screen. Only these open.",
+          'Apps en la pantalla de ' + p.name + '. Solo estas se abren.'));
+        var scroll = UI.el('div', 'bt-kid-apps', box), g = UI.el('div', 'mw-grid', scroll), w = 300, h = 90, gap = 22, cols = 4, nodes = [];
+        g.style.width = (cols * (w + gap)) + 'px';
+        g.style.height = (Math.ceil(apps.length / cols) * (h + gap)) + 'px';
+        if (!apps.length) UI.el('div', 'bt-sub', scroll, tr('Nenhum app nesta TV ainda.', 'No apps on this TV yet.', 'Todavía no hay apps en esta TV.'));
+        function paint() { for (var j = 0; j < nodes.length; j++) { UI.setClass(nodes[j], 'on', picked.indexOf(apps[j].id) >= 0); nodes[j].firstChild.textContent = (picked.indexOf(apps[j].id) >= 0 ? '✓ ' : '') + apps[j].title; } }
+        for (i = 0; i < apps.length; i++) {
+          (function (a, i) {
+            var c = UI.el('div', 'bt-kid-app', g);
+            UI.el('span', '', c);
+            c.style.left = (i % cols) * (w + gap) + 'px';
+            c.style.top = Math.floor(i / cols) * (h + gap) + 'px';
+            nodes.push(c);
+            api.add(c, function () {
+              var at = picked.indexOf(a.id);
+              if (at >= 0) picked.splice(at, 1); else picked.push(a.id);
+              auto = false;
+              paint();
+            });
+          })(apps[i], i);
+        }
+        paint();
+        var row = UI.el('div', 'bt-buttons', box);
+        api.add(UI.button(row, tr('Salvar', 'Save', 'Guardar'), 'check', 'primary'), function () {
+          if (window.ScreenTime) { ScreenTime.setLimit(p.id, limit); ScreenTime.setBed(p.id, bed); }
+          if (live) delete p.liveOff; else p.liveOff = true;
+          if (auto) delete p.allow; else p.allow = picked.slice();
+          changed();
+          api.close();
+          if (done) done();
+        });
+        api.add(UI.button(row, tr('Deixar a TV escolher os apps', "Let the TV pick kids' apps", 'Que la TV elija las apps')), function () { auto = true; autoPick(); paint(); });
+        api.add(UI.button(row, tr('Voltar', 'Back', 'Volver')), function () { api.close(); if (done) done(); });
+      },
+      // The app grid scrolls under the remote: the focused app is always in view.
+      focused: function (node) {
+        var sc = node.parentNode && node.parentNode.parentNode;
+        if (!sc || !/bt-kid-apps/.test(sc.className)) return;
+        var top = node.offsetTop, bottom = top + node.offsetHeight;
+        if (top < sc.scrollTop) sc.scrollTop = Math.max(0, top - 20);
+        else if (bottom > sc.scrollTop + sc.clientHeight) sc.scrollTop = bottom - sc.clientHeight + 20;
       }
     });
   }
@@ -541,6 +632,15 @@ var Profiles = (function () {
     /** Family-friendly picks only: a kid watching, or the whole family together. */
     gentle: function () { return !!(current().kid || current().together); },
     together: function () { return !!current().together; },
+    /** On the watching kid's home screen (ADR 0095). Everyone else: true. */
+    allowed: function (app) { var p = current(); return !p.kid || !!p.together || fits(p, app); },
+    /** May the watching kid open this app? Until a grown-up picks their apps, anything; after, only those. */
+    mayOpen: function (app) { var p = current(); return !p.kid || !!p.together || !p.allow || p.allow.indexOf(app.id) >= 0; },
+    /** Live TV is off for the watching kid. */
+    liveOff: function () { var p = current(); return !!(p.kid && !p.together && p.liveOff); },
+    useApps: function (fn) { appsOf = fn; },
+    /** A kid's apps, Live TV, screen time and bedtime (ADR 0095), already behind the PIN. */
+    kidRules: kidRules,
     kidApp: function (app) { return KID_APPS.test(app.title || '') || KID_APPS.test(app.id || ''); },
     /** A teen's shelf: the kids' apps plus YouTube and music. */
     teenApp: function (app) { return KID_APPS.test(app.title || '') || KID_APPS.test(app.id || '') || TEEN_APPS.test(app.title || '') || TEEN_APPS.test(app.id || ''); },

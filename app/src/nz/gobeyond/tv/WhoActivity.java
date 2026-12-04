@@ -399,8 +399,6 @@ public class WhoActivity extends Activity {
             p.parent = person.parent;
             p.stageHere = person.stageHere;
         }
-        // Screen time a day (ADR 0060): kept on this TV by ScreenTimeService, saved with the rest.
-        final int[] limit = {isNew ? 0 : ScreenTimeService.limit(this, p.id)};
         LinearLayout c = page(isNew ? Ui.tr("Adicionar alguém", "Add someone") : p.name, null);
 
         EditText name = new EditText(this);
@@ -440,18 +438,10 @@ public class WhoActivity extends Activity {
         Runnable kidLabel = () -> kid.setText((p.kid ? "★ " : "") + Ui.tr("Perfil infantil: ", "Kids' profile: ")
                 + (!p.kid ? Ui.tr("não", "off") : p.teen ? Ui.tr("adolescente, com YouTube", "teen, with YouTube") : Ui.tr("sim", "on")));
         kidLabel.run();
-        final Button time = add(kidRow, "", false, null);
-        Runnable timeLabel = () -> {
-            time.setText(Ui.tr("Tempo de tela por dia: ", "Screen time a day: ", "Pantalla al día: ") + ScreenTimeService.label(limit[0]));
-            time.setVisibility(p.kid ? View.VISIBLE : View.GONE);
-        };
+        // A kid's apps, Live TV, screen time and bedtime are on their own page (ADR 0095), opened after saving.
+        final Button rules = add(kidRow, Ui.tr("Apps, TV ao vivo e hora de dormir", "Apps, Live TV and bedtime", "Apps, TV en vivo y hora de dormir"), false, null);
+        Runnable timeLabel = () -> rules.setVisibility(p.kid ? View.VISIBLE : View.GONE);
         timeLabel.run();
-        time.setOnClickListener(v -> {
-            int at = 0;
-            for (int i = 0; i < ScreenTime.CHOICES.length; i++) if (ScreenTime.CHOICES[i] == limit[0]) at = i;
-            limit[0] = ScreenTime.CHOICES[(at + 1) % ScreenTime.CHOICES.length];
-            timeLabel.run();
-        });
         // Who they are and their own PIN for a grown-up; kindy, school or college for a kid (ADR 0066).
         LinearLayout moreRow = row(c, 16);
         final Button parent = add(moreRow, "", false, null);
@@ -497,11 +487,12 @@ public class WhoActivity extends Activity {
         });
 
         LinearLayout actions = row(c, 30);
-        add(actions, Ui.tr("Salvar", "Save"), true, v -> {
+        // Saves this page; false while the name is empty. A new kid goes straight on to what they can use.
+        final java.util.concurrent.Callable<Boolean> saveIt = () -> {
             String n = name.getText().toString().trim();
             if (n.isEmpty()) {
                 name.requestFocus();
-                return;
+                return false;
             }
             p.name = n;
             boolean found = false;
@@ -515,10 +506,24 @@ public class WhoActivity extends Activity {
             People.save(this, people);
             People.setExtra(this, p.id, "parent", p.kid ? "" : p.parent);
             People.setExtra(this, p.id, "stage", p.kid ? p.stageHere : "");
-            ScreenTimeService.setLimit(this, p.id, p.kid ? limit[0] : 0);
+            if (!p.kid) {
+                // A grown-up has no limits: whatever was set while they were a kid goes.
+                ScreenTimeService.setLimit(this, p.id, 0);
+                ScreenTimeService.setBed(this, p.id, 0);
+                People.setKidApps(this, p.id, null);
+                People.setLiveOff(this, p.id, false);
+            }
             // A colour chosen here is theirs on every TV.
             if (!isNew && p.member() != null && p.colour != person.colour) Family.pushColour(this, p.member(), p.colour);
-            manage();
+            return true;
+        };
+        rules.setOnClickListener(v -> {
+            if (call(saveIt)) kidRules(p);
+        });
+        add(actions, Ui.tr("Salvar", "Save"), true, v -> {
+            if (!call(saveIt)) return;
+            if (isNew && p.kid) kidRules(p);
+            else manage();
         });
         if (!isNew && p.visitor && p.member() != null) {
             add(actions, Ui.tr("Sair desta TV", "Sign out of this TV"), false, v -> {
@@ -541,6 +546,134 @@ public class WhoActivity extends Activity {
         add(actions, Ui.tr("Voltar", "Back"), false, v -> manage());
         if (isNew) name.requestFocus();
         else swatches.getChildAt(0).requestFocus();
+    }
+
+    private static boolean call(java.util.concurrent.Callable<Boolean> f) {
+        try {
+            return f.call();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    // MARK: - What a kid can use (ADR 0095)
+
+    /**
+     * Everything a grown-up decides for one kid, on one page with the remote: screen time a day, bedtime, Live TV, and
+     * the apps on their home screen (the only ones they can open). Kept on this TV, behind the grown-up PIN like the
+     * rest of Manage people. Same as kidRules in web/profiles.js.
+     */
+    private void kidRules(People.Person p) {
+        LinearLayout c = page(Ui.tr("O que " + p.name + " pode usar", "What " + p.name + " can use", "Lo que " + p.name + " puede usar"),
+                Ui.tr("Só um adulto pode mudar isto. Fica guardado nesta TV.", "Only a grown-up can change this. It stays on this TV.",
+                        "Solo un adulto puede cambiar esto. Se queda en esta TV."));
+        final int[] limit = {ScreenTimeService.limit(this, p.id)}, bed = {ScreenTimeService.bed(this, p.id)};
+        final boolean[] live = {!People.liveOff(this, p.id)};
+        List<String> own = People.kidApps(this, p.id);
+        final boolean[] auto = {own == null};
+        final List<String[]> apps = HomeApps.shelfCandidates(this);
+        final java.util.Set<String> on = new java.util.LinkedHashSet<>();
+        Runnable autoPick = () -> {
+            on.clear();
+            for (String[] a : apps) if (p.teen ? People.teenApp(a[0]) : People.kidApp(a[0])) on.add(a[0]);
+        };
+        if (own == null) autoPick.run();
+        else on.addAll(own);
+
+        LinearLayout top = row(c, 30);
+        Button time = add(top, "", false, null), night = add(top, "", false, null), tv = add(top, "", false, null);
+        Runnable labels = () -> {
+            time.setText("⏳ " + Ui.tr("Tela por dia: ", "Screen time a day: ", "Pantalla al día: ") + ScreenTimeService.label(limit[0]));
+            night.setText("🌙 " + Ui.tr("Hora de dormir: ", "Bedtime: ", "A la cama: ") + ScreenTimeService.bedLabel(bed[0]));
+            tv.setText("📺 " + Ui.tr("TV ao vivo: ", "Live TV: ", "TV en vivo: ") + (live[0] ? Ui.tr("canais infantis", "kids' channels", "canales infantiles")
+                    : Ui.tr("desligada", "off", "apagada")));
+        };
+        labels.run();
+        time.setOnClickListener(v -> {
+            limit[0] = next(ScreenTime.CHOICES, limit[0]);
+            labels.run();
+        });
+        night.setOnClickListener(v -> {
+            bed[0] = next(ScreenTime.BEDTIMES, bed[0]);
+            labels.run();
+        });
+        tv.setOnClickListener(v -> {
+            live[0] = !live[0];
+            labels.run();
+        });
+
+        TextView appsHead = FeedbackActivity.text(this, Ui.tr("Apps na tela de " + p.name + ". Só estes abrem.", "Apps on " + p.name + "'s home screen. Only these open.",
+                "Apps en la pantalla de " + p.name + ". Solo estas se abren."), Ui.medium, 30 * k, 0xE6FFFFFF);
+        appsHead.setPadding(0, Math.round(36 * k), 0, Math.round(6 * k));
+        c.addView(appsHead);
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        scroll.setClipChildren(false);
+        LinearLayout grid = new LinearLayout(this);
+        grid.setOrientation(LinearLayout.VERTICAL);
+        grid.setPadding(0, Math.round(10 * k), 0, Math.round(10 * k));
+        scroll.addView(grid);
+        c.addView(scroll, new LinearLayout.LayoutParams(-1, Math.round(380 * k)));
+        final List<Button> ticks = new java.util.ArrayList<>();
+        Runnable paint = () -> {
+            for (int i = 0; i < ticks.size(); i++) {
+                boolean yes = on.contains(apps.get(i)[0]);
+                ticks.get(i).setText((yes ? "✓  " : "") + apps.get(i)[1]);
+                ticks.get(i).setBackground(tickBg(yes));
+            }
+        };
+        LinearLayout line = null;
+        for (int i = 0; i < apps.size(); i++) {
+            if (i % 4 == 0) line = row(grid, i == 0 ? 0 : 12);
+            final String pkg = apps.get(i)[0];
+            Button b = add(line, "", false, v -> {
+                if (!on.remove(pkg)) on.add(pkg);
+                auto[0] = false;
+                int at = 0;
+                for (int j = 0; j < apps.size(); j++) if (apps.get(j)[0].equals(pkg)) at = j;
+                ticks.get(at).setText((on.contains(pkg) ? "✓  " : "") + apps.get(at)[1]);
+                ticks.get(at).setBackground(tickBg(on.contains(pkg)));
+            });
+            b.getLayoutParams().width = Math.round(360 * k);
+            b.setSingleLine(true);
+            b.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            ticks.add(b);
+        }
+        paint.run();
+        if (apps.isEmpty()) {
+            TextView none = FeedbackActivity.text(this, Ui.tr("Nenhum app nesta TV ainda.", "No apps on this TV yet.", "Todavía no hay apps en esta TV."), Ui.regular, 28 * k, 0xCCFFFFFF);
+            grid.addView(none);
+        }
+
+        LinearLayout actions = row(c, 30);
+        add(actions, Ui.tr("Salvar", "Save", "Guardar"), true, v -> {
+            ScreenTimeService.setLimit(this, p.id, limit[0]);
+            ScreenTimeService.setBed(this, p.id, bed[0]);
+            People.setLiveOff(this, p.id, !live[0]);
+            People.setKidApps(this, p.id, auto[0] ? null : new java.util.ArrayList<>(on));
+            manage();
+        });
+        add(actions, Ui.tr("Deixar a TV escolher os apps", "Let the TV pick kids' apps", "Que la TV elija las apps"), false, v -> {
+            auto[0] = true;
+            autoPick.run();
+            paint.run();
+        });
+        add(actions, Ui.tr("Voltar", "Back"), false, v -> manage());
+        time.requestFocus();
+    }
+
+    /** The next choice along, round again after the last. */
+    private static int next(int[] choices, int now) {
+        int at = 0;
+        for (int i = 0; i < choices.length; i++) if (choices[i] == now) at = i;
+        return choices[(at + 1) % choices.length];
+    }
+
+    /** A ticked app is violet, the rest glass; either goes white with focus. */
+    private android.graphics.drawable.Drawable tickBg(boolean yes) {
+        android.graphics.drawable.StateListDrawable bg = new android.graphics.drawable.StateListDrawable();
+        bg.addState(new int[] {android.R.attr.state_focused}, FeedbackActivity.pill(0xFFFFFFFF, 0, 42 * k, 0, 0));
+        bg.addState(new int[] {}, FeedbackActivity.pill(yes ? Glow.VIOLET : 0x33FFFFFF, 0, 42 * k, 0, 0));
+        return bg;
     }
 
     private static int grownUps(List<People.Person> people) {

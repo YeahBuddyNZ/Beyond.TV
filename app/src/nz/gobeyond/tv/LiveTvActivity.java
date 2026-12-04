@@ -269,6 +269,13 @@ public class LiveTvActivity extends Activity {
         Watchdog.install(this);
         Ui.init(this);
         k = getResources().getDisplayMetrics().widthPixels / 1920f;
+        // A kid whose grown-up turned Live TV off (ADR 0095), however they got here (Ask, Continue).
+        if (People.liveOff(this)) {
+            android.widget.Toast.makeText(this, Ui.tr("A TV ao vivo está desligada para você. Peça a um adulto.", "Live TV is off for you. Ask a grown-up.",
+                    "La TV en vivo está apagada para ti. Pide a un adulto."), android.widget.Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
 
         root = new FrameLayout(this);
         backdrop = new FeedbackActivity.Backdrop(this);
