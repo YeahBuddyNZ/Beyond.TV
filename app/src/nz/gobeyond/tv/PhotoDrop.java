@@ -29,6 +29,9 @@ final class PhotoDrop implements Runnable {
         default String design() { return null; }
         /** The phone's choices (PhoneDesign's form); false if nothing could be used. */
         default boolean apply(String form) { return false; }
+        /** Set up from your phone's kids (ADR 0099): the kids' rules as JSON once the form's grown-up PIN is right,
+         *  else {"ok":false,...}. Null where the screen has no kids to offer. */
+        default String kids(String form) { return null; }
     }
 
     static final int PORT = 8096;
@@ -161,6 +164,14 @@ final class PhotoDrop implements Runnable {
                 boolean ok = body != null && sink.apply(new String(body, StandardCharsets.UTF_8));
                 answer(out, ok ? 200 : 400, "application/json", ("{\"ok\":" + ok + "}").getBytes(StandardCharsets.UTF_8));
                 return;
+            }
+            if (design != null && "POST".equals(method) && "/kids".equals(path)) {
+                byte[] body = length > 0 && length <= MOST_FORM ? readBody(in, (int) length) : new byte[0];
+                String kids = body == null ? null : sink.kids(new String(body, StandardCharsets.UTF_8));
+                if (kids != null) {
+                    answer(out, 200, "application/json", kids.getBytes(StandardCharsets.UTF_8));
+                    return;
+                }
             }
             answer(out, 404, "application/json", "{\"ok\":false}".getBytes(StandardCharsets.UTF_8));
         } catch (Exception ignored) {

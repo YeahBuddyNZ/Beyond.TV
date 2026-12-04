@@ -106,3 +106,4 @@ Each file is one decision: what we chose, why, and what it rules out. Short, pla
 | [0096](0096-installer-says-why-and-pairs-over-wifi.md) | The installer says why it can't reach the TV, and pairs over Wi-Fi (Wireless debugging) when port 5555 is shut |
 | [0097](0097-installer-opens-5555-for-wireless-debugging-tvs.md) | The installer opens port 5555 (`adb tcpip`) on TVs reached over Wireless debugging, so the switch works; it closes again when the TV restarts |
 | [0098](0098-settings-for-grown-ups.md) | Settings for grown-ups: once a PIN is set, Settings, the TV's settings and its original home screen need it whoever is watching, Family included, and a watch puts the PIN over the remote's Settings button |
+| [0099](0099-kids-settings-from-your-phone.md) | Kids' settings from your phone: each kid's apps, Live TV, screen time and bedtime on Set up from your phone, behind the grown-up PIN |

@@ -281,7 +281,10 @@ final class HomeData {
     }
 
     static List<String[]> findCity(String name) throws Exception {
+        // Only places in the TV's own country (tmdb_region, NZ by default): "Cambridge" is the Waikato one, not England's.
+        String country = Config.TMDB_REGION.trim().toUpperCase(Locale.ROOT);
         JSONObject o = new JSONObject(get("https://geocoding-api.open-meteo.com/v1/search?count=10&format=json&language=" + Ui.language
+                + (country.matches("[A-Z]{2}") ? "&countryCode=" + country : "")
                 + "&name=" + URLEncoder.encode(name.trim(), "UTF-8")));
         JSONArray results = o.optJSONArray("results");
         List<String[]> out = new ArrayList<>();

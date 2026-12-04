@@ -36,6 +36,9 @@ public class DesignActivity extends Activity {
     /** Opened from Getting started (ADR 0093): the code goes through gobeyond.nz/tv/design, then back to Getting started. */
     static final String EXTRA_SETUP = "setup";
     static final String WEB = "https://gobeyond.nz/tv/design";
+    /** Wrong grown-up PINs from phones before the kids' part stops listening, until the screen opens again. */
+    private static final int MOST_WRONG_PINS = 5;
+    private int wrongPins;
     private PhotoDrop drop;
     private boolean setup;
     private TextView status;
@@ -64,10 +67,32 @@ public class DesignActivity extends Activity {
                 @Override public String names() { return "[]"; }
                 @Override public String design() { return state(app); }
                 @Override public boolean apply(String form) {
-                    PhoneDesign d = PhoneDesign.read(form, towns(), new HashSet<>(ids(HomeApps.shelfCandidates(app))), HomeApps.MAX_SHELF);
-                    if (d == null) return false;
-                    main.post(() -> applied(d));
+                    List<String[]> candidates = HomeApps.shelfCandidates(app);
+                    PhoneDesign d = PhoneDesign.read(form, towns(), new HashSet<>(ids(candidates)), HomeApps.MAX_SHELF);
+                    List<PhoneDesign.Kid> kids = new ArrayList<>();
+                    String newPin = null;
+                    if (!PhotoDrop.param(form, "kids").isEmpty()) {
+                        String pin = PhotoDrop.param(form, "pin");
+                        String verdict = pinFor(app, pin);
+                        if (verdict == null) return false;
+                        if ("new".equals(verdict)) newPin = pin;
+                        Set<String> ids = new HashSet<>();
+                        for (People.Person p : kidsHere(app)) ids.add(p.id);
+                        kids = PhoneDesign.readKids(form, ids, new HashSet<>(ids(candidates)));
+                    }
+                    if (d == null && kids.isEmpty()) return false;
+                    final List<PhoneDesign.Kid> k = kids;
+                    final String pinNow = newPin;
+                    main.post(() -> applied(d, k, pinNow));
                     return true;
+                }
+                @Override public String kids(String form) {
+                    String verdict = pinFor(app, PhotoDrop.param(form, "pin"));
+                    if (verdict == null) {
+                        int left = Math.max(0, MOST_WRONG_PINS - wrongPins);
+                        return "{\"ok\":false,\"why\":\"" + (left == 0 ? "locked" : "pin") + "\",\"left\":" + left + "}";
+                    }
+                    return kidsNow(app, "new".equals(verdict));
                 }
             });
             drop.start();
@@ -156,8 +181,45 @@ public class DesignActivity extends Activity {
         List<String[]> candidates = HomeApps.shelfCandidates(c), apps = new ArrayList<>();
         for (String pkg : on) for (String[] a : candidates) if (a[0].equals(pkg)) { apps.add(keyed(a)); break; }
         for (String[] a : candidates) if (!on.contains(a[0])) apps.add(keyed(a));
-        return PhoneDesign.state(Prefs.theme(), Prefs.screensaver(), Prefs.city(), Prefs.weather(), Prefs.kupu(), Prefs.festive(),
-                Prefs.sounds(), towns(), apps, on, HomeApps.MAX_SHELF, "");
+        return PhoneDesign.withKids(PhoneDesign.state(Prefs.theme(), Prefs.screensaver(), Prefs.city(), Prefs.weather(), Prefs.kupu(),
+                Prefs.festive(), Prefs.sounds(), towns(), apps, on, HomeApps.MAX_SHELF, ""), People.hasPin(c), kidsHere(c).size());
+    }
+
+    // MARK: - Kids, behind the grown-up PIN (ADR 0099)
+
+    /** "ok" or "new" (PhoneDesign.pinCheck), or null for a wrong PIN or too many of them. */
+    private synchronized String pinFor(Context c, String typed) {
+        if (wrongPins >= MOST_WRONG_PINS) return null;
+        String verdict = PhoneDesign.pinCheck(People.pin(c), typed);
+        if (!"wrong".equals(verdict)) return verdict;
+        wrongPins++;
+        AppLog.w("set up from phone: wrong grown-up PIN");
+        return null;
+    }
+
+    /** The kids on this TV (not Family). */
+    private static List<People.Person> kidsHere(Context c) {
+        List<People.Person> out = new ArrayList<>();
+        for (People.Person p : People.list(c)) if (p.kid && !p.together()) out.add(p);
+        return out;
+    }
+
+    /** Each kid's rules as they are now, for the phone, as on the TV's own page (WhoActivity.kidRules). */
+    private static String kidsNow(Context c, boolean newPin) {
+        List<String[]> apps = HomeApps.shelfCandidates(c);
+        List<PhoneDesign.Kid> kids = new ArrayList<>();
+        for (People.Person p : kidsHere(c)) {
+            PhoneDesign.Kid k = new PhoneDesign.Kid();
+            k.id = p.id;
+            k.name = p.name;
+            k.time = ScreenTimeService.limit(c, p.id);
+            k.bed = ScreenTimeService.bed(c, p.id);
+            k.live = !People.liveOff(c, p.id);
+            k.apps = People.kidApps(c, p.id);
+            for (String[] a : apps) if (p.teen ? People.teenApp(a[0]) : People.kidApp(a[0])) k.auto.add(a[0]);
+            kids.add(k);
+        }
+        return PhoneDesign.kidsState(newPin, kids, apps);
     }
 
     private static String[] keyed(String[] app) {
@@ -165,8 +227,28 @@ public class DesignActivity extends Activity {
     }
 
     /** On the UI thread: the phone's choices, then home to see them. */
-    private void applied(PhoneDesign d) {
+    private void applied(PhoneDesign d, List<PhoneDesign.Kid> kids, String newPin) {
         if (isFinishing()) return;
+        if (newPin != null) People.setPin(this, newPin);
+        for (PhoneDesign.Kid k : kids) {
+            ScreenTimeService.setLimit(this, k.id, k.time);
+            ScreenTimeService.setBed(this, k.id, k.bed);
+            People.setLiveOff(this, k.id, !k.live);
+            People.setKidApps(this, k.id, k.apps);
+        }
+        if (!kids.isEmpty()) AppLog.w("set up from phone: kids' rules for " + kids.size());
+        if (d != null) design(d);
+        AppLog.w("set up from phone: applied");
+        status.setText("✓  " + Ui.tr("Pronto! Sua tela inicial mudou.", "Done! Your home screen has changed.", "¡Listo! Tu pantalla de inicio ha cambiado."));
+        main.postDelayed(() -> {
+            if (isFinishing()) return;
+            if (setup) setResult(RESULT_OK);
+            else startActivity(new Intent(this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
+            finish();
+        }, 2500);
+    }
+
+    private static void design(PhoneDesign d) {
         if (d.theme != null) Prefs.setTheme(d.theme);
         if (d.saver != null) Prefs.setScreensaver(d.saver);
         if (d.weather != null) Prefs.setWeather(d.weather);
@@ -177,14 +259,6 @@ public class DesignActivity extends Activity {
             for (String[] c : SetupActivity.CITIES) if (c[0].equals(d.town)) Prefs.setCity(c[0], c[1], c[2]);
         }
         if (d.shelf != null) Prefs.setShelf(d.shelf);
-        AppLog.w("set up from phone: applied");
-        status.setText("✓  " + Ui.tr("Pronto! Sua tela inicial mudou.", "Done! Your home screen has changed.", "¡Listo! Tu pantalla de inicio ha cambiado."));
-        main.postDelayed(() -> {
-            if (isFinishing()) return;
-            if (setup) setResult(RESULT_OK);
-            else startActivity(new Intent(this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
-            finish();
-        }, 2500);
     }
 
     private byte[] page() throws Exception {
