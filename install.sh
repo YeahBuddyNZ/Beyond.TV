@@ -24,7 +24,9 @@ step() { printf '\n%s%s%s\n' "$G$B" "$*" "$N"; }
 tv()   { printf '  %s📺 On the TV:%s %s\n' "$Y$B" "$N" "$*"; }
 oops() { printf '\n%s%s%s\n' "$R$B" "$*" "$N" >&2; exit 1; }
 # Piped into bash, stdin is this script, so questions are read from the terminal.
-ask()  { local a; printf '%s ' "$1" >/dev/tty; IFS= read -r a </dev/tty || a=; printf '%s' "$a"; }
+# Keys pressed while it was waiting would answer the next question, so they're thrown away first.
+ask()  { local a; while IFS= read -r -t 0.1 a </dev/tty 2>/dev/null; do :; done
+         printf '%s ' "$1" >/dev/tty; IFS= read -r a </dev/tty || a=; printf '%s' "$a"; }
 
 say ""
 say "${B}  ● ●   Beyond™ TV${N}"
@@ -144,8 +146,12 @@ explain() {
       say "  ${D}(No box? Press a button on the remote: it can hide behind the screensaver. Still nothing:"
       say "  Developer options → Revoke USB debugging authorisations. The box comes up again by itself.)${N}" ;;
     refused)
-      say "  The TV is there, but its debugging door is shut."
-      tv "Settings → System → Developer options → switch ${B}USB debugging${N} off, then on again." ;;
+      if [ "${T##*:}" = 5555 ]; then
+        say "  The TV is there, but its debugging door is shut."
+        tv "Settings → System → Developer options → switch ${B}USB debugging${N} off, then on again."
+      else
+        say "  The TV hasn't let this computer in yet: it needs pairing first."
+      fi ;;
     noroute)
       say "  This computer isn't allowed to reach the TV."
       if [ "$(uname -s)" = Darwin ]; then
@@ -180,9 +186,10 @@ for _ in $(seq 1 90); do
   [ "$why" = "$last" ] || { explain "$why"; last="$why"; }
   if [ "$why" = refused ]; then refused=$((refused + 1)); else refused=0; fi
   # Shut for 20 seconds after switching debugging off and on: likely a TV that only debugs over Wi-Fi.
-  if [ "$refused" -ge 10 ] && [ "$asked" = no ]; then
+  # A Wireless debugging port that says no isn't paired yet, so ask straight away.
+  if { [ "$refused" -ge 10 ] || { [ "$refused" -ge 1 ] && [ "${T##*:}" != 5555 ]; }; } && [ "$asked" = no ]; then
     asked=yes
-    say "  Newer TVs open a different door. Let's try that."
+    [ "${T##*:}" = 5555 ] && say "  Newer TVs open a different door. Let's try that."
     pair_wireless
     last=""; refused=0
   fi
