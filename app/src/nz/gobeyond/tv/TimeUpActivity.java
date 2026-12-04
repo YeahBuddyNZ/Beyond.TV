@@ -32,6 +32,8 @@ public class TimeUpActivity extends Activity {
         Ui.init(this);
         float k = getResources().getDisplayMetrics().widthPixels / 1920f;
         People.Person me = People.current(this);
+        // Bedtime (ADR 0095) has its own goodnight words; the buttons are the same.
+        boolean bed = ScreenTimeService.asleep(this);
 
         FrameLayout root = new FrameLayout(this);
         root.addView(new FeedbackActivity.Backdrop(this), new FrameLayout.LayoutParams(-1, -1));
@@ -50,15 +52,18 @@ public class TimeUpActivity extends Activity {
         mp.bottomMargin = Math.round(44 * k);
         column.addView(moon, mp);
         String name = me.name == null ? "" : me.name.trim();
-        TextView words = FeedbackActivity.text(this, Ui.tr("Por hoje é só, " + name, "That's screen time for today, " + name,
-                "Eso es todo por hoy, " + name), Ui.displaySemibold, 76 * k, 0xFFFFFFFF);
+        TextView words = FeedbackActivity.text(this, bed ? Ui.tr("Hora de dormir, " + name, "Time for bed, " + name, "Hora de dormir, " + name)
+                : Ui.tr("Por hoje é só, " + name, "That's screen time for today, " + name, "Eso es todo por hoy, " + name), Ui.displaySemibold, 76 * k, 0xFFFFFFFF);
         column.addView(words, new LinearLayout.LayoutParams(-1, -2));
-        TextView kind = FeedbackActivity.text(this, Ui.tr("Que bom que você assistiu! Que tal um jogo, um livro ou brincar lá fora?",
+        TextView kind = FeedbackActivity.text(this, bed ? Ui.tr("Que dia bom! Hora de escovar os dentes e pegar um livro.",
+                "What a great day! Time for teeth, pyjamas and a story.", "¡Qué buen día! Hora de lavarse los dientes y leer un cuento.")
+                : Ui.tr("Que bom que você assistiu! Que tal um jogo, um livro ou brincar lá fora?",
                 "Great watching! How about a game, a book, or a run around outside?",
                 "¡Qué bien lo pasaste! ¿Qué tal un juego, un libro o jugar fuera?"), Ui.regular, 40 * k, 0xE6FFFFFF);
         kind.setPadding(0, Math.round(24 * k), 0, 0);
         column.addView(kind, new LinearLayout.LayoutParams(-1, -2));
-        TextView later = FeedbackActivity.text(this, Ui.tr("Amanhã tem mais.", "More tomorrow.", "Mañana hay más."), Ui.regular, 34 * k, 0xA6FFFFFF);
+        TextView later = FeedbackActivity.text(this, bed ? Ui.tr("A TV espera por você de manhã. Durma bem.", "The TV will be here in the morning. Sleep well.",
+                "La TV te espera por la mañana. Que duermas bien.") : Ui.tr("Amanhã tem mais.", "More tomorrow.", "Mañana hay más."), Ui.regular, 34 * k, 0xA6FFFFFF);
         later.setPadding(0, Math.round(30 * k), 0, Math.round(56 * k));
         column.addView(later, new LinearLayout.LayoutParams(-1, -2));
 

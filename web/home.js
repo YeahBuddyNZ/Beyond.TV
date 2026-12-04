@@ -156,18 +156,19 @@
           if ((SHELF[s][1].test(apps[a].id) || SHELF[s][2].test(apps[a].title)) && out.indexOf(apps[a]) < 0) { out.push(apps[a]); break; }
         }
       }
-      if (window.Profiles && Profiles.kid()) {
-        // A kids' profile starts with the kids' apps the TV has, in the same order. A teen gets YouTube and music too.
-        var fits = Profiles.teen() ? Profiles.teenApp : Profiles.kidApp;
-        out = out.filter(function (a) { return fits(a); });
-        for (var k = 0; k < apps.length && out.length < MAX_SHELF; k++) if (fits(apps[k]) && out.indexOf(apps[k]) < 0) out.push(apps[k]);
-      }
-      if (!out.length) out = apps.slice(0, MAX_SHELF);
     }
+    if (window.Profiles && Profiles.kid()) {
+      // A kids' profile: the apps a grown-up picked for them (ADR 0095), else the kids' apps the TV has, in the same
+      // order. A teen gets YouTube and music too. Their own dock order still counts, but only for apps they may open.
+      out = out.filter(Profiles.allowed);
+      for (var k = 0; k < apps.length && out.length < MAX_SHELF; k++) if (Profiles.allowed(apps[k]) && out.indexOf(apps[k]) < 0) out.push(apps[k]);
+    }
+    if (!out.length && !(window.Profiles && Profiles.kid() && Profiles.own('allow'))) out = apps.slice(0, MAX_SHELF);
     // Live TV is always the first tile (ADR 0090): the aerial, the free-to-air apps and free world news, one press away.
     LIVE_TILE.title = tr('TV aberta', 'Live TV', 'TV en vivo');
-    shelf = [LIVE_TILE].concat(out);
-    others = apps.filter(function (x) { return shelf.indexOf(x) < 0; });
+    // Not for a kid whose grown-up turned Live TV off; a kid's All Apps holds only what they may open (ADR 0095).
+    shelf = window.Profiles && Profiles.liveOff() ? out : [LIVE_TILE].concat(out);
+    others = apps.filter(function (x) { return shelf.indexOf(x) < 0 && (!window.Profiles || Profiles.mayOpen(x)); });
   }
 
   // MARK: - Focus
@@ -1258,6 +1259,10 @@
     return function () {
       if (jobsFirst()) return;
       if (!ScreenTime.allowed()) return;
+      if (window.Profiles && !Profiles.mayOpen({id: id, title: name})) {
+        toast(tr('Peça a um adulto para liberar este app.', 'Ask a grown-up to turn this app on for you.', 'Pide a un adulto que active esta app.'));
+        return;
+      }
       // Plex opens Beyond TV's own Plex screen: Continue Watching, the libraries and the player, right here.
       if (/plex/i.test(name || '') || /plex|cdp-30/i.test(id || '')) { Plex.open(); Family.now('Plex'); return; }
       if (id === Music.app.id) { Music.open(); return; }
@@ -1817,6 +1822,7 @@
     TV.apps(function (list) {
       apps = window.Music && Music.found() ? [Music.app].concat(list) : list;
       Data.setApps(apps);
+      if (Profiles.useApps) Profiles.useApps(function () { return apps; });
       pickShelf();
       TV.inputs(function (list2) {
         inputs = list2;

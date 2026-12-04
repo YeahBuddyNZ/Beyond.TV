@@ -7,6 +7,20 @@ var I18N = (function () {
 
   var lang = 'en';
   var german = {
+    // What a kid can use and bedtime (ADR 0095)
+    "Apps, Live TV and bedtime": "Apps, Live-TV und Schlafenszeit",
+    "Only a grown-up can change this. It stays on this TV.": "Nur Erwachsene können das ändern. Es bleibt auf diesem Fernseher.",
+    "Bedtime: ": "Schlafenszeit: ",
+    "Live TV: ": "Live-TV: ",
+    "kids' channels": "Kindersender",
+    "none": "keine",
+    "No apps on this TV yet.": "Noch keine Apps auf diesem Fernseher.",
+    "Let the TV pick kids' apps": "Kinder-Apps vom Fernseher wählen lassen",
+    "Live TV is off for you. Ask a grown-up.": "Live-TV ist für dich aus. Frag einen Erwachsenen.",
+    "Ask a grown-up to turn this app on for you.": "Bitte einen Erwachsenen, diese App für dich freizuschalten.",
+    "🌙 bedtime": "🌙 Schlafenszeit",
+    "What a great day! Time for teeth, pyjamas and a story.": "Was für ein schöner Tag! Zähne putzen, Schlafanzug an und eine Geschichte.",
+    "The TV will be here in the morning. Sleep well.": "Der Fernseher ist morgen früh noch da. Schlaf gut.",
     // Phone controllers (pads.js, arcade.js, ADR 0080)
     " picked up a controller": " hat einen Controller genommen",
     "🏓 Two players! ": "🏓 Zwei Spieler! ",
@@ -1060,6 +1074,16 @@ var I18N = (function () {
     if (m) return m[1] + ' hat ja gesagt! ' + m[2] + ' Minuten mehr, ' + m[3] + '.';
     m = /^Not this time, (.+)\. (.+) said maybe tomorrow\.$/.exec(en);
     if (m) return 'Diesmal nicht, ' + m[1] + '. ' + m[2] + ' sagt: vielleicht morgen.';
+    m = /^What (.+) can use$/.exec(en);
+    if (m) return 'Was ' + m[1] + ' nutzen darf';
+    m = /^Apps on (.+)'s home screen\. Only these open\.$/.exec(en);
+    if (m) return 'Apps auf dem Startbildschirm von ' + m[1] + '. Nur diese gehen auf.';
+    m = /^🌙 bed at (.+)$/.exec(en);
+    if (m) return '🌙 ins Bett um ' + m[1];
+    m = /^Time for bed, (.+)$/.exec(en);
+    if (m) return 'Zeit fürs Bett, ' + m[1];
+    m = /^Bedtime in (\d+) minutes, (.+)\. Time to find a good place to stop\.$/.exec(en);
+    if (m) return m[2] + ', in ' + m[1] + ' Minuten ist Schlafenszeit. Zeit, eine gute Stelle zum Aufhören zu finden.';
     m = /^That's screen time for today, (.+)$/.exec(en);
     if (m) return 'Das war die Bildschirmzeit für heute, ' + m[1];
     m = /^⏳ (.+) of screen time left$/.exec(en);
@@ -1080,6 +1104,20 @@ var I18N = (function () {
   }
 
   var russian = {
+    // What a kid can use and bedtime (ADR 0095)
+    "Apps, Live TV and bedtime": "Приложения, эфир и время сна",
+    "Only a grown-up can change this. It stays on this TV.": "Изменить это может только взрослый. Хранится на этом телевизоре.",
+    "Bedtime: ": "Время сна: ",
+    "Live TV: ": "Эфир: ",
+    "kids' channels": "детские каналы",
+    "none": "нет",
+    "No apps on this TV yet.": "На этом телевизоре пока нет приложений.",
+    "Let the TV pick kids' apps": "Пусть телевизор выберет детские приложения",
+    "Live TV is off for you. Ask a grown-up.": "Эфир для тебя выключен. Спроси взрослого.",
+    "Ask a grown-up to turn this app on for you.": "Попроси взрослого включить для тебя это приложение.",
+    "🌙 bedtime": "🌙 пора спать",
+    "What a great day! Time for teeth, pyjamas and a story.": "Какой хороший день! Чистим зубы, пижама и сказка.",
+    "The TV will be here in the morning. Sleep well.": "Телевизор будет ждать тебя утром. Спокойной ночи.",
     // Phone controllers (pads.js, arcade.js, ADR 0080)
     " picked up a controller": " взял джойстик",
     "🏓 Two players! ": "🏓 Два игрока! ",
@@ -2136,6 +2174,16 @@ var I18N = (function () {
     if (m) return m[1] + ' разрешил! Ещё ' + m[2] + ' минут, ' + m[3] + '.';
     m = /^Not this time, (.+)\. (.+) said maybe tomorrow\.$/.exec(en);
     if (m) return 'Не сейчас, ' + m[1] + '. ' + m[2] + ' говорит: может, завтра.';
+    m = /^What (.+) can use$/.exec(en);
+    if (m) return 'Что можно ' + m[1];
+    m = /^Apps on (.+)'s home screen\. Only these open\.$/.exec(en);
+    if (m) return 'Приложения на экране: ' + m[1] + '. Открываются только они.';
+    m = /^🌙 bed at (.+)$/.exec(en);
+    if (m) return '🌙 спать в ' + m[1];
+    m = /^Time for bed, (.+)$/.exec(en);
+    if (m) return 'Пора спать, ' + m[1];
+    m = /^Bedtime in (\d+) minutes, (.+)\. Time to find a good place to stop\.$/.exec(en);
+    if (m) return m[2] + ', через ' + m[1] + ' мин пора спать. Найди хорошее место, чтобы остановиться.';
     m = /^That's screen time for today, (.+)$/.exec(en);
     if (m) return 'На сегодня экранное время всё, ' + m[1];
     m = /^⏳ (.+) of screen time left$/.exec(en);

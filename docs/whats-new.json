@@ -2,6 +2,15 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "kids-accounts",
+      "date": "2026-12-04",
+      "en": ["Kids' accounts", "Pick each kid's apps, Live TV, screen time and bedtime on the TV: Manage people, then a kid"],
+      "pt": ["Contas infantis", "Apps, TV ao vivo, tempo de tela e hora de dormir de cada criança, na TV em Pessoas"],
+      "es": ["Cuentas infantiles", "Apps, TV en vivo, tiempo de pantalla y hora de dormir de cada niño, en la TV en Personas"],
+      "de": ["Kinderkonten", "Apps, Live-TV, Bildschirmzeit und Schlafenszeit für jedes Kind am Fernseher: Personen, dann das Kind"],
+      "ru": ["Детские аккаунты", "Приложения, эфир, экранное время и время сна для каждого ребёнка на ТВ: Люди, затем ребёнок"]
+    },
+    {
       "id": "report-ask-answer",
       "date": "2026-12-03",
       "en": ["Report an answer", "Ask Beyond has Report this answer under every answer, so the Beyond team can fix one that's wrong"],

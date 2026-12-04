@@ -6,6 +6,21 @@ final class German {
 
     static String text(String english) {
         switch (english) {
+            // What a kid can use and bedtime (ADR 0095)
+            case "Ask a grown-up to turn this app on for you.": return "Bitte einen Erwachsenen, diese App für dich freizuschalten.";
+            case "Apps, Live TV and bedtime": return "Apps, Live-TV und Schlafenszeit";
+            case "Only a grown-up can change this. It stays on this TV.": return "Nur Erwachsene können das ändern. Es bleibt auf diesem Fernseher.";
+            case "Screen time a day: ": return "Bildschirmzeit pro Tag: ";
+            case "Bedtime: ": return "Schlafenszeit: ";
+            case "Live TV: ": return "Live-TV: ";
+            case "kids' channels": return "Kindersender";
+            case "none": return "keine";
+            case "No apps on this TV yet.": return "Noch keine Apps auf diesem Fernseher.";
+            case "Let the TV pick kids' apps": return "Kinder-Apps vom Fernseher wählen lassen";
+            case "Live TV is off for you. Ask a grown-up.": return "Live-TV ist für dich aus. Frag einen Erwachsenen.";
+            case "🌙 bedtime": return "🌙 Schlafenszeit";
+            case "What a great day! Time for teeth, pyjamas and a story.": return "Was für ein schöner Tag! Zähne putzen, Schlafanzug an und eine Geschichte.";
+            case "The TV will be here in the morning. Sleep well.": return "Der Fernseher ist morgen früh noch da. Schlaf gut.";
             // Set up from your phone (ADR 0092)
             case "Use my phone": return "Mit dem Handy";
             case "1. Point your phone's camera at the code.\n2. Designed yours on gobeyond.nz? It's there. If not, do it now.\n3. Tap Send to my TV.": return "1. Richte die Handykamera auf den Code.\n2. Schon auf gobeyond.nz gestaltet? Dann ist es da. Sonst mach es jetzt.\n3. Tipp auf An meinen Fernseher senden.";
@@ -714,6 +729,17 @@ final class German {
             case "This TV doesn't let Beyond™ TV restart it. Unplug the TV at the wall for a minute.": return "Dieser Fernseher lässt sich von Beyond™ TV nicht neu starten. Zieh eine Minute den Stecker.";
             case "Slow or stuttering? Check the TV": return "Langsam oder ruckelig? Fernseher prüfen";
             default:
+                // What a kid can use and bedtime (ADR 0095)
+                if (english.startsWith("What ") && english.endsWith(" can use")) return "Was " + english.substring(5, english.length() - 8) + " nutzen darf";
+                if (english.startsWith("Apps on ") && english.endsWith("'s home screen. Only these open."))
+                    return "Apps auf dem Startbildschirm von " + english.substring(8, english.length() - 32) + ". Nur diese gehen auf.";
+                if (english.startsWith("🌙 bed at ")) return "🌙 ins Bett um " + english.substring(10);
+                if (english.startsWith("Time for bed, ")) return "Zeit fürs Bett, " + english.substring(14);
+                if (english.startsWith("Bedtime in ") && english.contains(" minutes, ")) {
+                    int at = english.indexOf(" minutes, ");
+                    String name = english.substring(at + 10).replace(". Time to find a good place to stop.", "");
+                    return name + ", in " + english.substring(11, at) + " Minuten ist Schlafenszeit. Zeit, eine gute Stelle zum Aufhören zu finden.";
+                }
                 if (english.endsWith(" to go · to-dos today")) return "Noch " + english.substring(0, english.length() - 21) + " · Aufgaben heute";
                 if (english.startsWith("Asked ") && english.endsWith(". The TV will tell you when they answer."))
                     return "Gefragt: " + english.substring(6, english.length() - 40) + ". Der Fernseher sagt dir, wenn sie antworten.";

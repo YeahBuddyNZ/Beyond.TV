@@ -6,6 +6,8 @@
  * 15 or 30 more minutes, or one more game) and one tap in Beyond Family says yes. A new day starts fresh at midnight.
  * Kept on this TV only (localStorage), never sent anywhere. ScreenTime.java is the same on Google TV: change one,
  * change both. The sums are in ScreenTime.rules (tests/screentime.test.js). Plain ES5.
+ * Bedtime (ADR 0095): a kid's bedtime, set beside the limit, from 7 pm to 9 pm. From then until 6:30 the next morning
+ * apps wait for the morning and a goodnight card shows instead; a grown-up's PIN gives 15 more minutes tonight.
  */
 var ScreenTime = (function () {
   'use strict';
@@ -18,6 +20,8 @@ var ScreenTime = (function () {
   var GAP = 6 * 3600000;
   /** The most one stretch away can count. */
   var STRETCH = 3 * 3600000;
+  /** Bedtimes a grown-up can pick, in minutes after midnight (0: none), and when bedtime ends in the morning. */
+  var BEDTIMES = [0, 19 * 60, 19 * 60 + 30, 20 * 60, 20 * 60 + 30, 21 * 60], MORNING = 6 * 60 + 30;
 
   // MARK: - The sums (no screen, no storage)
 
@@ -32,7 +36,9 @@ var ScreenTime = (function () {
   function fresh(s, now) {
     s = s || {};
     if (!s.limits) s.limits = {};
-    if (s.day !== day(now)) { s.day = day(now); s.used = {}; s.extra = {}; s.warned = {}; }
+    if (!s.beds) s.beds = {};
+    if (s.day !== day(now)) { s.day = day(now); s.used = {}; s.extra = {}; s.warned = {}; s.later = {}; }
+    if (!s.later) s.later = {};
     if (!s.used) s.used = {};
     if (!s.extra) s.extra = {};
     if (!s.warned) s.warned = {};
@@ -53,6 +59,33 @@ var ScreenTime = (function () {
     return Math.max(0, Math.ceil(ms / 60000));
   }
 
+  function minuteOfDay(t) { var d = new Date(t); return d.getHours() * 60 + d.getMinutes(); }
+
+  /**
+   * Past this kid's bedtime, or before 6:30 in the morning. later holds the minute a grown-up said they may stay up
+   * until, tonight only (a new day clears it, so after midnight it is set again from then).
+   */
+  function asleep(s, id, minute) {
+    var bed = s.beds[id], until = s.later[id];
+    if (!bed) return false;
+    if (minute < MORNING) return until === undefined || until >= MORNING || minute >= until;
+    return minute >= Math.max(bed, until === undefined || until < MORNING ? 0 : until);
+  }
+
+  /** Minutes until bedtime (with any extra), or -1 with no bedtime or when it's already bedtime. */
+  function toBed(s, id, minute) {
+    var bed = s.beds[id], until = s.later[id];
+    if (!bed || minute < MORNING || asleep(s, id, minute)) return -1;
+    return Math.max(bed, until === undefined ? 0 : until) - minute;
+  }
+
+  /** "7:30 pm" (0: ''). */
+  function clock(minute) {
+    if (!minute) return '';
+    var h = Math.floor(minute / 60) % 24, m = minute % 60;
+    return (h % 12 === 0 ? 12 : h % 12) + ':' + (m < 10 ? '0' : '') + m + (h < 12 ? ' am' : ' pm');
+  }
+
   /** "1 h 30 min", "45 min". */
   function label(min) {
     if (!min) return tr('sem limite', 'no limit', 'sin límite');
@@ -62,7 +95,8 @@ var ScreenTime = (function () {
     return h + hours + (m ? ' ' + m + mins : '');
   }
 
-  var rules = {CHOICES: CHOICES, day: day, fresh: fresh, counted: counted, minutesLeft: minutesLeft, label: label};
+  var rules = {CHOICES: CHOICES, BEDTIMES: BEDTIMES, day: day, fresh: fresh, counted: counted, minutesLeft: minutesLeft, label: label,
+    minuteOfDay: minuteOfDay, asleep: asleep, toBed: toBed, clock: clock};
 
   // MARK: - On this TV
 
@@ -79,6 +113,13 @@ var ScreenTime = (function () {
     var me = window.Profiles ? Profiles.current() : null;
     if (!me || !me.kid || me.together) return null;
     return load().limits[me.id] ? me : null;
+  }
+
+  /** The watcher, when they're a kid with a bedtime and it's bedtime now; else null. */
+  function sleepy() {
+    var me = window.Profiles ? Profiles.current() : null;
+    if (!me || !me.kid || me.together) return null;
+    return asleep(load(), me.id, minuteOfDay(Date.now())) ? me : null;
   }
 
   var awayAt = 0, awayWho = null, showing = null;
@@ -110,13 +151,26 @@ var ScreenTime = (function () {
   setInterval(function () {
     var now = Date.now(), me = limited(), gap = now - lastTick;
     lastTick = now;
-    if (!me || document.hidden || !document.querySelector('.layer.px-player') || gap > 120000) return;
-    add(me.id, gap);
-    check();
+    if (document.hidden || !document.querySelector('.layer.px-player') || gap > 120000) return;
+    if (me) add(me.id, gap);
+    check();   // also bedtime, for a kid with no limit
   }, 30000);
 
-  /** Five minutes to go, or time's up. */
+  /** Five minutes to go, or time's up (or bedtime). */
   function check() {
+    var kid = window.Profiles ? Profiles.current() : null;
+    if (kid && kid.kid && !kid.together) {
+      var b = load(), minute = minuteOfDay(Date.now());
+      if (asleep(b, kid.id, minute)) { if (document.querySelector('.layer.px-player') && window.UI && UI.top()) UI.top().close(); timeUp(); return; }
+      var soon = toBed(b, kid.id, minute);
+      if (soon > 0 && soon <= WARN && !b.warned[kid.id + ':bed']) {
+        b.warned[kid.id + ':bed'] = true;
+        save(b);
+        UI.toast(tr(kid.name + ', hora de dormir em ' + soon + ' min. Hora de achar um bom lugar para parar.',
+          'Bedtime in ' + soon + ' minutes, ' + kid.name + '. Time to find a good place to stop.',
+          kid.name + ', a la cama en ' + soon + ' min. Hora de buscar un buen momento para parar.'));
+      }
+    }
     var me = limited();
     if (!me) return;
     var s = load(), left = minutesLeft(s, me.id);
@@ -132,6 +186,7 @@ var ScreenTime = (function () {
 
   /** May the watcher open an app? A kid whose time is used up gets the kind card instead. */
   function allowed() {
+    if (sleepy()) { timeUp(); return false; }
     var me = limited();
     if (!me || minutesLeft(load(), me.id) > 0) return true;
     timeUp();
@@ -140,7 +195,7 @@ var ScreenTime = (function () {
 
   /** That's screen time for today: kind words, OK, or a grown-up's 15 more minutes. */
   function timeUp() {
-    var me = limited();
+    var bed = sleepy(), me = bed || limited();
     if (!me || showing) return;
     showing = UI.open({
       cls: 'bt-outside bt-karaoke bt-timeup',
@@ -148,10 +203,17 @@ var ScreenTime = (function () {
         var box = UI.el('div', 'bt-box', layer);
         var face = UI.el('div', 'mic', box, '🌙');
         face.style.background = me.colour || '#6E3DDB';
-        UI.el('div', 'who', box, tr('Por hoje é só, ' + me.name, "That's screen time for today, " + me.name, 'Eso es todo por hoy, ' + me.name));
-        UI.el('div', 'bt-sub song', box, tr('Que bom que você assistiu! Que tal um jogo, um livro ou brincar lá fora?',
-          'Great watching! How about a game, a book, or a run around outside?', '¡Qué bien lo pasaste! ¿Qué tal un juego, un libro o jugar fuera?'));
-        UI.el('div', 'count', box, tr('Amanhã tem mais.', 'More tomorrow.', 'Mañana hay más.'));
+        if (bed) {
+          UI.el('div', 'who', box, tr('Hora de dormir, ' + me.name, 'Time for bed, ' + me.name, 'Hora de dormir, ' + me.name));
+          UI.el('div', 'bt-sub song', box, tr('Que dia bom! Hora de escovar os dentes e pegar um livro.',
+            'What a great day! Time for teeth, pyjamas and a story.', '¡Qué buen día! Hora de lavarse los dientes y leer un cuento.'));
+          UI.el('div', 'count', box, tr('A TV espera por você de manhã. Durma bem.', 'The TV will be here in the morning. Sleep well.', 'La TV te espera por la mañana. Que duermas bien.'));
+        } else {
+          UI.el('div', 'who', box, tr('Por hoje é só, ' + me.name, "That's screen time for today, " + me.name, 'Eso es todo por hoy, ' + me.name));
+          UI.el('div', 'bt-sub song', box, tr('Que bom que você assistiu! Que tal um jogo, um livro ou brincar lá fora?',
+            'Great watching! How about a game, a book, or a run around outside?', '¡Qué bien lo pasaste! ¿Qué tal un juego, un libro o jugar fuera?'));
+          UI.el('div', 'count', box, tr('Amanhã tem mais.', 'More tomorrow.', 'Mañana hay más.'));
+        }
         var row = UI.el('div', 'bt-buttons', box);
         a.add(UI.button(row, '✓  ' + tr('Combinado', 'OK', 'Vale'), null, 'primary'), function () { a.close(); }, {first: true});
         a.add(UI.button(row, tr('Adulto: mais 15 min', 'Grown-up: 15 more minutes', 'Adulto: 15 min más')), function () {
@@ -243,9 +305,16 @@ var ScreenTime = (function () {
     }
   }
 
-  /** A grown-up's extra minutes, for today only. */
+  /** A grown-up's extra minutes, for today only: past bedtime when it's bedtime, else more screen time. */
   function more(id, min) {
-    var s = load();
+    var s = load(), minute = minuteOfDay(Date.now());
+    if (asleep(s, id, minute)) {
+      s.later[id] = minute + min;
+      s.warned[id + ':bed'] = false;
+      save(s);
+      UI.toast(tr('Mais ' + min + ' minutos.', min + ' more minutes.', min + ' minutos más.'));
+      return;
+    }
     s.extra[id] = (s.extra[id] || 0) + min;
     s.warned[id] = false;
     save(s);
@@ -255,7 +324,15 @@ var ScreenTime = (function () {
   return {
     rules: rules,
     CHOICES: CHOICES,
+    BEDTIMES: BEDTIMES,
     label: label,
+    clock: clock,
+    bed: function (id) { return load().beds[id] || 0; },
+    setBed: function (id, minute) {
+      var s = load();
+      if (minute) s.beds[id] = minute; else delete s.beds[id];
+      save(s);
+    },
     limit: function (id) { return load().limits[id] || 0; },
     setLimit: function (id, min) {
       var s = load();
@@ -264,6 +341,12 @@ var ScreenTime = (function () {
     },
     /** "40 min of screen time left" for a kid with a limit, else ''. */
     line: function () {
+      var kid = window.Profiles ? Profiles.current() : null;
+      if (kid && kid.kid && !kid.together) {
+        var b = load(), minute = minuteOfDay(Date.now()), soon = toBed(b, kid.id, minute);
+        if (asleep(b, kid.id, minute)) return tr('🌙 hora de dormir', '🌙 bedtime', '🌙 hora de dormir');
+        if (!limited() && soon >= 0 && soon <= 60) return tr('🌙 cama às ' + clock(minute + soon), '🌙 bed at ' + clock(minute + soon), '🌙 a la cama a las ' + clock(minute + soon));
+      }
       var me = limited();
       if (!me) return '';
       var left = minutesLeft(load(), me.id);

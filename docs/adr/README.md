@@ -102,3 +102,4 @@ Each file is one decision: what we chose, why, and what it rules out. Short, pla
 | [0092](0092-set-up-from-your-phone.md) | Set up from your phone: scan a code on the TV, pick the apps, look, screensaver and town on the phone, and Send to my TV |
 | [0093](0093-design-your-tv-before-you-have-it.md) | Design your TV before you have it: gobeyond.nz/tv/design, then Use my phone in Getting started hands it to the TV over the home Wi-Fi |
 | [0094](0094-google-play-build.md) | A Google Play build: `build.sh --play` makes the bundle (no updater, no Remote Buttons app, API 34), one signing key for both, and Report this answer in Ask Beyond |
+| [0095](0095-kids-accounts-on-the-tv.md) | Kids' accounts set up on the TV: each kid's apps, Live TV, screen time and bedtime on one page behind the grown-up PIN |

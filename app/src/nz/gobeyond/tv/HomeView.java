@@ -623,9 +623,10 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     }
 
     /** Live TV is always the first tile on the shelf (ADR 0090): the aerial and the free-to-air apps, one press away. */
-    private static List<HomeApps.Item> withLive(List<HomeApps.Item> apps) {
+    private static List<HomeApps.Item> withLive(Context c, List<HomeApps.Item> apps) {
         List<HomeApps.Item> out = new ArrayList<>(apps.size() + 1);
-        out.add(HomeApps.action(HomeApps.LIVE, "live", Ui.tr("TV aberta", "Live TV", "TV en vivo"), "live_tv"));
+        // Not for a kid whose grown-up turned Live TV off (ADR 0095).
+        if (!People.liveOff(c)) out.add(HomeApps.action(HomeApps.LIVE, "live", Ui.tr("TV aberta", "Live TV", "TV en vivo"), "live_tv"));
         for (HomeApps.Item it : apps) if (it.kind != HomeApps.LIVE) out.add(it);
         return out;
     }
@@ -1335,7 +1336,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
     // MARK: - Quotes and shelf
 
     private void setShelf(List<HomeApps.Item> apps) {
-        List<HomeApps.Item> list = withLive(apps);
+        List<HomeApps.Item> list = withLive(getContext(), apps);
         wake();
         cancelReorder(true);    // the list changed under the move (an app installed or removed)
         tileShaders = new LinearGradient[0];
@@ -1769,7 +1770,7 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         List<HomeApps.Item> list = HomeApps.allInputs(c);
         if (People.kid(c)) {   // kids get Live TV, not the HDMI inputs or the TV's settings
             List<HomeApps.Item> kept = new ArrayList<>();
-            for (HomeApps.Item it : list) if (it.kind == HomeApps.LIVE_TV) kept.add(it);
+            for (HomeApps.Item it : list) if (it.kind == HomeApps.LIVE_TV && !People.liveOff(c)) kept.add(it);
             list = kept;
         }
         // Settings of either kind are for grown-ups: a kid switches to a grown-up first.
@@ -2680,6 +2681,11 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
         }
         // Earn your screen: a kid with jobs left sees them instead.
         if ((it.kind == HomeApps.APP || it.kind == HomeApps.LIVE_TV) && JobsActivity.first(activity)) return;
+        // An app a grown-up hasn't picked for this kid (ADR 0095).
+        if (it.kind == HomeApps.APP && !People.mayOpen(activity, it.pkg)) {
+            showToast(Ui.tr("Peça a um adulto para liberar este app.", "Ask a grown-up to turn this app on for you.", "Pide a un adulto que active esta app."));
+            return;
+        }
         // Screen time used up for today: the kind card instead (ADR 0060).
         if ((it.kind == HomeApps.APP || it.kind == HomeApps.LIVE_TV) && ScreenTimeService.blocked(activity)) return;
         boolean opened = HomeApps.open(activity, it, this, Math.round(r.left), Math.round(r.top),
