@@ -78,12 +78,25 @@ public class PhoneDesignTest {
         PhoneDesign macron = PhoneDesign.read("town=Whang%C4%81rei", TOWNS, APPS, 8);
         check("a town with a macron", macron != null && "Whangārei".equals(macron.town));
 
+        // A town found with the phone's search comes with where it is.
+        PhoneDesign found = PhoneDesign.read("town=Cambridge&lat=-37.89&lon=175.47", TOWNS, APPS, 8);
+        check("a searched town with its place", found != null && "Cambridge".equals(found.town)
+                && "-37.8900".equals(found.latitude) && "175.4700".equals(found.longitude));
+        check("a listed town needs no place", d.latitude == null);
+        check("a searched town without a place is dropped", PhoneDesign.read("town=Cambridge", TOWNS, APPS, 8) == null);
+        check("a place off the globe is dropped", PhoneDesign.read("town=Cambridge&lat=-137&lon=175", TOWNS, APPS, 8) == null);
+        check("a place that isn't a number is dropped", PhoneDesign.read("town=Cambridge&lat=1e3&lon=175", TOWNS, APPS, 8) == null);
+        check("a name with tags is dropped", PhoneDesign.read("town=%3Cb%3E&lat=1&lon=2", TOWNS, APPS, 8) == null);
+        check("Te Awamutu with a space", PhoneDesign.read("town=Te%20Awamutu&lat=-38.0&lon=175.3", TOWNS, APPS, 8) != null);
+
         // What the phone is shown.
         List<String[]> apps = new ArrayList<>();
         apps.add(new String[] {"com.netflix.ninja", "Netflix", "netflix"});
         apps.add(new String[] {"x.y", "Say \"hi\" </script>"});
         String state = PhoneDesign.state("auto", "family", "Nelson", true, false, true, true, TOWNS, apps,
                 new HashSet<>(Arrays.asList("com.netflix.ninja")), 8, "");
+        check("state names the country for the search", PhoneDesign.state("auto", "family", "Nelson", true, false, true, true,
+                TOWNS, apps, new HashSet<>(), 8, "", "NZ").contains("\"country\":\"NZ\""));
         check("state has the look", state.contains("\"theme\":\"auto\"") && state.contains("\"saver\":\"family\""));
         check("state has the switches", state.contains("\"weather\":true") && state.contains("\"kupu\":false"));
         check("state marks the shelf", state.contains("{\"id\":\"com.netflix.ninja\",\"name\":\"Netflix\",\"key\":\"netflix\",\"on\":true}")

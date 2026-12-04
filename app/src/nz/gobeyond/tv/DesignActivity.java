@@ -182,7 +182,8 @@ public class DesignActivity extends Activity {
         for (String pkg : on) for (String[] a : candidates) if (a[0].equals(pkg)) { apps.add(keyed(a)); break; }
         for (String[] a : candidates) if (!on.contains(a[0])) apps.add(keyed(a));
         return PhoneDesign.withKids(PhoneDesign.state(Prefs.theme(), Prefs.screensaver(), Prefs.city(), Prefs.weather(), Prefs.kupu(),
-                Prefs.festive(), Prefs.sounds(), towns(), apps, on, HomeApps.MAX_SHELF, ""), People.hasPin(c), kidsHere(c).size());
+                Prefs.festive(), Prefs.sounds(), towns(), apps, on, HomeApps.MAX_SHELF, "",
+                Config.TMDB_REGION.trim().toUpperCase(java.util.Locale.ROOT)), People.hasPin(c), kidsHere(c).size());
     }
 
     // MARK: - Kids, behind the grown-up PIN (ADR 0099)
@@ -256,7 +257,8 @@ public class DesignActivity extends Activity {
         if (d.festive != null) Prefs.setFestive(d.festive);
         if (d.sounds != null) Prefs.setSounds(d.sounds);
         if (d.town != null) {
-            for (String[] c : SetupActivity.CITIES) if (c[0].equals(d.town)) Prefs.setCity(c[0], c[1], c[2]);
+            if (d.latitude != null) Prefs.setCity(d.town, d.latitude, d.longitude);
+            else for (String[] c : SetupActivity.CITIES) if (c[0].equals(d.town)) Prefs.setCity(c[0], c[1], c[2]);
         }
         if (d.shelf != null) Prefs.setShelf(d.shelf);
     }

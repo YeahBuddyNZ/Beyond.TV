@@ -11,6 +11,15 @@
       "ru": ["Настройки для взрослых", "Если есть PIN взрослого, настройки ТВ спрашивают его, даже в профиле Семья"]
     },
     {
+      "id": "any-nz-town",
+      "date": "2026-12-04",
+      "en": ["Any town in New Zealand", "Set up from your phone: type your town under the list if it isn't there, then pick it"],
+      "pt": ["Qualquer cidade da Nova Zelândia", "Configurar pelo celular: digite sua cidade embaixo da lista se ela não estiver lá"],
+      "es": ["Cualquier pueblo de Nueva Zelanda", "Configurar desde el teléfono: escribe tu pueblo debajo de la lista si no está"],
+      "de": ["Jeder Ort in Neuseeland", "Mit dem Handy einrichten: Fehlt dein Ort in der Liste, tippe ihn darunter ein"],
+      "ru": ["Любой город Новой Зеландии", "Настройка с телефона: если вашего города нет в списке, введите его ниже"]
+    },
+    {
       "id": "kids-from-phone",
       "date": "2026-12-04",
       "en": ["Kids' settings from your phone", "Set up from your phone now has Kids: apps, Live TV, screen time and bedtime, with the grown-up PIN"],
