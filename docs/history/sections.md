@@ -73,8 +73,10 @@ Samsung TVs before 2016 (a 2014 UA40H6300, say) run Orsay: no Tizen, no TizenBre
 1. **Build:** `python3 orsay/build.py` (or `--generic`) must end with `Built BeyondTV-orsay.zip`.
 2. **Serve:** `sudo python3 orsay/serve.py` (port 80 is what the TV asks; `--ip` if it guesses wrong). It answers only
    `/widgetlist.xml` and `/Widget/BeyondTV.zip`.
-3. **On the TV** (they do it): Smart Hub, Samsung Account, sign in as `develop` (password `sso1029dev!` on firmware
-   that asks), hold OK on an app, *IP Setting* = the computer's IP, hold OK again, *Start User App Sync*.
+3. **On the TV** (they do it): MENU, Smart Hub, Samsung Account, Log In as `develop` (password empty, or `000000`; H
+   series sources from 2014 and 2015 agree on the empty one, `sso1029dev!` is quoted for other years), SMART HUB, Apps, hold
+   OK on an app for 5 seconds, *IP Setting* = the computer's IP, hold OK again, *Start User App Sync*. No IP Setting
+   in that menu means it isn't signed in as `develop`. Step by step for people: gobeyond.nz/tv/older-samsung.
 4. **Tell them:** one Smart Hub tile instead of the app list, no inputs, and https may fail on old certificates.
    Not yet run on a real Orsay TV: say so.
 

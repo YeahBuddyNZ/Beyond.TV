@@ -286,9 +286,16 @@ Samsung TVs from before 2016 (like a 2014 H6300) run Orsay rather than Tizen. Be
    On Windows, in PowerShell: `irm https://raw.githubusercontent.com/YeahBuddyNZ/Beyond.TV/main/install-orsay.ps1 | iex`
 
    Nothing to build or install: it downloads Beyond™ TV, prints your computer's IP address and waits for the TV. (With your own `config.properties` and city: `python3 orsay/build.py`, then `sudo python3 orsay/serve.py`.)
-2. **On the TV**, open Smart Hub, choose **Samsung Account** (the red A button or the menu) and sign in as `develop` (if it asks for a password, `sso1029dev!`).
-3. Hold **OK** on any app in Smart Hub, choose **IP Setting** and type the IP address from step 1.
-4. Hold **OK** again, choose **Start User App Sync**. Beyond™ TV appears in Smart Hub. Press Ctrl+C on the computer.
+2. **On the TV, sign in as `develop`.** Press **MENU** on the remote (on a Smart Touch remote, press **MORE**, then **MENU** on the screen). Go to **Smart Hub**, **Samsung Account**, **Log In**. Type `develop` as the email or ID and leave the password empty (if it won't take an empty one, type `000000`). Tick *Sign me in automatically* and choose **Sign In**. If it says there is no such account, choose **Create Account** with `develop` and any 6 to 12 digit password.
+3. **Point the TV at your computer.** Press **SMART HUB**, open the **Apps** panel (all your apps, not the row along the bottom), highlight any app and hold **OK** for about 5 seconds until a menu opens. Choose **IP Setting** and type the IP address from step 1 with the number keys.
+4. **Send it over.** Hold **OK** on an app again and choose **Start User App Sync**. The computer says *Sent Beyond TV to the TV*. Beyond™ TV appears in Apps, often on the last page, marked **USER**. Press Ctrl+C on the computer.
+
+Step by step for one model, with what to do when a step doesn't work: [gobeyond.nz/tv/older-samsung](https://gobeyond.nz/tv/older-samsung). The short version:
+
+- **No IP Setting when you hold OK:** the TV isn't signed in as `develop`. Do step 2 again; the menu only has it then.
+- **The computer never says *The TV is asking*:** the TV and the computer must be on the same Wi-Fi, the IP address must match, and the computer's firewall must let the installer answer (on Windows, choose Allow when it asks).
+- **`develop` won't sign in at all:** some later firmware took it away. Then this TV needs a Google TV streamer on HDMI ([Any TV](#any-tv)).
+- **Stay signed in as `develop`** afterwards: on some of these TVs, apps added this way only show for that account.
 
 Not yet tried on a real Orsay TV. A 2014 TV may not trust today's web certificates, so Beyond Family and the weather may not load there.
 

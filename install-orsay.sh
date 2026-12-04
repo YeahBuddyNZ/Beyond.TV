@@ -47,10 +47,12 @@ SUDO=
 if [ "$(uname)" != "Darwin" ] && [ "$(id -u)" != 0 ]; then SUDO=sudo; say "Linux asks for your password to use port 80."; fi
 
 step "2. On the TV"
-tv "press Smart Hub, then the red ${B}A${N} button (or Samsung Account in the menu)."
-tv "sign in as ${B}develop${N}. If it asks for a password: ${B}sso1029dev!${N}"
-tv "hold ${B}OK${N} on any app, choose ${B}IP Setting${N} and type ${B}$IP${N}"
+tv "press ${B}MENU${N}, then Smart Hub, Samsung Account, Log In."
+tv "type ${B}develop${N}, leave the password empty (or ${B}000000${N}) and sign in."
+tv "press ${B}SMART HUB${N}, open Apps, hold ${B}OK${N} on any app for 5 seconds,"
+tv "choose ${B}IP Setting${N} and type ${B}$IP${N}"
 tv "hold ${B}OK${N} again and choose ${B}Start User App Sync${N}."
+say "Step by step, and what to do if a step doesn't work: https://gobeyond.nz/tv/older-samsung"
 say ""
 say "Waiting for the TV. When Beyond™ TV shows up in Smart Hub, press Ctrl+C here."
 
