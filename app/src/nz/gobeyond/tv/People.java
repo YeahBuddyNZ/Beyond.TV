@@ -321,14 +321,11 @@ final class People {
     }
 
     /**
-     * May the kid watching open this app? Until a grown-up picks their apps, anything (as before ADR 0095); after,
-     * only those. Grown-ups and Family may open anything.
+     * May the kid watching open this app? Only the apps on their home screen (ADR 0100, replacing ADR 0095's "anything
+     * until a grown-up picks"): the ones a grown-up picked, else the kids' apps. Grown-ups and Family may open anything.
      */
     static boolean mayOpen(Context c, String pkg) {
-        Person p = current(c);
-        if (!p.kid || p.together()) return true;
-        List<String> own = kidApps(c, p.id);
-        return own == null || own.contains(pkg);
+        return allowed(c, pkg);
     }
 
     /** Is this app on the kid's home screen: the ones a grown-up picked, else the kids' apps (a teen's, for a teen). */

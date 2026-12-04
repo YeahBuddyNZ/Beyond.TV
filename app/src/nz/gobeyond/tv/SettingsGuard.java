@@ -121,8 +121,12 @@ public class SettingsGuard extends Service {
         }
         String front = front(now);
         lookedAt = now;
-        if (front == null || asking || !locked(this)) return TICK_MS;
-        if (!Lock.wayOut(front, getPackageName(), home)) return TICK_MS;
+        if (front == null || asking) return TICK_MS;
+        if (!Lock.wayOut(front, getPackageName(), home)) {
+            notTheirs(front);
+            return TICK_MS;
+        }
+        if (!locked(this)) return TICK_MS;
         if (SystemClock.elapsedRealtime() - shownAt < 2_000) return TICK_MS;
         // Switched to Original a moment ago: its home screen coming up is no way out.
         if (!HomeMode.beyondMode(this)) {
@@ -137,6 +141,38 @@ public class SettingsGuard extends Service {
             AppLog.w("settings lock: couldn't show the PIN: " + t);
         }
         return TICK_MS;
+    }
+
+    private java.util.Set<String> apps = new java.util.HashSet<>();
+    private long appsAt;
+
+    /**
+     * A kid's apps (ADR 0100): an app they don't have, opened some way the home screen never saw (a voice ask, a cast,
+     * a link from another app), goes back to the home screen with a kind word. Only TV apps a person opens count: never
+     * the TV's tuner, its system parts, the voice search itself or Beyond TV.
+     */
+    private void notTheirs(String front) {
+        if (!People.kid(this) || People.together(this)) return;
+        long now = SystemClock.elapsedRealtime();
+        if (now - appsAt > 60_000) {
+            appsAt = now;
+            java.util.Set<String> fresh = new java.util.HashSet<>();
+            for (String[] a : HomeApps.launchable(this)) fresh.add(a[0]);
+            fresh.removeAll(java.util.Arrays.asList(HomeApps.LIVE_TV_APPS));
+            fresh.remove(getPackageName());
+            apps = fresh;
+        }
+        if (!apps.contains(front) || People.allowed(this, front)) return;
+        if (now - shownAt < 2_000) return;
+        shownAt = now;
+        AppLog.w("kid's apps: sent an app they don't have back home");
+        try {
+            startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            android.widget.Toast.makeText(this, Ui.tr("Peça a um adulto para liberar este app.", "Ask a grown-up to turn this app on for you.",
+                    "Pide a un adulto que active esta app."), android.widget.Toast.LENGTH_LONG).show();
+        } catch (Throwable t) {
+            AppLog.w("kid's apps: couldn't go home: " + t);
+        }
     }
 
     /** The app that came to the front most recently since the last look, or null if none did. */

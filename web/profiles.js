@@ -654,8 +654,8 @@ var Profiles = (function () {
     together: function () { return !!current().together; },
     /** On the watching kid's home screen (ADR 0095). Everyone else: true. */
     allowed: function (app) { var p = current(); return !p.kid || !!p.together || fits(p, app); },
-    /** May the watching kid open this app? Until a grown-up picks their apps, anything; after, only those. */
-    mayOpen: function (app) { var p = current(); return !p.kid || !!p.together || !p.allow || p.allow.indexOf(app.id) >= 0; },
+    /** May the watching kid open this app? Only the ones on their home screen (ADR 0100). Everyone else: true. */
+    mayOpen: function (app) { var p = current(); return !p.kid || !!p.together || fits(p, app); },
     /** Live TV is off for the watching kid. */
     liveOff: function () { var p = current(); return !!(p.kid && !p.together && p.liveOff); },
     useApps: function (fn) { appsOf = fn; },
