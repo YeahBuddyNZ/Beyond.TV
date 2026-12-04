@@ -2,6 +2,15 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "any-nz-town",
+      "date": "2026-12-04",
+      "en": ["Any town in New Zealand", "Set up from your phone: type your town under the list if it isn't there, then pick it"],
+      "pt": ["Qualquer cidade da Nova Zelândia", "Configurar pelo celular: digite sua cidade embaixo da lista se ela não estiver lá"],
+      "es": ["Cualquier pueblo de Nueva Zelanda", "Configurar desde el teléfono: escribe tu pueblo debajo de la lista si no está"],
+      "de": ["Jeder Ort in Neuseeland", "Mit dem Handy einrichten: Fehlt dein Ort in der Liste, tippe ihn darunter ein"],
+      "ru": ["Любой город Новой Зеландии", "Настройка с телефона: если вашего города нет в списке, введите его ниже"]
+    },
+    {
       "id": "kids-accounts",
       "date": "2026-12-04",
       "en": ["Kids' accounts", "Pick each kid's apps, Live TV, screen time and bedtime on the TV: Manage people, then a kid"],
