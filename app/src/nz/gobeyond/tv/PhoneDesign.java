@@ -85,6 +85,117 @@ final class PhoneDesign {
         return false;
     }
 
+    // MARK: - Kids, behind the grown-up PIN (ADR 0099)
+
+    /** Most kids one send may change: more than any house has, so a made-up form can't grow without end. */
+    static final int MOST_KIDS = 12;
+
+    /**
+     * One kid's rules, the same four things as the TV's own page (WhoActivity.kidRules, ADR 0095): screen time a day
+     * (ScreenTime.CHOICES), bedtime (ScreenTime.BEDTIMES), Live TV (kids' channels or off), and their apps. apps null:
+     * the TV picks the kids' apps by itself; auto: what it would pick, for the phone to show.
+     */
+    static final class Kid {
+        String id, name = "";
+        int time, bed;
+        boolean live = true;
+        List<String> apps, auto = new ArrayList<>();
+    }
+
+    /**
+     * Is this the grown-up PIN? "ok" when it matches the one on the TV; "new" when the TV has none yet and the phone
+     * picked four numbers, which become it; otherwise "wrong".
+     */
+    static String pinCheck(String saved, String typed) {
+        if (typed == null || !typed.matches("[0-9]{4}")) return "wrong";
+        if (saved == null || saved.isEmpty()) return "new";
+        return saved.equals(typed) ? "ok" : "wrong";
+    }
+
+    /**
+     * The kids' part of the phone's form: kids=2&k0=p3&k0t=60&k0b=1200&k0l=1&k0a=pkg,pkg&k1=... (k0a=auto lets the TV
+     * pick). A kid the TV doesn't have, or a time or bedtime it doesn't offer, drops that kid whole; apps the TV
+     * doesn't have are dropped one by one. kids: the ids of the kids on this TV; apps: the packages it can open.
+     */
+    static List<Kid> readKids(String form, Set<String> kids, Set<String> apps) {
+        List<Kid> out = new ArrayList<>();
+        if (form == null) return out;
+        int n;
+        try {
+            n = Math.min(Integer.parseInt(PhotoDrop.param(form, "kids")), MOST_KIDS);
+        } catch (NumberFormatException e) {
+            return out;
+        }
+        Set<String> seen = new java.util.HashSet<>();
+        for (int i = 0; i < n; i++) {
+            String id = PhotoDrop.param(form, "k" + i);
+            if (!kids.contains(id) || !seen.add(id)) continue;
+            Integer time = number(PhotoDrop.param(form, "k" + i + "t")), bed = number(PhotoDrop.param(form, "k" + i + "b"));
+            Boolean live = flag(form, "k" + i + "l");
+            if (time == null || !contains(ScreenTime.CHOICES, time) || bed == null || !contains(ScreenTime.BEDTIMES, bed) || live == null) continue;
+            Kid k = new Kid();
+            k.id = id;
+            k.time = time;
+            k.bed = bed;
+            k.live = live;
+            String a = PhotoDrop.param(form, "k" + i + "a");
+            if (!"auto".equals(a)) {
+                Set<String> picked = new LinkedHashSet<>();
+                for (String p : a.split(",")) if (apps.contains(p.trim())) picked.add(p.trim());
+                k.apps = new ArrayList<>(picked);
+            }
+            out.add(k);
+        }
+        return out;
+    }
+
+    /**
+     * What the phone sees once the PIN is right: the choices, the apps a kid could have ({package, name}) and each kid
+     * as they are now. newPin: the TV has no grown-up PIN yet, so the phone's becomes it.
+     */
+    static String kidsState(boolean newPin, List<Kid> kids, List<String[]> apps) {
+        StringBuilder b = new StringBuilder("{\"ok\":true,\"newPin\":").append(newPin).append(",\"times\":[");
+        for (int i = 0; i < ScreenTime.CHOICES.length; i++) b.append(i == 0 ? "" : ",").append(ScreenTime.CHOICES[i]);
+        b.append("],\"beds\":[");
+        for (int i = 0; i < ScreenTime.BEDTIMES.length; i++) b.append(i == 0 ? "" : ",").append(ScreenTime.BEDTIMES[i]);
+        b.append("],\"apps\":[");
+        for (int i = 0; i < apps.size(); i++) {
+            b.append(i == 0 ? "" : ",").append("{\"id\":").append(quote(apps.get(i)[0])).append(",\"name\":").append(quote(apps.get(i)[1])).append('}');
+        }
+        b.append("],\"kids\":[");
+        for (int i = 0; i < kids.size(); i++) {
+            Kid k = kids.get(i);
+            b.append(i == 0 ? "" : ",").append("{\"id\":").append(quote(k.id)).append(",\"name\":").append(quote(k.name))
+                    .append(",\"time\":").append(k.time).append(",\"bed\":").append(k.bed).append(",\"live\":").append(k.live)
+                    .append(",\"apps\":").append(k.apps == null ? "null" : list(k.apps)).append(",\"auto\":").append(list(k.auto)).append('}');
+        }
+        return b.append("]}").toString();
+    }
+
+    /** The home screen's state with what the kids' part needs before the PIN: is there a PIN yet, and how many kids. */
+    static String withKids(String state, boolean pin, int kids) {
+        return state.substring(0, state.length() - 1) + ",\"pin\":" + pin + ",\"kidCount\":" + kids + "}";
+    }
+
+    private static String list(List<String> l) {
+        StringBuilder b = new StringBuilder("[");
+        for (int i = 0; i < l.size(); i++) b.append(i == 0 ? "" : ",").append(quote(l.get(i)));
+        return b.append(']').toString();
+    }
+
+    private static Integer number(String v) {
+        try {
+            return Integer.parseInt(v);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private static boolean contains(int[] list, int v) {
+        for (int x : list) if (x == v) return true;
+        return false;
+    }
+
     // MARK: - Apps by name
 
     /**

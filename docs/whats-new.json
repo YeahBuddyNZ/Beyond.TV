@@ -11,6 +11,15 @@
       "ru": ["Любой город Новой Зеландии", "Настройка с телефона: если вашего города нет в списке, введите его ниже"]
     },
     {
+      "id": "kids-from-phone",
+      "date": "2026-12-04",
+      "en": ["Kids' settings from your phone", "Set up from your phone now has Kids: apps, Live TV, screen time and bedtime, with the grown-up PIN"],
+      "pt": ["Crianças pelo celular", "Pelo celular agora tem Crianças: apps, TV ao vivo, tela e hora de dormir, com o PIN"],
+      "es": ["Niños desde el móvil", "Desde el móvil ahora hay Niños: apps, TV en vivo, pantalla y hora de dormir, con PIN"],
+      "de": ["Kinder vom Handy", "Vom Handy einrichten hat jetzt Kinder: Apps, Live-TV, Bildschirmzeit und Schlafenszeit, mit PIN"],
+      "ru": ["Дети с телефона", "В настройке с телефона теперь есть Дети: приложения, эфир, экранное время и сон, с PIN взрослого"]
+    },
+    {
       "id": "kids-accounts",
       "date": "2026-12-04",
       "en": ["Kids' accounts", "Pick each kid's apps, Live TV, screen time and bedtime on the TV: Manage people, then a kid"],
