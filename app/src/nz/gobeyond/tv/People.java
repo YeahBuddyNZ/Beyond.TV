@@ -247,6 +247,19 @@ final class People {
         sp(c).edit().putString("who", id).putLong("chosenAt", System.currentTimeMillis()).apply();
         Prefs.version++;
         SettingsGuard.close();   // somebody new watching: settings lock again (ADR 0098)
+        sp(c).edit().remove("familyLocked").apply();
+    }
+
+    /**
+     * The TV came on with Family watching and a PIN set (ADR 0100): until somebody is picked, the home screen keeps
+     * asking who's watching, so a kid can't just stay on Family.
+     */
+    static void lockFamily(Context c) {
+        if (hasPin(c) && current(c).together()) sp(c).edit().putBoolean("familyLocked", true).apply();
+    }
+
+    static boolean familyLocked(Context c) {
+        return sp(c).getBoolean("familyLocked", false) && hasPin(c) && current(c).together();
     }
 
     /** They were asked and kept whoever it was. */

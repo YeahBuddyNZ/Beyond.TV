@@ -106,7 +106,10 @@ public class HomeActivity extends Activity implements Family.Screen {
                 SetupActivity.open(this);
                 return;
             }
-            if (People.count(this) > 1 && (on || System.currentTimeMillis() - People.chosenAt(this) > ASK_AGAIN_AFTER)) {
+            // On Family with a PIN set, the TV coming on asks until somebody is picked (ADR 0100).
+            if (on) People.lockFamily(this);
+            if (People.count(this) > 1 && (on || People.familyLocked(this)
+                    || System.currentTimeMillis() - People.chosenAt(this) > ASK_AGAIN_AFTER)) {
                 People.asked(this);
                 WhoActivity.open(this, null);
             }

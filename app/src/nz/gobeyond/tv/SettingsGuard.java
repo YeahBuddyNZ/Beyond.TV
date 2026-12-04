@@ -152,7 +152,9 @@ public class SettingsGuard extends Service {
      * the TV's tuner, its system parts, the voice search itself or Beyond TV.
      */
     private void notTheirs(String front) {
-        if (!People.kid(this) || People.together(this)) return;
+        // A kid's profile, or Family before anybody has been picked since the TV came on (ADR 0100).
+        boolean locked = People.familyLocked(this);
+        if (!locked && (!People.kid(this) || People.together(this))) return;
         long now = SystemClock.elapsedRealtime();
         if (now - appsAt > 60_000) {
             appsAt = now;
@@ -162,7 +164,7 @@ public class SettingsGuard extends Service {
             fresh.remove(getPackageName());
             apps = fresh;
         }
-        if (!apps.contains(front) || People.allowed(this, front)) return;
+        if (!apps.contains(front) || (!locked && People.allowed(this, front))) return;
         if (now - shownAt < 2_000) return;
         shownAt = now;
         AppLog.w("kid's apps: sent an app they don't have back home");

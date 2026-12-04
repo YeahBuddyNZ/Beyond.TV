@@ -352,7 +352,9 @@ var Profiles = (function () {
     // A grown-up with their own PIN (ADR 0066): theirs, typed or allowed from their phone.
     if (!p.together && !p.kid && p.ownPin && p.id !== who) { askOwn(p, go); return; }
     // A kid moving to a grown-up's profile needs the PIN; anyone moving to a kid's doesn't.
-    if (current().kid && !p.kid && pin()) {
+    // Family needs it too unless a grown-up is the one moving (Kyle, 04/12/2026, ADR 0100).
+    var now = current();
+    if (pin() && ((now.kid && !p.kid) || (p.together && (now.kid || now.together)))) {
       askPin(tr('Perfil de adulto', "A grown-up's profile", 'Perfil de adulto'), function (t) { if (t === pin()) { setTimeout(go, 0); return true; } return false; });
       return;
     }

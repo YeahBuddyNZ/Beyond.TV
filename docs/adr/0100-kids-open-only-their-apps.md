@@ -18,6 +18,10 @@ seeing it. Kyle also asked to check every other way round on the TV.
   That covers voice, casting, links from other apps and the Play Store (so no installing apps either). Never checked:
   the TV's tuner and inputs apps (`HomeApps.LIVE_TV_APPS`), the voice search itself, system parts with no app icon,
   and Beyond TV; the TV's settings are ADR 0098's.
+- **Family needs the grown-up PIN** (Kyle chose it on 04/12/2026), once one is set: picking Family from a kid's
+  profile or from Family itself asks for it; a grown-up moving to Family doesn't. When the TV comes on with Family
+  watching, Who's watching keeps coming back (and apps opened by voice go home) until somebody is picked, so a kid
+  can't just stay on Family. Same rule for picking Family on LG and Samsung.
 - Same rule on LG and Samsung for Beyond TV's own tiles (`Profiles.mayOpen`); there the TV's voice and casting are the
   TV's own and can't be checked.
 
@@ -32,7 +36,7 @@ seeing it. Kyle also asked to check every other way round on the TV.
 | Original home screen, Developer options | The grown-up PIN (ADR 0098) |
 | Screen time and bedtime | Already over any app (ADRs 0060, 0095) |
 | The remote's Input button, the TV's own buttons, unplugging, a factory reset | Still the TV's: not ours to stop |
-| A kid who is left on Family | Family opens anything, as before |
+| A kid who is left on Family when the TV comes on | Who's watching until somebody is picked; Family needs the PIN |
 
 ## Consequences
 
