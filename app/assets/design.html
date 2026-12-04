@@ -21,7 +21,7 @@
   button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #9E7BFF; outline-offset: 3px; }
   .big { display: block; width: 100%; min-height: 56px; margin: 0 0 12px; border: 0; border-radius: 28px; font-weight: 600;
     font-size: 19px; color: #fff; background: #6E3DDB; }
-  input[type=text] { width: 100%; min-height: 56px; border-radius: 16px; border: 2px solid #9E7BFF; background: #0D0C18;
+  input[type=text], input.pin { width: 100%; min-height: 56px; border-radius: 16px; border: 2px solid #9E7BFF; background: #0D0C18;
     color: #fff; font-size: 28px; text-align: center; letter-spacing: 8px; margin-bottom: 12px; }
 
   /* The little TV: the shelf as it will look, in the look picked. */
@@ -67,6 +67,14 @@
   select { width: 100%; min-height: 52px; border-radius: 14px; border: 2px solid rgba(255,255,255,.22); background: #0D0C18; color: #fff;
     font-size: 17px; padding: 0 12px; }
 
+  /* Kids: one card each, behind the grown-up PIN. */
+  .kid { margin: 14px 0 0; padding: 16px; border-radius: 18px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); }
+  .kid h3 { font-size: 19px; margin: 0 0 10px; }
+  .kid .label { font-size: 15px; font-weight: 600; margin: 14px 0 8px; color: rgba(247,246,242,.82); }
+  .kid .pills button { min-height: 44px; padding: 0 14px; font-size: 15px; }
+  input.pin { letter-spacing: 12px; }
+  .ghost { display: block; width: 100%; min-height: 52px; margin: 0 0 12px; border-radius: 26px; border: 2px solid rgba(255,255,255,.3);
+    background: transparent; color: #fff; font-size: 17px; font-weight: 600; }
   .send { position: fixed; left: 0; right: 0; bottom: 0; padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
     background: linear-gradient(180deg, rgba(13,12,24,0), #0D0C18 40%); }
   .send .big { max-width: 480px; margin: 0 auto; }
@@ -114,12 +122,24 @@
     <button class="switch" role="switch" data-k="kupu">Te reo word of the day<i></i></button>
     <button class="switch" role="switch" data-k="festive">Christmas touches<i></i></button>
     <button class="switch" role="switch" data-k="sounds">Clicks from the remote<i></i></button>
+
+    <h2>Kids</h2>
+    <p class="small" id="kidsNote">Each kid's apps, Live TV, screen time and bedtime. Only grown-ups can change these.</p>
+    <div id="kidsLock">
+      <p id="pinAsk"></p>
+      <input id="pin" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Grown-up PIN">
+      <input id="pin2" class="pin hide" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="The same PIN again">
+      <button class="ghost" id="unlock">Show kids' settings</button>
+    </div>
+    <p class="small" id="kidsMsg" role="status"></p>
+    <div id="kids"></div>
   </section>
 
   <section id="done" class="hide">
     <h2>Sent! Have a look at your TV.</h2>
     <p>Your home screen has changed. To change it again, open Beyond™ TV, Set up from your phone, and scan the new code.</p>
     <p class="hide" id="missing"></p>
+    <p class="hide" id="kidsSent">The kids' settings are on the TV too. Only a grown-up with the PIN can change them.</p>
   </section>
 
   <p class="small" id="note" role="status"></p>
@@ -158,6 +178,7 @@
       t.value = j.town || towns[0];
       var missing = fromWeb();
       draw();
+      kidsLock();
       show('edit');
       if (missing) send(missing);
     }).catch(function (e) {
@@ -258,6 +279,150 @@
   });
   $('town').onchange = draw;
 
+  // Kids (ADR 0099): nothing shows until the grown-up PIN is right; a TV with no PIN takes the one picked here.
+  var kd = null, pin = '';
+  var TIME = {0: 'No limit', 30: '30 min', 60: '1 hour', 90: '1½ hours', 120: '2 hours', 180: '3 hours'};
+  function hours(m) {
+    if (!m) return 'None';
+    var h = Math.floor(m / 60) % 24, mm = m % 60;
+    return (h % 12 === 0 ? 12 : h % 12) + ':' + (mm < 10 ? '0' : '') + mm + (h < 12 ? ' am' : ' pm');
+  }
+  function kidsLock() {
+    $('kids').innerHTML = '';
+    if (!s.kidCount) {
+      $('kidsLock').classList.add('hide');
+      $('kidsNote').textContent = 'No kids on this TV yet. Add them on the TV: Who\'s watching, then Manage people. Then come back here.';
+      return;
+    }
+    $('kidsLock').classList.remove('hide');
+    $('pin2').classList.toggle('hide', !!s.pin);
+    $('pinAsk').textContent = s.pin ? 'Type the grown-up PIN for this TV.'
+      : 'This TV has no grown-up PIN yet. Pick four numbers. You\'ll need them to change kids\' settings here and on the TV.';
+    $('unlock').textContent = s.pin ? 'Show kids\' settings' : 'Set the PIN and show kids\' settings';
+  }
+  function kidsMsg(t) { $('kidsMsg').textContent = t; }
+  $('unlock').onclick = function () {
+    var typed = $('pin').value.replace(/\D/g, '');
+    if (typed.length !== 4) { kidsMsg('The PIN is four numbers.'); return; }
+    if (!s.pin && $('pin2').value !== typed) { kidsMsg('Those two PINs don\'t match. Try again.'); return; }
+    $('unlock').disabled = true;
+    fetch('/kids?c=' + encodeURIComponent(code), { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: 'pin=' + typed })
+      .then(function (r) { if (!r.ok) throw new Error('tv'); return r.json(); })
+      .then(function (j) {
+        if (!j.ok) {
+          $('pin').value = '';
+          kidsMsg(j.why === 'locked' ? 'Too many wrong PINs. Change kids\' settings on the TV instead.'
+            : 'That\'s not the grown-up PIN. ' + j.left + (j.left === 1 ? ' try' : ' tries') + ' left.');
+          if (j.why === 'locked') $('kidsLock').classList.add('hide');
+          return;
+        }
+        pin = typed;
+        kd = j;
+        $('kidsLock').classList.add('hide');
+        kidsMsg('');
+        drawKids();
+      })
+      .catch(function () { kidsMsg("Couldn't reach the TV. Is Set up from your phone still open on it?"); })
+      .then(function () { $('unlock').disabled = false; });
+  };
+
+  function choice(kid, label, values, now, name, set) {
+    var head = document.createElement('div');
+    head.className = 'label';
+    head.textContent = label;
+    var row = document.createElement('div');
+    row.className = 'pills';
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', label + ' for ' + kid.name);
+    values.forEach(function (v) {
+      var b = document.createElement('button');
+      b.textContent = name(v);
+      b.setAttribute('aria-pressed', v === now ? 'true' : 'false');
+      b.onclick = function () { set(v); drawKids(); };
+      row.appendChild(b);
+    });
+    return [head, row];
+  }
+
+  function swatch(label, on, flip) {
+    var b = document.createElement('button');
+    b.className = 'switch';
+    b.setAttribute('role', 'switch');
+    b.setAttribute('aria-checked', on ? 'true' : 'false');
+    b.appendChild(document.createTextNode(label));
+    b.appendChild(document.createElement('i'));
+    b.onclick = function () { flip(); drawKids(); };
+    return b;
+  }
+
+  function drawKids() {
+    var box = $('kids');
+    box.innerHTML = '';
+    if (!kd) return;
+    if (!kd.kids.length) { box.innerHTML = '<p class="small">No kids on this TV yet.</p>'; return; }
+    kd.kids.forEach(function (kid) {
+      var card = document.createElement('div');
+      card.className = 'kid';
+      var h = document.createElement('h3');
+      h.textContent = kid.name;
+      card.appendChild(h);
+      choice(kid, 'Screen time a day', kd.times, kid.time, function (v) { return TIME[v] || (v + ' min'); },
+        function (v) { kid.time = v; }).forEach(function (e) { card.appendChild(e); });
+      choice(kid, 'Bedtime (until 6:30 am)', kd.beds, kid.bed, hours,
+        function (v) { kid.bed = v; }).forEach(function (e) { card.appendChild(e); });
+      var gap = document.createElement('div');
+      gap.className = 'label';
+      gap.textContent = 'Live TV and apps';
+      card.appendChild(gap);
+      card.appendChild(swatch('Live TV (kids\' channels)', kid.live, function () { kid.live = !kid.live; }));
+      var auto = kid.apps === null;
+      card.appendChild(swatch('Let the TV pick kids\' apps', auto, function () {
+        kid.apps = auto ? kid.auto.slice() : null;
+      }));
+      var picked = auto ? kid.auto : kid.apps;
+      var tip = document.createElement('p');
+      tip.className = 'small';
+      tip.style.margin = '10px 0 4px';
+      tip.textContent = auto ? 'The TV picks for now: ' + (picked.length ? kd.apps.filter(function (a) { return picked.indexOf(a.id) >= 0; })
+        .map(function (a) { return a.name; }).join(', ') : 'none yet') + '. Everything opens until you pick.'
+        : 'Only the ticked apps show on ' + kid.name + '\'s home screen, and only they open.';
+      card.appendChild(tip);
+      if (!auto) {
+        var ul = document.createElement('ul');
+        ul.className = 'apps';
+        kd.apps.forEach(function (a) {
+          var on = kid.apps.indexOf(a.id) >= 0;
+          var li = document.createElement('li');
+          if (on) li.className = 'on';
+          var t = document.createElement('button');
+          t.className = 'tick';
+          t.setAttribute('aria-pressed', on ? 'true' : 'false');
+          t.innerHTML = '<span class="box">' + (on ? '✓' : '') + '</span>';
+          t.appendChild(document.createTextNode(a.name));
+          t.onclick = function () {
+            var at = kid.apps.indexOf(a.id);
+            if (at >= 0) kid.apps.splice(at, 1); else kid.apps.push(a.id);
+            drawKids();
+          };
+          li.appendChild(t);
+          ul.appendChild(li);
+        });
+        card.appendChild(ul);
+      }
+      box.appendChild(card);
+    });
+  }
+
+  function kidsForm() {
+    if (!kd || !kd.kids.length) return '';
+    var f = '&pin=' + pin + '&kids=' + kd.kids.length;
+    kd.kids.forEach(function (kid, i) {
+      f += '&k' + i + '=' + encodeURIComponent(kid.id) + '&k' + i + 't=' + kid.time + '&k' + i + 'b=' + kid.bed
+        + '&k' + i + 'l=' + (kid.live ? 1 : 0) + '&k' + i + 'a=' + (kid.apps === null ? 'auto' : encodeURIComponent(kid.apps.join(',')));
+    });
+    return f;
+  }
+
   // A design made on gobeyond.nz/tv/design arrives after the # (it never leaves the phone and the TV).
   var NAMES = {netflix: 'Netflix', youtube: 'YouTube', prime: 'Prime Video', disney: 'Disney+', appletv: 'Apple TV',
     paramount: 'Paramount+', spotify: 'Spotify', tvnz: 'TVNZ+', threenow: 'ThreeNow', neon: 'Neon', skygo: 'Sky Go',
@@ -296,20 +461,25 @@
     if (!shelf.length) { note('Tick at least one app for the home screen.'); return; }
     var form = 'theme=' + s.theme + '&saver=' + s.saver + '&town=' + encodeURIComponent($('town').value)
       + '&weather=' + (s.weather ? 1 : 0) + '&kupu=' + (s.kupu ? 1 : 0) + '&festive=' + (s.festive ? 1 : 0)
-      + '&sounds=' + (s.sounds ? 1 : 0) + '&shelf=' + encodeURIComponent(shelf.join(','));
+      + '&sounds=' + (s.sounds ? 1 : 0) + '&shelf=' + encodeURIComponent(shelf.join(',')) + kidsForm();
     $('send').disabled = true;
     $('send').textContent = 'Sending…';
     fetch('/design?c=' + encodeURIComponent(code), { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: form })
       .then(function (r) {
+        if (r.status === 400 && kd) throw new Error('pin');
         if (!r.ok) throw new Error();
         show('done');
+        $('kidsSent').classList.toggle('hide', !kd || !kd.kids.length);
         if (missing && missing.length) {
           $('missing').textContent = 'Not on this TV yet: ' + missing.join(', ') + '. Install ' + (missing.length === 1 ? 'it' : 'them') + ' from the Play Store,'
             + ' then add them in Beyond™ TV, Settings, Set up from your phone.';
           $('missing').classList.remove('hide');
         }
       })
-      .catch(function () { note("Couldn't reach the TV. Is Set up from your phone still open on it? Try again."); })
+      .catch(function (e) {
+        note(e.message === 'pin' ? "The TV didn't take the kids' settings. Check the grown-up PIN on the TV and try again."
+          : "Couldn't reach the TV. Is Set up from your phone still open on it? Try again.");
+      })
       .then(function () { $('send').disabled = false; $('send').textContent = 'Send to my TV'; });
   }
   $('send').onclick = function () { send(null); };

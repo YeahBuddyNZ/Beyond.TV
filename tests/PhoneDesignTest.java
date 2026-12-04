@@ -91,6 +91,40 @@ public class PhoneDesignTest {
         check("an app without a key has an empty one", state.contains("\"key\":\"\",\"on\":false"));
         check("state escapes quotes and tags", state.contains("Say \\\"hi\\\" \\u003c/script\\u003e"));
 
+        // Kids, behind the grown-up PIN (ADR 0099).
+        check("the right PIN", "ok".equals(PhoneDesign.pinCheck("4821", "4821")));
+        check("a wrong PIN", "wrong".equals(PhoneDesign.pinCheck("4821", "1234")));
+        check("no PIN typed is wrong", "wrong".equals(PhoneDesign.pinCheck("4821", "")) && "wrong".equals(PhoneDesign.pinCheck("", "")));
+        check("a TV without a PIN takes four numbers", "new".equals(PhoneDesign.pinCheck("", "2468")));
+        check("but only four numbers", "wrong".equals(PhoneDesign.pinCheck("", "24a8")) && "wrong".equals(PhoneDesign.pinCheck("", "12345")));
+        Set<String> kidIds = new HashSet<>(Arrays.asList("p2", "bf-ab12"));
+        List<PhoneDesign.Kid> kids = PhoneDesign.readKids("kids=2&k0=p2&k0t=60&k0b=1200&k0l=0&k0a=com.netflix.ninja%2Ccom.evil.app"
+                + "&k1=bf-ab12&k1t=0&k1b=0&k1l=1&k1a=auto", kidIds, APPS);
+        check("reads both kids", kids.size() == 2);
+        check("reads a kid's time, bedtime and Live TV", kids.get(0).time == 60 && kids.get(0).bed == 1200 && !kids.get(0).live);
+        check("keeps only apps the TV has", Arrays.asList("com.netflix.ninja").equals(kids.get(0).apps));
+        check("auto lets the TV pick", kids.get(1).apps == null && kids.get(1).live && kids.get(1).time == 0);
+        check("an empty list is no apps at all", PhoneDesign.readKids("kids=1&k0=p2&k0t=0&k0b=0&k0l=1&k0a=", kidIds, APPS).get(0).apps.isEmpty());
+        check("drops a kid the TV doesn't have", PhoneDesign.readKids("kids=1&k0=p9&k0t=60&k0b=0&k0l=1&k0a=auto", kidIds, APPS).isEmpty());
+        check("drops a time the TV doesn't offer", PhoneDesign.readKids("kids=1&k0=p2&k0t=600&k0b=0&k0l=1&k0a=auto", kidIds, APPS).isEmpty());
+        check("drops a bedtime the TV doesn't offer", PhoneDesign.readKids("kids=1&k0=p2&k0t=60&k0b=180&k0l=1&k0a=auto", kidIds, APPS).isEmpty());
+        check("drops a kid without Live TV said", PhoneDesign.readKids("kids=1&k0=p2&k0t=60&k0b=0&k0a=auto", kidIds, APPS).isEmpty());
+        check("a kid once only", PhoneDesign.readKids("kids=2&k0=p2&k0t=60&k0b=0&k0l=1&k0a=auto&k1=p2&k1t=30&k1b=0&k1l=1&k1a=auto",
+                kidIds, APPS).size() == 1);
+        check("no kids part, no kids", PhoneDesign.readKids("theme=dark", kidIds, APPS).isEmpty());
+        PhoneDesign.Kid aroha = new PhoneDesign.Kid();
+        aroha.id = "p2";
+        aroha.name = "Aroha \"A\"";
+        aroha.time = 90;
+        aroha.bed = 1170;
+        aroha.auto.add("com.netflix.ninja");
+        String ks = PhoneDesign.kidsState(true, Arrays.asList(aroha), apps);
+        check("kids' state says a new PIN", ks.startsWith("{\"ok\":true,\"newPin\":true"));
+        check("kids' state has the choices", ks.contains("\"times\":[0,30,60,90,120,180]") && ks.contains("\"beds\":[0,1140,1170,1200,1230,1260]"));
+        check("kids' state has the kid", ks.contains("{\"id\":\"p2\",\"name\":\"Aroha \\\"A\\\"\",\"time\":90,\"bed\":1170,\"live\":true,\"apps\":null,\"auto\":[\"com.netflix.ninja\"]}"));
+        String withKids = PhoneDesign.withKids(state, false, 2);
+        check("the home screen's state says if there's a PIN and how many kids", withKids.endsWith(",\"pin\":false,\"kidCount\":2}"));
+
         // Apps by name, as gobeyond.nz/tv/design calls them.
         check("Netflix by its package", "netflix".equals(PhoneDesign.keyOf("com.netflix.ninja", "Netflix")));
         check("TVNZ+ by its name", "tvnz".equals(PhoneDesign.keyOf("nz.co.tvnz.ondemand.tv", "TVNZ+")));
@@ -110,6 +144,9 @@ public class PhoneDesignTest {
                 applied.add(form);
                 return true;
             }
+            @Override public String kids(String form) {
+                return "ok".equals(PhoneDesign.pinCheck("4821", PhotoDrop.param(form, "pin"))) ? "{\"ok\":true}" : "{\"ok\":false,\"why\":\"pin\"}";
+            }
         });
         door.start();
         String base = "http://127.0.0.1:" + door.port();
@@ -123,6 +160,11 @@ public class PhoneDesignTest {
         StringBuilder big = new StringBuilder();
         while (big.length() <= PhotoDrop.MOST_FORM) big.append("theme=dark&");
         check("too big a form is refused", call("POST", base + "/design?c=7310", big.toString(), null) == 413 && applied.size() == 1);
+        check("kids need the code", call("POST", base + "/kids?c=1111", "pin=4821", null) == 403);
+        StringBuilder kidsGot = new StringBuilder();
+        check("kids with the code and the PIN", call("POST", base + "/kids?c=7310", "pin=4821", kidsGot) == 200 && kidsGot.toString().equals("{\"ok\":true}"));
+        StringBuilder kidsNo = new StringBuilder();
+        check("kids with a wrong PIN", call("POST", base + "/kids?c=7310", "pin=1111", kidsNo) == 200 && kidsNo.toString().contains("\"ok\":false"));
         door.close();
 
         // Family photos' door has no design: /design isn't there.
@@ -132,6 +174,7 @@ public class PhoneDesignTest {
         });
         photos.start();
         check("photos' door has no design", call("GET", "http://127.0.0.1:" + photos.port() + "/design?c=4821", null, null) == 404);
+        check("photos' door has no kids", call("POST", "http://127.0.0.1:" + photos.port() + "/kids?c=4821", "pin=4821", null) == 404);
         photos.close();
 
         System.out.println("PhoneDesignTest: " + passed + " passed, " + failed + " failed");
