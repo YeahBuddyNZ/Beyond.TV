@@ -20,6 +20,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- A Beyond Family message over YouTube or any other app (Android 10 and up), allowed through the TV's own ADB. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Settings for grown-ups (ADR 0098): which app just came to the front, so the PIN can go over the TV's settings.
+         Allowed through the TV's own ADB (appops), never asked for. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
     <!-- The light show's "Listen to the room" (ADR 0041): asked only when someone picks it, read as levels on the TV,
          never recorded or sent. Most TVs have no microphone of their own; a USB one or a webcam works. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
@@ -479,6 +482,17 @@
             android:screenOrientation="landscape"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density|fontScale|locale|layoutDirection"
             android:theme="@style/BeyondTV.Home" />
+
+        <!-- Settings for grown-ups (ADR 0098): the grown-up PIN over the TV's settings and original home screen. -->
+        <service
+            android:name=".SettingsGuard"
+            android:process=":home"
+            android:foregroundServiceType="specialUse"
+            android:exported="false">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Parental controls: once a grown-up sets a PIN, asks for it when the TV's settings or original home screen are opened, so kids can't change settings or leave the family home screen." />
+        </service>
 
         <!-- Screen time (ADR 0060): counts a kid's time away from the home screen while they have a limit, then stops. -->
         <service

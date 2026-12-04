@@ -655,6 +655,8 @@ final class German {
             case "Everyone picks a song. The TV sorts out whose turn it is.": return "Jeder sucht sich ein Lied aus. Der Fernseher sagt, wer dran ist.";
             case "Start singing": return "Los singen";
             case "Counting screen time": return "Bildschirmzeit wird gezählt";
+            case "Settings for grown-ups only": return "Einstellungen nur für Erwachsene";
+            case "PIN saved. Settings ask for it now.": return "PIN gespeichert. Die Einstellungen fragen jetzt danach.";
             case "Send from a phone": return "Vom Handy senden";
             case "Family photos": return "Familienfotos";
             case "Clear the list": return "Liste leeren";

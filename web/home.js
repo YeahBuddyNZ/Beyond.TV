@@ -1170,9 +1170,10 @@
   }
 
   function openSettings() {
-    // Settings are for grown-ups: a kid with no PIN set switches to a grown-up first.
+    // Settings are for grown-ups: a kid with no PIN set switches to a grown-up first; with a PIN, everybody types it
+    // (ADR 0098).
     if (Profiles.kid() && !Profiles.hasPin()) { Profiles.pick(false, profileChosen); return; }
-    Profiles.guard(tr('Ajustes do Beyond™ TV', 'Beyond™ TV Settings', 'Ajustes de Beyond™ TV'), showSettings);
+    Profiles.guardSettings(tr('Ajustes do Beyond™ TV', 'Beyond™ TV Settings', 'Ajustes de Beyond™ TV'), showSettings);
   }
 
   function showSettings() {

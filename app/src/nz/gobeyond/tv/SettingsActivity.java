@@ -55,10 +55,11 @@ public class SettingsActivity extends Activity {
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Opened as a kid some other way (All Apps, the system's launcher): the grown-up PIN first.
+        // Opened some other way (All Apps, the system's launcher) while settings are for grown-ups (ADR 0098): the
+        // grown-up PIN first.
         boolean justUnlocked = unlockedAt != 0 && SystemClock.elapsedRealtime() - unlockedAt < 15_000;
         unlockedAt = 0;
-        if (People.kid(this) && !justUnlocked) {
+        if (SettingsGuard.locked(this) && !justUnlocked) {
             WhoActivity.open(this, WhoActivity.THEN_SETTINGS);
             finish();
             return;

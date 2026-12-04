@@ -2663,9 +2663,14 @@ final class HomeView extends ViewGroup implements Choreographer.FrameCallback, H
             MusicActivity.open(activity);
             return;
         }
-        if ((it.kind == HomeApps.SETTINGS || it.kind == HomeApps.ANDROID_SETTINGS) && People.kid(activity)) {
-            // A kids' profile: the grown-up PIN first, or with no PIN, a grown-up's profile.
+        if ((it.kind == HomeApps.SETTINGS || it.kind == HomeApps.ANDROID_SETTINGS) && SettingsGuard.locked(activity)) {
+            // Settings for grown-ups (ADR 0098): the grown-up PIN first, or for a kid with no PIN, a grown-up's profile.
             WhoActivity.open(activity, it.kind == HomeApps.SETTINGS ? WhoActivity.THEN_SETTINGS : WhoActivity.THEN_TV_SETTINGS);
+            return;
+        }
+        if (it.kind == HomeApps.APP && SettingsGuard.locked(activity)
+                && Lock.wayOut(it.pkg, activity.getPackageName(), HomeMode.originalHomePackage(activity))) {
+            WhoActivity.openApp(activity, it.pkg);   // the TV's settings or its original home screen, from All Apps
             return;
         }
         if (it.kind == HomeApps.INPUTS) {

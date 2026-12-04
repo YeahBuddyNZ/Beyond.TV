@@ -697,6 +697,8 @@ final class Russian {
             case "Everyone picks a song. The TV sorts out whose turn it is.": return "Каждый выбирает песню. Телевизор следит за очередью.";
             case "Start singing": return "Начать петь";
             case "Counting screen time": return "Считаем экранное время";
+            case "Settings for grown-ups only": return "Настройки только для взрослых";
+            case "PIN saved. Settings ask for it now.": return "PIN сохранён. Теперь настройки его спрашивают.";
             case "Send from a phone": return "Отправить с телефона";
             case "Family photos": return "Семейные фото";
             case "Clear the list": return "Очистить список";

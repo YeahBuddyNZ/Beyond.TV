@@ -117,6 +117,20 @@ var Profiles = (function () {
     });
   }
 
+  /**
+   * Settings for grown-ups (ADR 0098, Lock.java on Android): once a PIN is set, Settings need it whoever is watching,
+   * Family included, and stay open for ten minutes after it, until somebody else is picked.
+   */
+  var OPEN_MS = 10 * 60000, openedAt = 0;
+  function settingsOpen(now) { return openedAt > 0 && now >= openedAt && now - openedAt < OPEN_MS; }
+  function guardSettings(reason, then) {
+    if (!pin() || settingsOpen(Date.now())) { then(); return; }
+    askPin(reason, function (typed) {
+      if (typed === pin()) { openedAt = Date.now(); then(); return true; }
+      return false;
+    });
+  }
+
   /** The PIN pad: four dots, digits 0 to 9 on screen (or the remote's number keys). check(typed) → true to close. */
   function askPin(title, check, sub, extra) {
     var typed = '';
@@ -305,7 +319,7 @@ var Profiles = (function () {
           warmNotes(layer, noted, notedFaces, warmTop);
           foot.style.top = Math.max(860, warmTop + 110) + 'px';
           var m = UI.button(foot, tr('Gerenciar perfis', 'Manage profiles', 'Administrar perfiles'), 'settings');
-          api.add(m, function () { guard(tr('Gerenciar perfis', 'Manage profiles', 'Administrar perfiles'), function () { pick(true, function () { UI.top() && UI.top().rebuild(); }); }); });
+          api.add(m, function () { guardSettings(tr('Gerenciar perfis', 'Manage profiles', 'Administrar perfiles'), function () { pick(true, function () { UI.top() && UI.top().rebuild(); }); }); });
           if (window.Family && Family.visit) {
             // Your own face and apps from Beyond Family, on this TV or anybody's.
             // Linked, the family is already here: the button is for somebody visiting from another home.
@@ -606,7 +620,7 @@ var Profiles = (function () {
           askPin(tr('Confirme o PIN', 'Type it again', 'Confirma el PIN'), function (again) {
             if (again !== first) { UI.toast(tr('Os PINs não batem. Tente de novo.', "Those didn't match. Try again.", 'No coinciden. Prueba otra vez.')); return true; }
             save(PIN, first);
-            UI.toast(tr('PIN salvo.', 'PIN saved. Kids need it for the settings.', 'PIN guardado.'));
+            UI.toast(tr('PIN salvo. As configurações agora pedem o PIN.', 'PIN saved. Settings ask for it now.', 'PIN guardado. Los ajustes ahora lo piden.'));
             if (done) done();
             return true;
           }, tr('Mais uma vez', 'Once more, to be sure', 'Una vez más'));
@@ -645,8 +659,9 @@ var Profiles = (function () {
     /** A teen's shelf: the kids' apps plus YouTube and music. */
     teenApp: function (app) { return KID_APPS.test(app.title || '') || KID_APPS.test(app.id || '') || TEEN_APPS.test(app.title || '') || TEEN_APPS.test(app.id || ''); },
     pick: pick,
-    manage: function (done) { guard(tr('Gerenciar perfis', 'Manage profiles', 'Administrar perfiles'), function () { pick(true, done); }); },
+    manage: function (done) { guardSettings(tr('Gerenciar perfis', 'Manage profiles', 'Administrar perfiles'), function () { pick(true, done); }); },
     guard: guard,
+    guardSettings: guardSettings,
     hasPin: function () { return !!pin(); },
     setPin: setPin,
     /** Saves something for the current profile only (its shelf, its Plex user...). */
@@ -688,7 +703,7 @@ var Profiles = (function () {
     /** What the watching kid said they like to watch (kidpicks.js). */
     setLoves: function (loves) { var p = current(); p.loves = loves; touched(p); changed(); },
     /** Switches to someone from Beyond Family's remote. The app already checked who may (a kid only to themselves). */
-    use: function (id) { if (!find(id) || id === who) return false; who = id; save(WHO, who); changed(); return true; },
+    use: function (id) { if (!find(id) || id === who) return false; who = id; openedAt = 0; save(WHO, who); changed(); return true; },
     onChange: function (fn) { listeners.push(fn); }
   };
 })();
