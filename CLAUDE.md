@@ -51,7 +51,7 @@ your own (below) when they want their city baked in or the picks.
    Without a key everything works except the picks and the screensaver photos.
    The same goes for the optional `watchmode_key` (free, watchmode.com; makes picks open the title's page): theirs, secret, only in `config.properties`.
 5. **Build:** `./build.sh` → `BeyondTV.apk`. Keep `beyondtv.keystore`: updates must be signed with the same key.
-6. **Install:** `adb connect <IP>:5555`. The TV asks *Allow USB debugging?*: tell them to accept and tick *Always
+6. **Install:** `adb connect <IP>:5555` (shut on some newer TVs: Developer options › Wireless debugging › pair with `adb pair <IP>:<port> <code>`, then connect to the port it shows; ADR 0096). The TV asks *Allow USB debugging?*: tell them to accept and tick *Always
    allow*. Then `adb install -r BeyondTV.apk`. On TCL, also `adb shell "appops set nz.gobeyond.tv AUTO_START allow || appops set nz.gobeyond.tv APP_AUTO_START allow"`
    (some firmware calls the operation `APP_AUTO_START`; this tries both):
    TCL's `TclAppBoot` blocks background jobs by default, so the switch (and the watchdog) never run. The log shows
