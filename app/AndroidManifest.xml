@@ -423,6 +423,16 @@
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density|fontScale|locale|layoutDirection"
             android:theme="@style/BeyondTV.Home" />
 
+        <!-- Beyond website: link this TV with a code, or unlink it (Settings > Beyond website). -->
+        <activity
+            android:name=".SiteLinkActivity"
+            android:process=":home"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density|fontScale|locale|layoutDirection"
+            android:theme="@style/BeyondTV.Home" />
+
         <!-- Beyond Family: link this TV with a code, or unlink it (Settings > Beyond Family). -->
         <activity
             android:name=".LinkActivity"

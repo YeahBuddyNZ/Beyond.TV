@@ -2,6 +2,15 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "link-website",
+      "date": "2026-12-05",
+      "en": ["Kids' channels from the website", "Link this TV at gobeyond.nz/account/network, then choose which Live TV channels kids can watch"],
+      "pt": ["Canais infantis pelo site", "Ligue a TV em gobeyond.nz/account/network e escolha os canais que as crianças veem"],
+      "es": ["Canales infantiles desde el sitio", "Vincula este TV en gobeyond.nz/account/network y elige qué canales en vivo pueden ver los niños"],
+      "de": ["Kindersender per Website", "Verbinde den Fernseher auf gobeyond.nz/account/network und wähle die Kindersender"],
+      "ru": ["Детские каналы с сайта", "Подключите этот ТВ на gobeyond.nz/account/network и выберите, какие каналы эфира смотрят дети"]
+    },
+    {
       "id": "kids-only-their-apps",
       "date": "2026-12-04",
       "en": ["Only their own apps", "A kid can't open other apps by voice or casting now: the TV takes them back home"],

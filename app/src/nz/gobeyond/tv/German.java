@@ -545,6 +545,17 @@ final class German {
             case "Couldn't reach Beyond Family. Check the TV's internet and try again.": return "Beyond Family war nicht erreichbar. Prüfe das Internet des Fernsehers und versuche es noch einmal.";
             case "Linked to ": return "Verbunden mit ";
             case "This TV shows your family's people, follows the remote on your phone and shows the family's messages.": return "Dieser Fernseher zeigt eure Familie, folgt der Fernbedienung auf dem Handy und zeigt die Nachrichten der Familie.";
+            case "Link this TV to the website": return "Verbinde diesen Fernseher mit der Website";
+            case "On your phone or computer, open gobeyond.nz/account/network, and type": return "Öffne auf dem Handy oder Computer gobeyond.nz/account/network und gib ein";
+            case "Talking to the Beyond website…": return "Verbinde mit der Beyond-Website…";
+            case "Type the code at gobeyond.nz/account/network. It lasts 15 minutes.": return "Gib den Code auf gobeyond.nz/account/network ein. Er gilt 15 Minuten.";
+            case "Couldn't reach the Beyond website. Check the TV's internet and try again.": return "Die Beyond-Website ist nicht erreichbar. Prüfe das Internet des Fernsehers und versuche es erneut.";
+            case "Linked to the Beyond website": return "Mit der Beyond-Website verbunden";
+            case "Grown-ups choose at gobeyond.nz/account/network which channels kids can watch.": return "Erwachsene wählen auf gobeyond.nz/account/network, welche Sender Kinder sehen dürfen.";
+            case "Unlinked from the Beyond website": return "Von der Beyond-Website getrennt";
+            case "Beyond website, ": return "Beyond-Website, ";
+            case "Beyond website": return "Beyond-Website";
+            case "linked": return "verbunden";
             case "Unlink this TV": return "Diesen Fernseher trennen";
             case "Unlinked from Beyond Family": return "Von Beyond Family getrennt";
             case "Beyond Family unlinked this TV": return "Beyond Family hat diesen Fernseher getrennt";

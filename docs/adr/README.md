@@ -108,3 +108,4 @@ Each file is one decision: what we chose, why, and what it rules out. Short, pla
 | [0098](0098-settings-for-grown-ups.md) | Settings for grown-ups: once a PIN is set, Settings, the TV's settings and its original home screen need it whoever is watching, Family included, and a watch puts the PIN over the remote's Settings button |
 | [0099](0099-kids-settings-from-your-phone.md) | Kids' settings from your phone: each kid's apps, Live TV, screen time and bedtime on Set up from your phone, behind the grown-up PIN |
 | [0100](0100-kids-open-only-their-apps.md) | A kid opens only their own apps, by voice, casting or links too: anything else goes back home; ways round checked |
+| [0101](0101-link-tv-to-the-website.md) | A TV links straight to the Beyond website with a code, and a grown-up chooses the kids' channels there (a built-in six until they do) |

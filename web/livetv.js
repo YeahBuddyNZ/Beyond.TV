@@ -287,6 +287,7 @@ var LiveTV = (function () {
     var groups = kid ? ['kids'] : GROUPS;
     for (g = 0; g < groups.length; g++) {
       var l = inGroup(channels, groups[g]);
+      if (kid && groups[g] === 'kids') l = kidsAllowed(l);
       for (i = 0; i < l.length; i++) push({key: l[i].id, kind: 'channel', name: l[i].name, channel: l[i]});
     }
     if (!kid) {
@@ -370,6 +371,9 @@ var LiveTV = (function () {
     for (var i = 0; i < ids.length; i++) for (var j = 0; j < channels.length; j++) if (channels[j].id === ids[i]) { out.push(channels[j]); break; }
     return out;
   }
+
+  /** A kid sees only the kids' channels a grown-up allowed on the website (sitelink.js), else a short built-in list. */
+  function kidsAllowed(list) { return window.SiteLink ? window.SiteLink.kidsOnly(list) : list; }
 
   /** The channels in one row: group "news" also takes a channel with no group (older lists). */
   function inGroup(channels, group) {
@@ -574,6 +578,7 @@ var LiveTV = (function () {
     var off = kid ? [] : offOf(read(OFF_KEY) || {}, who());
     for (var g = 0; g < groups.length; g++) {
       var l = inGroup(channels, groups[g]);
+      if (kid && groups[g] === 'kids') l = kidsAllowed(l);
       for (var i = 0; i < l.length; i++) if (off.indexOf(l[i].id) < 0) out.push(l[i]);
     }
     return out;
@@ -939,7 +944,7 @@ var LiveTV = (function () {
         // Here: the aerial and the free-to-air apps
         appRow(nz() ? tr('Nova Zelândia', 'Here in Aotearoa', 'Nueva Zelanda') : tr('Na sua TV', 'On your TV', 'En tu TV'),
           byKind(function (e) { return nzKeys[e.key]; }));
-        if (kid) channelRow(tr('Para crianças', 'For kids', 'Para niños'), inGroup(channels, 'kids'), 'featured');
+        if (kid) channelRow(tr('Para crianças', 'For kids', 'Para niños'), kidsAllowed(inGroup(channels, 'kids')), 'featured');
         else {
           channelRow(tr('Feito em Aotearoa', 'Made in Aotearoa', 'Hecho en Aotearoa'), inGroup(channels, 'nz'), 'featured');
           channelRow(tr('Em destaque', 'Featured', 'Destacados'), inGroup(channels, 'featured'), 'featured');

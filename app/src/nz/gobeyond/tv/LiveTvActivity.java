@@ -76,12 +76,24 @@ public class LiveTvActivity extends Activity {
 
     /** The channels on this person's line-up, in order, from the copy kept on the TV, without the ones turned off. */
     static List<String[]> playable(Context c) {
-        String[][] channels = onAir(kept(c), keptNow(c), System.currentTimeMillis());
         boolean kid = People.kid(c);
+        String[][] channels = kidView(c, onAir(kept(c), keptNow(c), System.currentTimeMillis()), kid);
         List<String> off = kid ? new ArrayList<>() : offOf(prefs(c).getString("off", "{}"), People.current(c).id);
         List<String[]> play = new ArrayList<>();
         for (String g : kid ? new String[] {"kids"} : GROUPS) for (String[] ch : inGroup(channels, g)) if (!off.contains(ch[ID])) play.add(ch);
         return play;
+    }
+
+    /**
+     * A kid sees only the kids' channels a grown-up allowed on the Beyond website (SiteLink, ADR 0101), else a short
+     * built-in list. Everyone else's channels are untouched. Same as kidsAllowed in web/livetv.js.
+     */
+    static String[][] kidView(Context c, String[][] channels, boolean kid) {
+        if (!kid) return channels;
+        List<String[]> kept = new ArrayList<>();
+        List<String> allowed = SiteLink.kidIds(c);
+        for (String[] ch : channels) if (!"kids".equals(ch[GROUP]) || allowed.contains(ch[ID])) kept.add(ch);
+        return kept.toArray(new String[0][]);
     }
 
     private static final String SITE = "https://yeahbuddynz.github.io/Beyond.TV/live/";
@@ -312,7 +324,7 @@ public class LiveTvActivity extends Activity {
         List<String[]> nzApps = new ArrayList<>(), free = new ArrayList<>(), paid = new ArrayList<>();
         sources(this, nzApps, free, paid);
         boolean kid = People.kid(this);
-        full = lineup(on, nzApps, free, paid, HomeApps.liveTv(this) != null ? Ui.tr("Antena", "Your aerial", "Tu antena") : null, kid, nz());
+        full = lineup(kidView(this, on, kid), nzApps, free, paid, HomeApps.liveTv(this) != null ? Ui.tr("Antena", "Your aerial", "Tu antena") : null, kid, nz());
         String guide = prefs(this).getString("freeview", "");
         long time = System.currentTimeMillis();
         for (Entry e : full) if ("freeview".equals(e.kind)) e.show = guideOf(guide, e.key.substring(3), e.name, e.num, time);
@@ -465,7 +477,7 @@ public class LiveTvActivity extends Activity {
         appRow(column, nz() ? Ui.tr("Nova Zelândia", "Here in Aotearoa", "Nueva Zelanda") : Ui.tr("Na sua TV", "On your TV", "En tu TV"),
                 "aerial|freeview|tvnz|threenow");
         if (kid) {
-            channelRow(column, Ui.tr("Para crianças", "For kids", "Para niños"), inGroup(channels, "kids"), on, true, false, pinned);
+            channelRow(column, Ui.tr("Para crianças", "For kids", "Para niños"), SiteLink.kidsOnly(this, inGroup(channels, "kids")), on, true, false, pinned);
         } else {
             channelRow(column, Ui.tr("Feito em Aotearoa", "Made in Aotearoa", "Hecho en Aotearoa"), inGroup(channels, "nz"), on, true, false, pinned);
             channelRow(column, Ui.tr("Em destaque", "Featured", "Destacados"), inGroup(channels, "featured"), on, true, false, pinned);
