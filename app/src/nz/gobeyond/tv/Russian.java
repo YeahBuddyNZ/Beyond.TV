@@ -587,6 +587,17 @@ final class Russian {
             case "Couldn't reach Beyond Family. Check the TV's internet and try again.": return "Не удалось связаться с Beyond Family. Проверьте интернет на телевизоре и попробуйте снова.";
             case "Linked to ": return "Подключён к ";
             case "This TV shows your family's people, follows the remote on your phone and shows the family's messages.": return "Этот телевизор показывает вашу семью, слушается пульта на телефоне и показывает сообщения семьи.";
+            case "Link this TV to the website": return "Подключите этот телевизор к сайту";
+            case "On your phone or computer, open gobeyond.nz/account/network, and type": return "На телефоне или компьютере откройте gobeyond.nz/account/network и введите";
+            case "Talking to the Beyond website…": return "Связываемся с сайтом Beyond…";
+            case "Type the code at gobeyond.nz/account/network. It lasts 15 minutes.": return "Введите код на gobeyond.nz/account/network. Он действует 15 минут.";
+            case "Couldn't reach the Beyond website. Check the TV's internet and try again.": return "Не удалось связаться с сайтом Beyond. Проверьте интернет телевизора и попробуйте снова.";
+            case "Linked to the Beyond website": return "Подключено к сайту Beyond";
+            case "Grown-ups choose at gobeyond.nz/account/network which channels kids can watch.": return "Взрослые выбирают на gobeyond.nz/account/network, какие каналы могут смотреть дети.";
+            case "Unlinked from the Beyond website": return "Отключено от сайта Beyond";
+            case "Beyond website, ": return "Сайт Beyond, ";
+            case "Beyond website": return "Сайт Beyond";
+            case "linked": return "подключено";
             case "Unlink this TV": return "Отключить этот телевизор";
             case "Unlinked from Beyond Family": return "Отключён от Beyond Family";
             case "Beyond Family unlinked this TV": return "Beyond Family отключила этот телевизор";

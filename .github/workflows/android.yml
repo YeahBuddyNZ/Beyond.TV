@@ -73,6 +73,7 @@ jobs:
           java -cp out/family-test nz.gobeyond.tv.SpeedCheckTest
           java -cp out/family-test nz.gobeyond.tv.LockTest
           node tests/livetv.test.js
+          node tests/sitelink.test.js
           node tests/warm.test.js
           node tests/festive.test.js
           node tests/whatsnew.test.js

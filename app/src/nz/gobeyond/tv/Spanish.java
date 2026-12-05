@@ -232,6 +232,18 @@ final class Spanish {
             case "Couldn't reach Beyond Family. Check the TV's internet and try again.": return "No se pudo conectar con Beyond Family. Revisa el internet del TV e inténtalo de nuevo.";
             case "Linked to ": return "Vinculado a ";
             case "This TV shows your family's people, follows the remote on your phone and shows the family's messages.": return "Este TV muestra a tu familia, sigue el control en tu teléfono y muestra los mensajes de la familia.";
+            case "Link this TV to the website": return "Vincula este TV al sitio";
+            case "On your phone or computer, open gobeyond.nz/account/network, and type": return "En tu móvil u ordenador, abre gobeyond.nz/account/network, y escribe";
+            case "Talking to the Beyond website…": return "Hablando con el sitio de Beyond…";
+            case "Type the code at gobeyond.nz/account/network. It lasts 15 minutes.": return "Escribe el código en gobeyond.nz/account/network. Dura 15 minutos.";
+            case "Couldn't reach the Beyond website. Check the TV's internet and try again.": return "No se pudo conectar con el sitio de Beyond. Revisa el internet del TV e inténtalo de nuevo.";
+            case "Linked to the Beyond website": return "Vinculado al sitio de Beyond";
+            case "Grown-ups choose at gobeyond.nz/account/network which channels kids can watch.": return "Los adultos eligen en gobeyond.nz/account/network qué canales pueden ver los niños.";
+            case "Unlinked from the Beyond website": return "Desvinculado del sitio de Beyond";
+            case "Beyond website, ": return "Sitio de Beyond, ";
+            case "Beyond website": return "Sitio de Beyond";
+            case "linked": return "vinculado";
+            case "Linked": return "Vinculado";
             case "Unlink this TV": return "Desvincular este TV";
             case "Unlinked from Beyond Family": return "Desvinculado de Beyond Family";
             case "Beyond Family unlinked this TV": return "Beyond Family desvinculó este TV";

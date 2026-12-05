@@ -294,7 +294,7 @@ final class Family {
     }
 
     /** "TCL TV", "Sony TV": what the TV is called in the family's list of TVs. */
-    private static String tvName() {
+    static String tvName() {
         String brand = Build.BRAND == null || Build.BRAND.isEmpty() ? Build.MANUFACTURER : Build.BRAND;
         if (brand == null || brand.isEmpty()) return "Google TV";
         String b = brand.length() <= 4 ? brand.toUpperCase(Locale.ROOT) : brand.substring(0, 1).toUpperCase(Locale.ROOT) + brand.substring(1);

@@ -75,6 +75,7 @@ public class HomeActivity extends Activity implements Family.Screen {
             Checkin.opened(this);
             Checkin.maybeSend(this);
             FamilyService.start(this);
+            SiteLink.start(this);
             Family.screen = this;
             // The Morning board, first thing each morning (ADR 0069).
             TableActivity.maybeMorning(this);

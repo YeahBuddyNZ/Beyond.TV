@@ -1113,6 +1113,8 @@
       }});
     rows.push({label: Family.linked() ? 'Beyond Family · ' + Family.homeName() : tr('Ligar ao Beyond Family', 'Link Beyond Family', 'Vincular Beyond Family'),
       value: '›', step: function (d) { if (d >= 0) { if (Family.linked()) Family.manage(); else Family.link(function () { renderSettings(); }); } }});
+    rows.push({label: SiteLink.paired() ? tr('Site da Beyond · ligada', 'Beyond website · linked', 'Sitio de Beyond · vinculado') : tr('Ligar ao site da Beyond', 'Link to the Beyond website', 'Vincular al sitio de Beyond'),
+      value: '›', step: function (d) { if (d >= 0) { if (SiteLink.paired()) SiteLink.manage(); else SiteLink.link(function () { renderSettings(); }); } }});
     if (!Plex.linked()) rows.push({label: tr('Ligar o Plex', 'Link Plex', 'Enlazar Plex'), value: '›', step: function (d) { if (d >= 0) Plex.link(function () { renderSettings(); }); }});
     else {
       rows.push({label: tr('Usuário Plex de ', 'Plex user for ', 'Usuario Plex de ') + Profiles.current().name + ' · ' + ((Profiles.own('plexUser') || {}).name || tr('dono', 'owner', 'dueño')),
@@ -1910,6 +1912,7 @@
     else { setTimeout(Morning.maybe, 1500); setTimeout(Week.maybe, 1600); }   // the Morning board (ADR 0069), Our week on Sundays (ADR 0077)
   });
   Checkin.start();
+  SiteLink.start();
   if (window.HomeHub) HomeHub.start(homeChanged);
   if (window.Music) Music.start(musicChanged);
   // Beyond's answers to this TV's feedback, if it ever gave any: when the home screen opens, then now and then.
