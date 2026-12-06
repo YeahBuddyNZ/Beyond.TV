@@ -446,6 +446,7 @@ var Guides = (function () {
   var OFFER = ['Eu mostro como se joga em mais ou menos um minuto, com o controle.', 'I can show you how it works in about a minute, with the remote.', 'Te enseño cómo se juega en más o menos un minuto, con el mando.', 'Ich zeige dir in etwa einer Minute, wie es geht, mit der Fernbedienung.', 'Покажу, как играть, примерно за минуту, с пультом.'];
   var SHOW_ME = ['Mostre como', 'Show me how', 'Enséñame', 'Zeig es mir', 'Покажи как'];
   var PLAY = ['Vamos jogar', 'Let\'s play', 'A jugar', 'Los geht\'s', 'Играем'];
+  var MISS = ['Errar faz parte do jogo: o Kea sempre deixa você tentar outra vez.', 'Missing is part of the game: Kea always lets you have another go.', 'Fallar es parte del juego: Kea siempre te deja intentarlo otra vez.', 'Daneben ist Teil des Spiels: Kea lässt dich immer nochmal versuchen.', 'Промах это часть игры: Кеа всегда даёт попробовать ещё раз.'];
   var LATER = ['Está sempre em Jogos › Como jogar, e no próprio jogo.', 'It\'s always under Games › How to play, and in the game itself.', 'Siempre está en Juegos › Cómo jugar, y en el propio juego.', 'Du findest es immer unter Spiele › Wie man spielt und im Spiel selbst.', 'Это всегда есть в «Игры › Как играть» и в самой игре.'];
   var TIP = ['Dica do Kea: ', 'Kea\'s tip: ', 'Consejo de Kea: ', 'Keas Tipp: ', 'Совет Кеа: '];
 
@@ -496,6 +497,7 @@ var Guides = (function () {
         var row = UI.el('div', 'bt-buttons', box);
         a.add(UI.button(row, '📖  ' + L(SHOW_ME), null, 'primary'), function () { chosen = 'show'; a.close(); }, {first: true});
         a.add(UI.button(row, '▶  ' + L(PLAY)), function () { chosen = 'play'; a.close(); });
+        UI.el('div', 'gd-help', box, L(MISS));
         UI.el('div', 'gd-help', box, L(LATER));
       },
       closed: function () {

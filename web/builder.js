@@ -836,7 +836,7 @@ var Builder = (function () {
     '◀ ▶ elige un puente  ·  OK construir  ·  Atrás menú', '◀ ▶ Brücke wählen  ·  OK bauen  ·  Zurück zum Menü', '◀ ▶ выбрать мост  ·  OK строить  ·  «Назад» меню'];
   var LOCKED = ['Termine a anterior primeiro', 'Finish the one before first', 'Termina el anterior primero', 'Erst die davor schaffen', 'Сначала пройдите предыдущий'];
   var HELD = ['Aguentou!', 'It held!', '¡Aguantó!', 'Sie hält!', 'Выдержал!'];
-  var FELL = ['Caiu!', 'It fell down!', '¡Se cayó!', 'Eingestürzt!', 'Рухнул!'];
+  var FELL = ['Quase! Tente outra vez.', 'Not quite, have another go!', '¡Casi! Otra vez.', 'Knapp daneben, versuch es nochmal!', 'Почти! Попробуйте ещё раз.'];
   var CANT = ['Não dá para construir', 'Can\'t build that', 'No se puede construir', 'Geht so nicht', 'Так не построить'];
   var TOO_DEAR = ['Caro demais', 'Costs too much', 'Demasiado caro', 'Zu teuer', 'Слишком дорого'];
   var TEST_TRUCK = ['Tudo bem: era um caminhão de teste de controle remoto!', 'All good: it was a remote-control test truck!', 'Tranquilo: ¡era un camión de prueba teledirigido!', 'Alles gut: Es war ein ferngesteuerter Testlaster!', 'Всё в порядке: это был радиоуправляемый тестовый грузовик!'];
@@ -857,7 +857,7 @@ var Builder = (function () {
     '¡Aguantaría! Pero cuesta más dinero del que tienes. ¿Encuentras un puente más barato que también aguante?', 'Sie würde halten, kostet aber mehr Geld, als du hast. Findest du eine billigere Brücke, die auch hält?',
     'Он бы выдержал, но стоит больше, чем у вас есть. Найдёте мост дешевле, который тоже выдержит?'];
   var NEXT_BRIDGE = ['OK próxima ponte', 'OK next bridge', 'OK siguiente puente', 'OK nächste Brücke', 'OK следующий мост'];
-  var TRY_AGAIN = ['OK tentar de novo', 'OK try again', 'OK intentar otra vez', 'OK nochmal', 'OK ещё раз'];
+  var TRY_AGAIN = ['OK mais uma vez', 'OK have another go', 'OK otra vez', 'OK nochmal', 'OK ещё раз'];
   var ALL_BRIDGES = ['Todas as pontes de pé! Você é engenheiro de pontes.', 'Every bridge standing! You\'re a bridge engineer.', '¡Todos los puentes en pie! Eres ingeniero de puentes.', 'Alle Brücken stehen! Du bist Brückenbauer.', 'Все мосты стоят! Вы инженер мостов.'];
 
   // MARK: - Build a bridge: the rules

@@ -273,7 +273,7 @@ var Snap = (function () {
             if (g.window || !g.pile.length) return;
             g.nodes.seats[pi].slap.textContent = '✋';
             Sfx.play('oops');
-            take(pi, Table.say('Opa! {n} bateu sem combinar: fica com a pilha.', 'Oops! {n} slapped with no match: takes the pile.', '¡Uy! {n} golpeó sin coincidencia: se lleva el montón.', name(g.players[pi])));
+            take(pi, Table.say('Quase! {n} bateu sem combinar: fica com a pilha. Tente outra vez.', 'Not quite! {n} slapped with no match: takes the pile. Have another go.', '¡Casi! {n} golpeó sin coincidencia: se lleva el montón. Otra vez.', name(g.players[pi])));
           });
         })(i);
         return;
@@ -332,7 +332,7 @@ var Snap = (function () {
       g.stats.tooSoon++;
       g.nodes.seats[g.me].slap.textContent = '✋';
       Sfx.play('oops');
-      take(g.me, tr('Opa, não combinou: você fica com a pilha.', 'Oops, no match: you take the pile.', 'Uy, no coincide: te llevas el montón.'));
+      take(g.me, tr('Quase! Não combinou: você fica com a pilha. Tente outra vez.', 'Not quite, no match: you take the pile. Have another go!', '¡Casi! No coincide: te llevas el montón. ¡Otra vez!'));
       g.quiet = Date.now() + 600;
     }
     return true;

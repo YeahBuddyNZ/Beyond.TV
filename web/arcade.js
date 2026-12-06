@@ -716,7 +716,7 @@ var Arcade = (function () {
           f.y += FALL;
           if (f.y < LAND) continue;
           fallers.splice(i, 1);
-          if (f.m.scam) { sfx('oops'); tell(say('Opa, essa era um golpe.', 'Oops, that one was a scam.', 'Uy, ese era una trampa.'), f.m.why); }
+          if (f.m.scam) { sfx('oops'); tell(say('Quase! Essa era um golpe. Tente outra vez.', 'Not quite, that one was a scam. Have another go!', '¡Casi! Ese era una trampa. ¡Otra vez!'), f.m.why); }
           else { g.score++; sfx('point'); tell(say('Entregue! Mensagem de ', 'Delivered! A message from ', '¡Entregado! Un mensaje de ') + f.m.from + '.'); }
         }
         if (!queue.length && !fallers.length) {

@@ -2,6 +2,15 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "another-go",
+      "date": "2026-12-06",
+      "en": ["Have another go", "A miss in a game now says \"Not quite, have another go\", and Kea tells you a miss is part of the game"],
+      "pt": ["Tente outra vez", "Errar num jogo agora diz \"Quase, tente outra vez\", e o Kea avisa que errar faz parte do jogo"],
+      "es": ["Otra vez", "Fallar en un juego ahora dice \"Casi, otra vez\", y Kea te cuenta que fallar es parte del juego"],
+      "de": ["Nochmal versuchen", "Ein Fehler heißt jetzt \"Knapp daneben, nochmal!\" und gehört zum Spiel dazu"],
+      "ru": ["Ещё раз", "Промах теперь звучит как \"Почти, ещё раз!\" и это часть игры"]
+    },
+    {
       "id": "updates-wait",
       "date": "2026-12-06",
       "en": ["Updates wait for you", "Never in the middle of a show, a channel or a game: it waits for home, or for the TV to be off"],
