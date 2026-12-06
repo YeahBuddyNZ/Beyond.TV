@@ -54,7 +54,9 @@ public class HomeActivity extends Activity implements Family.Screen {
         home = new HomeView(this);
         setContentView(home);
         // Waking from standby isn't a boot, so the boot notice never comes: look for an update then too.
-        registerReceiver(woke, new IntentFilter(Intent.ACTION_SCREEN_ON));
+        IntentFilter onOff = new IntentFilter(Intent.ACTION_SCREEN_ON);
+        onOff.addAction(Intent.ACTION_SCREEN_OFF);   // standby: an update may go in by itself now (ADR 0102)
+        registerReceiver(woke, onOff);
         getWindow().setBackgroundDrawable(null);
     }
 
@@ -142,6 +144,10 @@ public class HomeActivity extends Activity implements Family.Screen {
 
     private final BroadcastReceiver woke = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent intent) {
+            if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) {
+                Updater.screenOff(c);
+                return;
+            }
             Updater.onStart(c);
             justOn = true;
         }

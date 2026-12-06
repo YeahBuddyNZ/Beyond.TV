@@ -30,8 +30,9 @@ import java.util.Arrays;
  * release, downloads its BeyondTV.apk and keeps it only if it is this app, newer, and signed with the same key as the
  * installed copy. Then, by default, the next time the home screen opens, Android's own install prompt is shown: one OK
  * press. With "Install updates by themselves" on (Settings > Updates, off unless the person turns it on), it installs
- * through the TV's own ADB instead, only with a key the TV already allowed, and only while nobody is looking at the
- * home screen. Android checks the signature again itself either way.
+ * through the TV's own ADB instead, only with a key the TV already allowed, and only while the screen is off. Android
+ * checks the signature again itself either way. Nothing about an update ever starts over a show, a channel or a game
+ * (ADR 0102): the prompt only on the home screen, installing by itself only in standby.
  */
 final class Updater {
     private Updater() {}
@@ -110,6 +111,27 @@ final class Updater {
             AppLog.w("update: " + e.getMessage());
         }
         if (on && apk(c).isFile()) ModeJob.schedule(c, ModeJob.UPDATE, "", 5_000);
+    }
+
+    /**
+     * The TV went to standby: the one time an update may go in by itself, since nobody is watching anything. A minute
+     * later, so a quick off and on again doesn't count.
+     */
+    static void screenOff(Context c) {
+        if (Config.PLAY || !auto(c) || !ready(c)) return;
+        ModeJob.schedule(c, ModeJob.UPDATE, "", 60_000);
+    }
+
+    /** Whether the home screen is in front right now (it leaves a fresh mark while it is). */
+    static boolean homeFront(Context c) {
+        File f = stamp(c, "home-front");
+        return f.exists() && System.currentTimeMillis() - f.lastModified() < 6 * 60 * 60 * 1000L;
+    }
+
+    /** Whether the screen is off (standby), so nothing can be on in front of anybody. */
+    static boolean screenIsOff(Context c) {
+        android.os.PowerManager power = c.getSystemService(android.os.PowerManager.class);
+        return power != null && !power.isInteractive();
     }
 
     /** The home screen is on screen (so an update by itself waits rather than blink it away). */
@@ -244,17 +266,16 @@ final class Updater {
 
     /**
      * Installs the ready update through the TV's own ADB, without a prompt. Only with a key the TV already allowed
-     * (Adb.connect with 0 never asks), and not while the home screen is in front of somebody: then it tries again later.
-     * If it can't, the update waits for the usual prompt instead. Our own process ends when the new version goes in.
+     * (Adb.connect with 0 never asks), and only while the screen is off (ADR 0102): with it on, somebody may be watching
+     * a show, a channel or a game, and installing ends every Beyond TV screen at once (Live TV and the games are ours).
+     * Then it tries again later, and the TV going to standby tries again straight away. If it can't, the update waits
+     * for the usual prompt on the home screen instead. Our own process ends when the new version goes in.
      */
     private static void installByItself(Context c) {
         File file = apk(c);
         if (!file.isFile()) return;
-        android.os.PowerManager power = c.getSystemService(android.os.PowerManager.class);
-        boolean screenOn = power == null || power.isInteractive();
-        if (screenOn && stamp(c, "home-front").exists()
-                && System.currentTimeMillis() - stamp(c, "home-front").lastModified() < 6 * 60 * 60 * 1000L) {
-            AppLog.w("update: the home screen is showing, installing later");
+        if (!screenIsOff(c)) {
+            AppLog.w("update: the screen is on, installing once the TV is in standby");
             ModeJob.schedule(c, ModeJob.UPDATE, "", WAIT_FOR_QUIET);
             return;
         }
@@ -376,14 +397,14 @@ final class Updater {
                     return;
                 }
                 touch(stamp(c, "asked"));
-                install(c, file);
+                install(c, file, now);
             } catch (Throwable t) {
                 AppLog.w("update: offer failed: " + t);
             }
         }, "beyond-tv-update").start();
     }
 
-    private static void install(Context c, File file) throws IOException {
+    private static void install(Context c, File file, boolean asked) throws IOException {
         PackageInstaller installer = c.getPackageManager().getPackageInstaller();
         PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
                 PackageInstaller.SessionParams.MODE_FULL_INSTALL);
@@ -396,11 +417,22 @@ final class Updater {
                 copy(in, out, Long.MAX_VALUE);
                 session.fsync(out);
             }
-            Intent result = new Intent(ACTION_RESULT).setClass(c, Result.class);
+            Intent result = new Intent(ACTION_RESULT).setClass(c, Result.class).putExtra(ASKED, asked);
             int flags = PendingIntent.FLAG_UPDATE_CURRENT;
             if (Build.VERSION.SDK_INT >= 31) flags |= 0x02000000;   // FLAG_MUTABLE: the installer adds its answer
             session.commit(PendingIntent.getBroadcast(c, id, result, flags).getIntentSender());
         }
+    }
+
+    private static final String ASKED = "nz.gobeyond.tv.ASKED";
+
+    /**
+     * Whether the installer's prompt may go on screen now: when the person asked for it in Settings, or the home screen
+     * is still in front. The installer takes a moment to answer, and in that moment somebody may have opened Netflix or
+     * a channel: then the prompt waits for the next visit to the home screen instead of landing on the show (ADR 0102).
+     */
+    static boolean mayPrompt(boolean asked, boolean homeFront) {
+        return asked || homeFront;
     }
 
     /** The installer's answer. "Needs the user" carries the prompt to show; anything else is logged. */
@@ -408,6 +440,11 @@ final class Updater {
         @Override public void onReceive(Context c, Intent intent) {
             int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
             if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+                if (!mayPrompt(intent.getBooleanExtra(ASKED, false), homeFront(c))) {
+                    stamp(c, "asked").delete();   // so the home screen offers it again next time
+                    AppLog.w("update: left the home screen before the prompt, asking next time");
+                    return;
+                }
                 Intent prompt = intent.getParcelableExtra(Intent.EXTRA_INTENT);
                 if (prompt != null) c.startActivity(prompt.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             } else if (status == PackageInstaller.STATUS_SUCCESS) {
