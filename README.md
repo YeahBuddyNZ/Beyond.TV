@@ -169,6 +169,7 @@ Free and open source, built in Aotearoa by [Beyond](https://gobeyond.co.nz). One
 86. Settings for grown-ups: done on Google TV (Beyond TV's own Settings on LG and Samsung). Settings ask for a grown-up PIN (with none yet, you set one first), and Beyond TV's Settings, the TV's settings, Developer options and the TV's original home screen need it whoever is watching, Family included; a quiet watch puts the PIN over the remote's Settings button too. Open for ten minutes after the PIN. ADR 0101.
 87. Only their own apps: done on Google TV. A kid opens only the apps on their home screen; one opened by voice, casting or a link goes back home with a kind word. ADR 0100.
 88. Kids' channels from the website: done on Google TV, LG and Samsung. Settings › *Beyond website* shows a code; a grown-up types it at gobeyond.nz/account/network, no Beyond Family needed, and chooses which Live TV channels a kid's profile can watch. Until they choose, a kid sees a built-in six (Bluey, PBS KIDS, Sesame Street, Numberblocks, Hey Duggee, The Wiggles). Unlink either side and the kid goes back to the six. ADR 0101.
+89. Updates wait while you watch: done on Google TV. An update never starts over a show, a channel or a game. The one-press prompt only comes up on the home screen, and with *Install updates by themselves* on it goes in only while the TV is in standby. ADR 0102.
 
 Ideas welcome: press the four dots on the TV (*Talk to Beyond*, or *Ask Beyond* when it's linked to Beyond Family).
 
