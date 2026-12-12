@@ -7,11 +7,12 @@
  * The sound is only read as how loud each pitch is and the shape of the wave, frame by frame, on the TV: never
  * recorded, kept or sent.
  *
- * Twenty-six looks, changed with left and right: Bars, Sound wave, Ring of light, Shooting stars, and since ADR 0070
+ * Thirty-three looks, changed with left and right: Bars, Sound wave, Ring of light, Shooting stars, and since ADR 0070
  * Fireworks, Dance floor, Tunnel, Kaleidoscope, Lava lamp and Galaxy, Piano notes (ADR 0071), gobeyond.nz's Beyond core,
  * Constellations and Circuit board with Southern lights, Warp speed, Hologram globe and Koru (ADR 0103), the wild
  * ones to shout and sing into, Dragon's breath, Volcano, T-rex stomp, Thunderstorm, Voice rocket, Talking robot and Deep sea
- * (ADR 0104), and Christmas tree (ADR 0083). Up hearts a look for whoever is watching (their
+ * (ADR 0104), Kyle's own picks Wind turbines, Campfire, Party people, Great white, Santa's sleigh, Snowflakes and
+ * Present pop (ADR 0105), and Christmas tree (ADR 0083). Up hearts a look for whoever is watching (their
  * favourites come first), down shows every look in a row. OK skips to the next song, Back leaves. A TV that can't keep up drops to the light mode by itself (half the pixels, fewer bars, no glow);
  * Google TV says so up front on its older and 1 GB TVs.
  *
@@ -662,7 +663,7 @@ var Lights = (function () {
   // Piano notes: the note on show, one that may replace it, how long it has held, the fade, the last few, the names.
   var keyNow = null, keyNext = null, keyHeld = 0, keyFade = 0, keyTrail = [], keyNames = null;
   function resetLooks() { stars = []; rockets = []; rings = []; twist = 0; gap = 0; keyNow = null; keyNext = null; keyHeld = 0; keyFade = 0; keyTrail = []; keyNames = null;
-    coreSpin = 0; ringSpin = 0; blasts = []; floorZ = 0; auroraT = 0; globeSpin = 0; scanY = 0; koruSway = 0; layOut(); resetWild(); }
+    coreSpin = 0; ringSpin = 0; blasts = []; floorZ = 0; auroraT = 0; globeSpin = 0; scanY = 0; koruSway = 0; layOut(); resetWild(); resetMore(); }
 
   // The lava lamp's blobs and the galaxy's stars, laid out once (a fixed seed, so every TV draws the same galaxy).
   var BLOBS = [], GALAXY = [];
@@ -910,6 +911,65 @@ var Lights = (function () {
     c2.globalAlpha = 0.9;
     disc(px, py, 10 + glow * 10, col);
     c2.lineCap = 'butt';
+  }
+
+  // MARK: - Kyle's own picks: wind, fire, a party, a great white, Christmas and snow (ADR 0105)
+
+  var more = {};
+  function resetMore() {
+    more = {blades: 0, flow: 0, charge: 0, toast: 0, beams: 0, fish: null, sharkX: 380, sharkY: 600, bite: 0, chomp: 0, sleigh: -300,
+      gifts: [], flakes: null, spin: 0, lids: null, pop: 0};
+  }
+  var FISH = [-46, 0, -10, -26, 30, -16, 46, 0, 30, 16, -10, 26];
+  var SHARK_BELLY = [-120, 30, 60, 40, 200, 25, 150, 10, -60, 14];
+  var SHARK_JAW = [40, 18, 230, 22, 190, 52, 60, 46];
+  var REINDEER = [-60, 0, -40, -30, 20, -34, 40, -60, 60, -62, 66, -40, 50, -30, 50, 0, 40, 30, 30, 0, -30, 0, -40, 30];
+
+  /** A wind turbine: tower, hub and three rainbow blades turned to a, a glow behind the hub with the sound. */
+  function turbine(x, y, tall, a, glow) {
+    shape([-12, 0, 12, 0, 5, -tall, -5, -tall], x, y, 1, '#C9D2EA');
+    var hx = x, hy = y - tall, len = tall * 0.62;
+    if (!light && glow > 0.02) { c2.globalAlpha = glow * 0.35; disc(hx, hy, len * 0.5, LILAC); c2.globalAlpha = 1; }
+    for (var i = 0; i < 3; i++) shape([0, -8, len * 0.25, -16, len, -4, len, 4, 0, 8], hx, hy, 1, RAINBOW[(i * 2) % 7], a + i * Math.PI * 2 / 3, 0, 0);
+    disc(hx, hy, 14, PAPER);
+  }
+
+  /** A little house: walls, roof, a door and two windows lit as bright as lit (0 to 1). */
+  function house(x, y, w, col, lit, roof) {
+    c2.fillStyle = col; c2.fillRect(x - w / 2, y - w * 0.7, w, w * 0.7);
+    shape([-w * 0.6, 0, 0, -w * 0.5, w * 0.6, 0], x, y - w * 0.7, 1, roof || '#3A2E6E');
+    c2.fillStyle = '#1B1340'; c2.fillRect(x - w * 0.1, y - w * 0.32, w * 0.2, w * 0.32);
+    c2.globalAlpha = 0.25 + lit * 0.75; c2.fillStyle = FLAME;
+    c2.fillRect(x - w * 0.38, y - w * 0.56, w * 0.18, w * 0.16); c2.fillRect(x + w * 0.2, y - w * 0.56, w * 0.18, w * 0.16);
+    c2.globalAlpha = 1;
+  }
+
+  /** A six-armed snowflake at (x, y), radius r, turned to a. */
+  function flake(x, y, r, a, col, wide) {
+    c2.strokeStyle = col; c2.lineWidth = wide; c2.lineCap = 'round';
+    for (var i = 0; i < 6; i++) {
+      var t = a + i * Math.PI / 3, cs = Math.cos(t), sn = Math.sin(t);
+      c2.beginPath(); c2.moveTo(x, y); c2.lineTo(x + cs * r, y + sn * r); c2.stroke();
+      for (var k = 1; k <= 2; k++) {
+        var bx = x + cs * r * k * 0.33, by = y + sn * r * k * 0.33, bl = r * (0.38 - k * 0.08);
+        for (var s = -1; s <= 1; s += 2) {
+          var u = t + s * 0.8;
+          c2.beginPath(); c2.moveTo(bx, by); c2.lineTo(bx + Math.cos(u) * bl, by + Math.sin(u) * bl); c2.stroke();
+        }
+      }
+    }
+    c2.lineCap = 'butt';
+  }
+
+  /** A wrapped present: box, ribbon and a bow, the lid lifted by lift pixels. */
+  function present(x, y, w, col, rib, lift) {
+    c2.fillStyle = col; c2.fillRect(x - w / 2, y - w * 0.8, w, w * 0.8);
+    c2.fillStyle = rib; c2.fillRect(x - w * 0.08, y - w * 0.8, w * 0.16, w * 0.8);
+    var ly = y - w * 0.8 - lift;
+    c2.fillStyle = col; c2.fillRect(x - w * 0.56, ly - w * 0.18, w * 1.12, w * 0.18);
+    c2.fillStyle = rib; c2.fillRect(x - w * 0.08, ly - w * 0.18, w * 0.16, w * 0.18);
+    shape([0, 0, -w * 0.3, -w * 0.18, -w * 0.3, w * 0.02], x, ly - w * 0.18, 1, rib);
+    shape([0, 0, w * 0.3, -w * 0.18, w * 0.3, w * 0.02], x, ly - w * 0.18, 1, rib);
   }
 
   function clear(alpha) {
@@ -1744,6 +1804,244 @@ var Lights = (function () {
       if (n) burst('sea', n, 100 + wr() * (W - 200), H + 10, -Math.PI / 2, 0.15, 4 + b.level * 6, [ICE, PAPER, '#4CC9F0'], 8 + b.level * 10, 0.012, -0.03);
       drawBits('sea', false);
       shape([0, 0, 0, -40, 60, -90, 120, -30, 200, -120, 260, -20, 380, -70, 460, 0], 0, H, 4.2, '#050E22');
+    }},
+    // ADR 0105: Kyle's picks. Wind turbines turn with the music and fill a town's battery with energy.
+    {id: 'turbine', icon: '🌬️', name: function () { return say('Turbinas eólicas', 'Wind turbines', 'Aerogeneradores'); }, draw: function (f) {
+      clear(1);
+      var b = f.b, i;
+      more.blades += b.level * 0.16 + (f.hit ? 0.12 : 0);
+      more.flow += b.level * 9;
+      more.charge = Math.min(1, more.charge + b.level * 0.004);
+      // The battery runs the houses, so it slowly empties when the music stops; snapped to empty, then still.
+      more.charge *= 0.997;
+      if (more.charge < 0.002) more.charge = 0;
+      shape([0, 0, 0, -120, 300, -200, 640, -150, 980, -230, 1360, -160, 1700, -220, 1920, -170, 1920, 0], 0, H, 1, '#1E3A4A');
+      shape([0, 0, 0, -60, 420, -110, 860, -70, 1300, -120, 1920, -60, 1920, 0], 0, H, 1, '#163044');
+      var spots = [[260, 900, 560], [620, 870, 440], [950, 910, 340]];
+      // The power line: little sparks of energy race along it from the turbines to the town as you play.
+      c2.strokeStyle = '#5B6B8F'; c2.lineWidth = 4;
+      c2.beginPath(); c2.moveTo(260, 760); c2.lineTo(620, 750); c2.lineTo(950, 770); c2.lineTo(1260, 740); c2.lineTo(1560, 760); c2.stroke();
+      for (i = 0; i < 14; i++) {
+        var pos = ((more.flow + i * 95) % 1300) / 1300, px = 260 + pos * 1300, py = 755 + Math.sin(pos * 9) * 8;
+        if (!light) { c2.globalAlpha = 0.25 * Math.min(1, b.level * 3 + more.charge); disc(px, py, 18, RAINBOW[i % 7]); }
+        c2.globalAlpha = 0.3 + Math.min(0.7, b.level * 2);
+        disc(px, py, 7, RAINBOW[i % 7]);
+      }
+      c2.globalAlpha = 1;
+      for (i = 0; i < spots.length; i++) turbine(spots[i][0], spots[i][1], spots[i][2], more.blades * (1 + i * 0.15) + i, b.level);
+      for (i = 0; i < 5; i++) house(1220 + i * 110, 930 - (i % 2) * 20, 90, CREW[i], more.charge, '#2C2458');
+      // The battery: fills with the music, rainbow when it is full.
+      var bx = 1700, by = 300, bh = 420, fill = more.charge;
+      c2.fillStyle = '#1B1340'; c2.fillRect(bx, by, 140, bh); c2.fillRect(bx + 45, by - 24, 50, 24);
+      for (i = 0; i < 10; i++) {
+        var on = fill * 10 > i;
+        c2.globalAlpha = on ? 1 : 0.15;
+        c2.fillStyle = fill > 0.98 ? RAINBOW[i % 7] : i < 3 ? '#FF5D73' : i < 6 ? '#FFB020' : '#3DDC97';
+        c2.fillRect(bx + 14, by + bh - 14 - (i + 1) * 40 + 4, 112, 32);
+      }
+      c2.globalAlpha = 0.9; c2.fillStyle = PAPER; c2.textAlign = 'center'; c2.font = '700 44px Sora, Inter, Arial, sans-serif';
+      c2.fillText(Math.round(fill * 100) + '%', bx + 92, by + bh + 70);
+      shape([10, -40, -14, 4, 2, 4, -8, 40, 18, -6, 2, -6], bx + 24, by + bh + 54, 1, FLAME);
+      c2.globalAlpha = 1;
+    }},
+    // A campfire: flames as tall as the music, sparks on the beat, and a marshmallow toasting on a stick.
+    {id: 'fire', icon: '🔥', name: function () { return say('Fogueira', 'Campfire', 'Fogata'); }, draw: function (f) {
+      clear(1);
+      var b = f.b, cx = W / 2, base = 860, i, k;
+      bars(f, 7);
+      settle(f, 0);
+      more.toast += b.level * 0.0025;
+      if (more.toast > 1) { more.toast = 0; burst('fire', 30, cx + 420, 520, -Math.PI / 2, 1.2, 8, RAINBOW, 18, 0.02, 0.1); }
+      if (!light) { c2.globalAlpha = 0.06 + b.level * 0.14; disc(cx, base - 120, 420 + b.bass * 200, EMBER); c2.globalAlpha = 1; }
+      c2.fillStyle = '#1A1530'; c2.fillRect(0, base + 40, W, H - base - 40);
+      // Flames: seven tongues, each one a pitch, flickering only while there is sound.
+      var layers = [[CORAL, 1], ['#FF7A2E', 0.78], [EMBER, 0.58], [FLAME, 0.38]];
+      for (k = 0; k < layers.length; k++) {
+        for (i = 0; i < 7; i++) {
+          var x = cx + (i - 3) * 55, hgt = (60 + val[i] * 420 + b.level * 80) * layers[k][1], sway = Math.sin(wild.kick * 1.7 + i * 1.3) * 30 * Math.min(1, b.level * 2), w = 70 * layers[k][1] + 20;
+          shape([-w / 2, 0, -w * 0.3, -hgt * 0.5, sway, -hgt, w * 0.3, -hgt * 0.5, w / 2, 0], x, base, 1, f.hit && k === 3 ? RAINBOW[i] : layers[k][0]);
+        }
+      }
+      // Logs and a ring of stones.
+      shape([-260, -30, 260, 30, 250, 70, -270, 10], cx, base, 1, '#6B3E26', 0);
+      shape([-260, 30, 260, -30, 270, 10, -250, 70], cx, base, 1, '#7C4A2D', 0);
+      for (i = 0; i < 9; i++) disc(cx - 360 + i * 90, base + 60, 34, i % 2 ? '#4A4560' : '#5A5470');
+      var n = Math.round(b.level * (light ? 3 : 7) + (f.hit ? 16 : 0));
+      if (n) burst('fire', n, cx + (wr() - 0.5) * 240, base - 120, -Math.PI / 2, 0.5, 6 + b.level * 10, f.hit ? RAINBOW : [FLAME, EMBER, CORAL], 6 + b.level * 6, 0.016, -0.04);
+      drawBits('fire', true);
+      // The marshmallow: browns a little with every song, then pops into rainbow sparks and starts again.
+      c2.strokeStyle = '#8A5A3B'; c2.lineWidth = 10;
+      c2.beginPath(); c2.moveTo(cx + 760, 900); c2.lineTo(cx + 440, 530); c2.stroke();
+      var t = more.toast, r = Math.round(247 - t * 120), g = Math.round(246 - t * 160), bl = Math.round(242 - t * 200);
+      c2.fillStyle = 'rgb(' + r + ',' + g + ',' + bl + ')';
+      c2.fillRect(cx + 385, 480, 80, 70);
+    }},
+    // Party people: a crowd that dances to its own part of the song, arms up on the loud bits, confetti on the beat.
+    {id: 'party', icon: '🥳', name: function () { return say('Festa', 'Party people', 'Fiesta'); }, draw: function (f) {
+      clear(1);
+      var b = f.b, n = light ? 8 : 12, i;
+      bars(f, n);
+      more.beams += b.level * 0.05;
+      // The disco ball and its beams, sweeping only with the music.
+      for (i = 0; i < 6; i++) {
+        var a = Math.PI / 2 + Math.sin(more.beams + i * 1.1) * 0.9;
+        c2.globalAlpha = 0.05 + b.level * 0.18;
+        shape([0, 0, Math.cos(a - 0.06) * 1400, Math.sin(a - 0.06) * 1400, Math.cos(a + 0.06) * 1400, Math.sin(a + 0.06) * 1400], W / 2, 120, 1, RAINBOW[i]);
+      }
+      c2.globalAlpha = 1;
+      c2.strokeStyle = '#8A87A8'; c2.lineWidth = 4; c2.beginPath(); c2.moveTo(W / 2, 0); c2.lineTo(W / 2, 60); c2.stroke();
+      disc(W / 2, 120, 62, '#B8B6D0');
+      for (i = 0; i < 12; i++) { c2.globalAlpha = 0.35 + (Math.sin(more.beams * 3 + i) + 1) * 0.3 * Math.min(1, b.level * 3); disc(W / 2 + Math.cos(i * 0.52) * 36, 120 + Math.sin(i * 0.52) * 36, 9, PAPER); }
+      c2.globalAlpha = 1;
+      c2.fillStyle = '#1B1340'; c2.fillRect(0, 960, W, 120);
+      for (i = 0; i < n; i++) {
+        var v = val[i], x = 120 + i * (W - 240) / (n - 1), y = 900 - v * 90, col = RAINBOW[i % 7], up = v > 0.55;
+        if (!light && v > 0.1) { c2.globalAlpha = v * 0.25; disc(x, y - 120, 130, col); c2.globalAlpha = 1; }
+        c2.strokeStyle = col; c2.lineCap = 'round'; c2.lineWidth = 20;
+        // Legs, body, arms: the arms go up as the music gets bigger.
+        c2.beginPath(); c2.moveTo(x - 24, y + 60); c2.lineTo(x - 14 - v * 20, y + 60 + 60); c2.stroke();
+        c2.beginPath(); c2.moveTo(x + 24, y + 60); c2.lineTo(x + 14 + v * 20, y + 60 + 60); c2.stroke();
+        shape([-38, 70, -30, -60, 30, -60, 38, 70], x, y, 1, col);
+        var arm = up ? -0.5 - v * 0.4 : 0.9 - v * 1.6;
+        c2.beginPath(); c2.moveTo(x - 28, y - 50); c2.lineTo(x - 28 - Math.cos(arm) * 70, y - 50 + Math.sin(arm) * 70); c2.stroke();
+        c2.beginPath(); c2.moveTo(x + 28, y - 50); c2.lineTo(x + 28 + Math.cos(arm) * 70, y - 50 + Math.sin(arm) * 70); c2.stroke();
+        disc(x, y - 100, 38, col);
+        c2.lineCap = 'butt';
+      }
+      if (f.hit) for (i = 0; i < 4; i++) burst('party', light ? 8 : 18, 200 + wr() * (W - 400), -20, Math.PI / 2, 0.9, 6, RAINBOW, 9, 0.008, 0.12);
+      drawBits('party', false);
+    }},
+    // A great white that hunts a shoal of rainbow fish: it lunges on the loud bits and snaps on the beat.
+    {id: 'shark', icon: '🦈', name: function () { return say('Tubarão-branco', 'Great white', 'Tiburón blanco'); }, draw: function (f) {
+      clear(1);
+      var b = f.b, i, s = 1.5;
+      c2.fillStyle = '#0A2A4F'; c2.fillRect(0, 0, W, H);
+      for (i = 0; i < 5; i++) { c2.globalAlpha = 0.05; shape([0, 0, 160, 0, 460, H, 180, H], 120 + i * 380, 0, 1, ICE); }
+      c2.globalAlpha = 1;
+      if (!more.fish) { more.fish = []; for (i = 0; i < 9; i++) more.fish.push({x: 900 + i * 130, y: 260 + (i * 137) % 600, c: RAINBOW[i % 7], wig: i}); }
+      // The jaw opens with the music and snaps shut on the beat.
+      more.bite += (b.level - more.bite) * 0.3;
+      if (more.bite < 0.002) more.bite = 0;
+      if (f.hit) more.chomp = 1;
+      more.chomp *= 0.8; if (more.chomp < 0.01) more.chomp = 0;
+      var open = Math.max(0, more.bite * 0.7 - more.chomp * 0.6);
+      var target = more.fish[0];
+      for (i = 1; i < more.fish.length; i++) if (more.fish[i].x < target.x) target = more.fish[i];
+      more.sharkY += (target.y - 40 - more.sharkY) * b.level * 0.06;
+      more.sharkX += b.level * 3 + (f.hit ? 26 : 0) - (more.sharkX - 380) * 0.01 * b.level;
+      var sx = more.sharkX, sy = more.sharkY, mouthX = sx + 230 * s, mouthY = sy + 30 * s;
+      for (i = 0; i < more.fish.length; i++) {
+        var fi = more.fish[i];
+        fi.x -= b.level * 7; fi.wig += b.level * 0.6;
+        if (fi.x < -100) fi.x += W + 400;
+        if (open > 0.15 && Math.abs(fi.x - mouthX) < 90 && Math.abs(fi.y - mouthY) < 110) {
+          burst('shark', light ? 8 : 18, fi.x, fi.y, 0, Math.PI, 5, [fi.c, PAPER, ICE], 10, 0.03, -0.05);
+          fi.x = W + 200 + wr() * 500; fi.y = 220 + wr() * 640;
+        }
+        var wag = Math.sin(fi.wig) * 0.3;
+        shape([40, 0, 80, -24, 80, 24], fi.x, fi.y, 1, fi.c, wag, 40, 0);
+        shape(FISH, fi.x, fi.y, 1, fi.c);
+        disc(fi.x - 24, fi.y - 4, 5, VOID);
+      }
+      // The great white faces right: tail, body, white belly, the jaw with its teeth, and a black eye.
+      var swish = Math.sin(wild.kick) * 0.3;
+      settle(f, 0);
+      shape([-200, 0, -310, -90, -280, 0, -310, 80], sx, sy, s, '#6F849F', swish, -200, 0);
+      shape(SHARK_JAW, sx, sy, s, '#E8EDF5', open, 40, 18);
+      for (i = 0; i < 5; i++) shape([70 + i * 30, 26, 84 + i * 30, 6, 98 + i * 30, 26], sx, sy, s, PAPER, open, 40, 18);
+      shape(SHARK, sx, sy, s, '#7E93B0');
+      shape(SHARK_BELLY, sx, sy, s, '#E8EDF5');
+      for (i = 0; i < 6; i++) shape([60 + i * 30, 12, 74 + i * 30, 30, 88 + i * 30, 12], sx, sy, s, PAPER);
+      disc(sx + 170 * s, sy - 18 * s, 9 * s, VOID);
+      drawBits('shark', false);
+      shape([0, 0, 0, -40, 60, -90, 120, -30, 200, -120, 260, -20, 380, -70, 460, 0], 0, H, 4.2, '#061A33');
+    }},
+    // Santa's sleigh flies over a sleeping town with the music, Rudolph's nose on the bass, presents on the beat.
+    {id: 'sleigh', icon: '🛷', name: function () { return say('Trenó do Papai Noel', "Santa's sleigh", 'Trineo de Papá Noel'); }, draw: function (f) {
+      clear(1);
+      var b = f.b, i;
+      settle(f, 0);
+      c2.fillStyle = '#121032'; c2.fillRect(0, 0, W, H);
+      for (i = 0; i < 60; i++) { c2.globalAlpha = 0.3 + ((i * 37) % 10) / 20; disc((i * 331) % W, (i * 173) % 560, 2 + (i % 3), PAPER); }
+      c2.globalAlpha = 1;
+      disc(1620, 190, 90, '#F3EFD8'); disc(1660, 170, 80, '#121032');
+      more.sleigh += b.level * 9 + (f.hit ? 6 : 0);
+      if (more.sleigh > W + 900) more.sleigh = -300;
+      var x = more.sleigh, y = 360 + Math.sin(wild.kick * 0.5) * 50;
+      // A rainbow trail of stardust behind the sleigh.
+      var n = Math.round(b.level * (light ? 3 : 8));
+      if (n) burst('sleigh', n, x - 120, y + 20, Math.PI, 0.4, 3 + b.level * 4, RAINBOW, 8 + b.level * 8, 0.015, 0.02);
+      if (f.hit && x > 0 && x < W) more.gifts.push({x: x, y: y + 40, vy: 0, c: RAINBOW[more.gifts.length % 7]});
+      drawBits('sleigh', true);
+      // Four reindeer, Rudolph at the front with a nose that glows with the bass.
+      c2.strokeStyle = '#C9B48A'; c2.lineWidth = 3;
+      c2.beginPath(); c2.moveTo(x + 60, y); c2.lineTo(x + 560, y - 20); c2.stroke();
+      for (i = 0; i < 4; i++) {
+        var rx = x + 200 + i * 120, ry = y - 20 + Math.sin(wild.kick * 0.9 + i) * 12;
+        shape(REINDEER, rx, ry, 1, '#8A5A3B');
+        c2.strokeStyle = '#C9A26B'; c2.lineWidth = 5;
+        c2.beginPath(); c2.moveTo(rx + 52, ry - 60); c2.lineTo(rx + 40, ry - 92); c2.moveTo(rx + 46, ry - 78); c2.lineTo(rx + 62, ry - 94); c2.stroke();
+        if (i === 3) { if (!light) { c2.globalAlpha = 0.25 + b.bass * 0.6; disc(rx + 68, ry - 44, 26 + b.bass * 20, '#FF3B3B'); c2.globalAlpha = 1; } disc(rx + 68, ry - 44, 10, '#FF3B3B'); }
+      }
+      shape([-120, -10, 60, -10, 90, -50, 110, -50, 80, 40, -100, 40, -140, -30], x, y, 1, '#D8263A');
+      c2.fillStyle = FLAME; c2.fillRect(x - 130, y + 40, 220, 8);
+      disc(x - 40, y - 40, 34, '#D8263A'); disc(x - 30, y - 60, 22, '#F2C9A0');
+      shape([-24, -70, 6, -110, 18, -66], x - 30, y, 1, '#D8263A'); disc(x - 30 + 6, y - 112, 8, PAPER);
+      disc(x - 100, y - 34, 38, '#8A5A3B'); disc(x - 100, y - 76, 12, RAINBOW[(Math.floor(more.sleigh / 200) % 7 + 7) % 7]);
+      // Presents fall into the town below.
+      for (i = more.gifts.length - 1; i >= 0; i--) {
+        var g = more.gifts[i];
+        g.vy += 0.5; g.y += g.vy;
+        if (g.y > 980) { more.gifts.splice(i, 1); continue; }
+        present(g.x, g.y, 40, g.c, PAPER, 0);
+      }
+      shape([0, 0, 0, -90, 420, -150, 900, -100, 1400, -160, 1920, -110, 1920, 0], 0, H, 1, '#E8EEF8');
+      for (i = 0; i < 7; i++) house(160 + i * 260, 1000 - (i % 3) * 25, 120, '#2C2458', 0.3 + b.level * 0.7, '#E8EEF8');
+    }},
+    // Big snowflakes: each one a pitch, growing and turning with its part of the music as they drift down.
+    {id: 'snow', icon: '❄️', name: function () { return say('Flocos de neve', 'Snowflakes', 'Copos de nieve'); }, draw: function (f) {
+      clear(1);
+      var b = f.b, i, n = light ? 10 : 18;
+      bars(f, 6);
+      c2.fillStyle = '#0F1640'; c2.fillRect(0, 0, W, H);
+      if (!more.flakes) {
+        more.flakes = [];
+        for (i = 0; i < 18; i++) more.flakes.push({x: 80 + ((i * 397) % 1760), y: (i * 233) % H, r: 50 + (i % 4) * 22, a: i, band: i % 6, c: i % 3 ? ICE : RAINBOW[i % 7]});
+      }
+      for (i = 0; i < n; i++) {
+        var fl = more.flakes[i], v = val[fl.band];
+        fl.y += b.level * (2 + fl.r / 30) + v * 2;
+        fl.x += Math.sin(fl.y / 140 + i) * b.level * 1.5;
+        fl.a += v * 0.04;
+        if (fl.y > H + 120) fl.y -= H + 240;
+        var r = fl.r * (1 + v * 0.6), col = v > 0.5 ? RAINBOW[(i + fl.band) % 7] : fl.c;
+        if (!light && v > 0.05) { c2.globalAlpha = v * 0.25; disc(fl.x, fl.y, r * 1.1, col); }
+        c2.globalAlpha = 0.5 + v * 0.5;
+        flake(fl.x, fl.y, r, fl.a, col, 5 + v * 4);
+      }
+      c2.globalAlpha = 1;
+      if (f.hit) burst('snow', light ? 10 : 24, W / 2 + (wr() - 0.5) * 1200, 300 + wr() * 300, 0, Math.PI, 6, RAINBOW, 7, 0.02, 0.05);
+      drawBits('snow', true);
+      shape([0, 0, 0, -70, 500, -120, 1000, -80, 1500, -130, 1920, -70, 1920, 0], 0, H, 1, '#EAF0FA');
+    }},
+    // Christmas presents: each lid jumps with its part of the song, and the beat pops one open in a rainbow.
+    {id: 'presents', icon: '🎁', name: function () { return say('Presentes', 'Present pop', 'Regalos'); }, draw: function (f) {
+      clear(1);
+      var b = f.b, n = 7, i;
+      bars(f, n);
+      if (!more.lids) { more.lids = []; for (i = 0; i < n; i++) more.lids.push(0); }
+      if (f.hit) { more.pop = (more.pop + 3) % n; more.lids[more.pop] = 1; }
+      c2.fillStyle = '#1B1340'; c2.fillRect(0, 880, W, 200);
+      for (i = 0; i < 40; i++) { c2.globalAlpha = 0.25 + (i % 4) * 0.12; disc((i * 211) % W, 60 + (i * 97) % 560, 3 + (i % 3) * 2, RAINBOW[i % 7]); }
+      c2.globalAlpha = 1;
+      for (i = 0; i < n; i++) {
+        var v = val[i], x = 200 + i * 255, w = 150 + (i % 3) * 30, lift = v * 140 + more.lids[i] * 220;
+        if (more.lids[i] > 0.9) burst('presents', light ? 10 : 26, x, 880 - w * 0.8, -Math.PI / 2, 0.8, 12, RAINBOW, 12, 0.014, 0.25);
+        more.lids[i] *= 0.9; if (more.lids[i] < 0.01) more.lids[i] = 0;
+        if (!light && lift > 20) { c2.globalAlpha = Math.min(0.5, lift / 300); shape([-w * 0.4, 0, w * 0.4, 0, w * 0.9, -lift - 80, -w * 0.9, -lift - 80], x, 880 - w * 0.8, 1, RAINBOW[(i + 3) % 7]); c2.globalAlpha = 1; }
+        present(x, 880, w, RAINBOW[i], i % 2 ? PAPER : VIOLET, lift);
+      }
+      drawBits('presents', true);
     }},
     // ADR 0083: a Christmas tree of fairy lights. Each row of bulbs is a pitch (the lows at the bottom), so the tree
     // lights up from its roots to the star; the star glows with the beat. Dim and still in silence, like the others.

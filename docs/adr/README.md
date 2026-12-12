@@ -112,3 +112,4 @@ Each file is one decision: what we chose, why, and what it rules out. Short, pla
 | [0102](0102-updates-wait-while-watching.md) | Updates never start while somebody is watching: installing by itself only in standby, the prompt only on the home screen |
 | [0103](0103-gobeyond-looks-in-the-light-show.md) | gobeyond.nz's own pictures as Light show looks: Beyond core, Constellations, Circuit board, plus Southern lights, Warp speed, Hologram globe and Koru, all moving to the music |
 | [0104](0104-wild-looks-to-shout-into.md) | Wild Light show looks to shout, roar and sing into: Dragon's breath, Volcano, T-rex stomp, Thunderstorm, Voice rocket, Talking robot, Deep sea |
+| [0105](0105-kyles-picks-in-the-light-show.md) | Kyle's picks in the Light show: Wind turbines, Campfire, Party people, Great white, Santa's sleigh, Snowflakes, Present pop |

@@ -184,7 +184,7 @@ check('calm lights draw without throwing' + (calmThrew ? ': ' + calmThrew : ''),
 
 check('the looks drew something', calls > 1000);
 check('every look has a name', L.LOOKS.concat([L.CALM]).every(function (l) { return typeof l.name() === 'string' && l.name().length > 0; }));
-check('twenty-six looks', L.LOOKS.length === 26);
+check('thirty-three looks', L.LOOKS.length === 33);
 
 // ADR 0071. Piano notes: a played note is named right, from the levels and the wave, and silence names nothing.
 function tone(hz) {

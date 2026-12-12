@@ -2,6 +2,15 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "light-show-picks",
+      "date": "2026-12-12",
+      "en": ["Wind, fire, sharks and snow", "Wind turbines, a campfire, a party, a great white, Santa's sleigh, snowflakes and presents"],
+      "pt": ["Vento, fogo, tubarões e neve", "Turbinas, fogueira, festa, tubarão-branco, trenó do Papai Noel, neve e presentes"],
+      "es": ["Viento, fuego, tiburones y nieve", "Aerogeneradores, fogata, fiesta, tiburón blanco, trineo de Papá Noel, nieve y regalos"],
+      "de": ["Wind, Feuer, Haie und Schnee", "Windräder, Lagerfeuer, Party, Weißer Hai, Weihnachtsschlitten, Schnee und Geschenke"],
+      "ru": ["Ветер, огонь, акулы и снег", "Ветряки, костёр, вечеринка, белая акула, сани Деда Мороза, снег и подарки"]
+    },
+    {
       "id": "light-show-wild",
       "date": "2026-12-12",
       "en": ["Roar at the Light show", "A dragon, a volcano, a T-rex, a voice rocket and more: shout, roar or sing and they answer"],
