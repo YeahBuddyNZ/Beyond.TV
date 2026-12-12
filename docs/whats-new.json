@@ -2,6 +2,15 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "chicken-jump",
+      "date": "2026-12-12",
+      "en": ["Chicken jump", "Shout or clap and the chicken jumps the hay bales. In the Light show"],
+      "pt": ["Pulo da galinha", "Grite ou bata palmas e a galinha pula os fardos de feno. No Show de luzes"],
+      "es": ["Salto de gallina", "Grita o aplaude y la gallina salta las pacas de heno. En el Show de luces"],
+      "de": ["Hühnersprung", "Ruf oder klatsch, und das Huhn springt über die Heuballen. In der Lichtshow"],
+      "ru": ["Прыжок курицы", "Кричи или хлопай, и курица прыгает через сено. В Световом шоу"]
+    },
+    {
       "id": "light-show-picks",
       "date": "2026-12-12",
       "en": ["Wind, fire, sharks and snow", "Wind turbines, a campfire, a party, a great white, Santa's sleigh, snowflakes and presents"],

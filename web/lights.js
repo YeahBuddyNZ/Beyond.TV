@@ -7,12 +7,12 @@
  * The sound is only read as how loud each pitch is and the shape of the wave, frame by frame, on the TV: never
  * recorded, kept or sent.
  *
- * Thirty-three looks, changed with left and right: Bars, Sound wave, Ring of light, Shooting stars, and since ADR 0070
+ * Thirty-four looks, changed with left and right: Bars, Sound wave, Ring of light, Shooting stars, and since ADR 0070
  * Fireworks, Dance floor, Tunnel, Kaleidoscope, Lava lamp and Galaxy, Piano notes (ADR 0071), gobeyond.nz's Beyond core,
  * Constellations and Circuit board with Southern lights, Warp speed, Hologram globe and Koru (ADR 0103), the wild
  * ones to shout and sing into, Dragon's breath, Volcano, T-rex stomp, Thunderstorm, Voice rocket, Talking robot and Deep sea
  * (ADR 0104), Kyle's own picks Wind turbines, Campfire, Party people, Great white, Santa's sleigh, Snowflakes and
- * Present pop (ADR 0105), and Christmas tree (ADR 0083). Up hearts a look for whoever is watching (their
+ * Present pop (ADR 0105), the Chicken jump game (ADR 0106), and Christmas tree (ADR 0083). Up hearts a look for whoever is watching (their
  * favourites come first), down shows every look in a row. OK skips to the next song, Back leaves. A TV that can't keep up drops to the light mode by itself (half the pixels, fewer bars, no glow);
  * Google TV says so up front on its older and 1 GB TVs.
  *
@@ -918,7 +918,7 @@ var Lights = (function () {
   var more = {};
   function resetMore() {
     more = {blades: 0, flow: 0, charge: 0, toast: 0, beams: 0, fish: null, sharkX: 380, sharkY: 600, bite: 0, chomp: 0, sleigh: -300,
-      gifts: [], flakes: null, spin: 0, lids: null, pop: 0};
+      gifts: [], flakes: null, spin: 0, lids: null, pop: 0, hen: null};
   }
   var FISH = [-46, 0, -10, -26, 30, -16, 46, 0, 30, 16, -10, 26];
   var SHARK_BELLY = [-120, 30, 60, 40, 200, 25, 150, 10, -60, 14];
@@ -2042,6 +2042,95 @@ var Lights = (function () {
         present(x, 880, w, RAINBOW[i], i % 2 ? PAPER : VIOLET, lift);
       }
       drawBits('presents', true);
+    }},
+    // ADR 0106: Chicken jump, a game in the Light show. Keep making noise and the chicken runs; shout or clap and it
+    // jumps over the hay bales and fences, higher the louder. Eggs up high are worth two. Quiet, and it waits.
+    {id: 'chicken', icon: '🐔', name: function () { return say('Pulo da galinha', 'Chicken jump', 'Salto de gallina'); }, draw: function (f) {
+      clear(1);
+      var b = f.b, g = more.hen, i, GROUND = 800, HX = 430;
+      if (!g) g = more.hen = {y: GROUND, vy: 0, dist: 0, lastLv: 0, score: 0, best: 0, bonk: 0, step: 0, flap: 0, obs: [], next: 1400};
+      // Noise runs, a sudden loud bit jumps (only from the ground).
+      g.dist += b.level * 13;
+      g.step += b.level * 0.45;
+      var jump = g.y >= GROUND && (f.hit || (b.level - g.lastLv > 0.18 && b.level > 0.45));
+      g.lastLv = b.level;
+      if (jump) { g.vy = -(21 + b.level * 12); burst('chicken', light ? 6 : 14, HX, GROUND, Math.PI / 2, 1.2, 5, RAINBOW, 8, 0.04, 0.1); }
+      if (g.y < GROUND || g.vy < 0) { g.vy += 1.15; g.y += g.vy; g.flap += 0.6; }
+      if (g.y >= GROUND) { g.y = GROUND; g.vy = 0; }
+      g.bonk *= 0.9; if (g.bonk < 0.01) g.bonk = 0;
+      while (g.next < g.dist + W + 400) {
+        g.obs.push({x: g.next, fence: wr() < 0.45, egg: wr() < 0.5, done: false, got: false});
+        g.next += 700 + wr() * 650;
+      }
+      // The farm: sky, sun, hills and a barn that move slower than the ground, so it feels far away.
+      c2.fillStyle = '#1C1A4A'; c2.fillRect(0, 0, W, H);
+      if (!light) for (i = 0; i < 7; i++) { c2.globalAlpha = 0.08; disc(1560, 240, 260 - i * 30, RAINBOW[i]); }
+      c2.globalAlpha = 1; disc(1560, 240, 70, FLAME);
+      var far = g.dist * 0.15, mid = g.dist * 0.4;
+      for (i = 0; i < (light ? 3 : 6); i++) {
+        var cx2 = ((i * 420 - far) % (W + 400) + W + 400) % (W + 400) - 200;
+        c2.globalAlpha = 0.85; disc(cx2, 150 + (i % 3) * 60, 46, PAPER); disc(cx2 + 50, 140 + (i % 3) * 60, 56, PAPER); disc(cx2 + 105, 155 + (i % 3) * 60, 40, PAPER);
+      }
+      c2.globalAlpha = 1;
+      var hx0 = -((mid % 960) + 960) % 960;
+      for (i = 0; i < 4; i++) shape([0, 0, 0, -160, 240, -260, 480, -170, 720, -240, 960, -160, 960, 0], hx0 + i * 960, GROUND, 1, '#2F7D6D');
+      var barn = ((1300 - mid * 0.8) % 2600 + 2600) % 2600 - 300;
+      c2.fillStyle = '#D8263A'; c2.fillRect(barn, GROUND - 200, 220, 200);
+      shape([-130, 0, 0, -110, 130, 0], barn + 110, GROUND - 200, 1, '#A31D2E');
+      c2.fillStyle = PAPER; c2.fillRect(barn + 80, GROUND - 100, 60, 100);
+      c2.fillStyle = '#5B3A29'; c2.fillRect(0, GROUND, W, H - GROUND);
+      c2.fillStyle = '#3DDC97'; c2.fillRect(0, GROUND - 4, W, 26);
+      for (i = 0; i < 12; i++) { var tx = ((i * 180 - g.dist) % W + W) % W; c2.fillStyle = '#7C4A2D'; c2.fillRect(tx, GROUND + 60 + (i % 3) * 50, 60, 12); }
+      // Hay bales and fences coming at the chicken, eggs floating over some of them.
+      for (i = g.obs.length - 1; i >= 0; i--) {
+        var o = g.obs[i], ox = o.x - g.dist + HX, oh = o.fence ? 130 : 100, ow = o.fence ? 70 : 120;
+        if (ox < -300) { g.obs.splice(i, 1); continue; }
+        if (ox > W + 200) continue;
+        if (o.fence) {
+          c2.fillStyle = PAPER;
+          c2.fillRect(ox - 35, GROUND - oh, 16, oh); c2.fillRect(ox + 19, GROUND - oh, 16, oh);
+          c2.fillRect(ox - 50, GROUND - oh + 25, 100, 14); c2.fillRect(ox - 50, GROUND - oh + 75, 100, 14);
+        } else {
+          c2.fillStyle = '#E8B23D'; c2.fillRect(ox - ow / 2, GROUND - oh, ow, oh);
+          c2.fillStyle = '#C48F22'; c2.fillRect(ox - ow / 2, GROUND - oh + 30, ow, 8); c2.fillRect(ox - ow / 2, GROUND - oh + 65, ow, 8);
+        }
+        var ey = GROUND - oh - 200;
+        if (o.egg && !o.got) {
+          if (!light) { c2.globalAlpha = 0.3; disc(ox, ey, 44, FLAME); c2.globalAlpha = 1; }
+          shape([0, -36, 18, -24, 26, 2, 18, 26, 0, 32, -18, 26, -26, 2, -18, -24], ox, ey, 1, PAPER);
+          if (Math.abs(ox - HX) < 60 && Math.abs(g.y - 60 - ey) < 80) { o.got = true; g.score += 2; burst('chicken', light ? 8 : 20, ox, ey, 0, Math.PI, 7, RAINBOW, 9, 0.03, 0.05); }
+        }
+        // Touching it is a bonk: feathers fly and the score starts again. Clearing it is a point.
+        if (!o.done && Math.abs(ox - HX) < ow / 2 + 34 && g.y > GROUND - oh + 12) {
+          o.done = true; g.bonk = 1; g.score = 0;
+          burst('chicken', light ? 10 : 24, HX, g.y - 50, -Math.PI / 2, 1.4, 7, [PAPER, PAPER, '#FFD9A0', '#FF5D73'], 10, 0.02, 0.15);
+        } else if (!o.done && ox + ow / 2 < HX - 40) { o.done = true; g.score++; }
+        if (g.score > g.best) g.best = g.score;
+      }
+      drawBits('chicken', false);
+      // The chicken: legs running (tucked up in the air), a round white body, a wing that flaps when it flies.
+      var y = g.y, run = Math.sin(g.step) * 22, up = y < GROUND;
+      c2.strokeStyle = '#FFA21F'; c2.lineWidth = 9; c2.lineCap = 'round';
+      c2.beginPath(); c2.moveTo(HX - 12, y - 40); c2.lineTo(HX - 12 + (up ? -18 : run), y - (up ? 18 : 0));
+      c2.moveTo(HX + 14, y - 40); c2.lineTo(HX + 14 + (up ? -10 : -run), y - (up ? 14 : 0)); c2.stroke();
+      c2.lineCap = 'butt';
+      var white = g.bonk > 0 && Math.floor(g.bonk * 10) % 2 ? '#FFD9A0' : PAPER;
+      shape([-70, -70, -95, -120, -60, -100, -50, -130, -30, -95], HX, y, 1, '#E8E2D0');
+      disc(HX, y - 85, 56, white);
+      disc(HX + 44, y - 140, 32, white);
+      disc(HX + 34, y - 176, 11, '#FF3B3B'); disc(HX + 48, y - 180, 12, '#FF3B3B'); disc(HX + 62, y - 174, 10, '#FF3B3B');
+      shape([0, -10, 30, 0, 0, 10], HX + 72, y - 140, 1, '#FFA21F');
+      disc(HX + 70, y - 120, 8, '#FF3B3B');
+      disc(HX + 52, y - 148, 6, VOID);
+      shape([-40, 0, 20, -10, 30, 15, -20, 30], HX - 10, y - 85, 1, '#E8E2D0', up ? Math.sin(g.flap) * 0.6 - 0.4 : 0, 20, 0);
+      if (g.bonk > 0.3) { c2.globalAlpha = g.bonk; c2.fillStyle = FLAME; c2.textAlign = 'center'; c2.font = '800 64px Sora, Inter, Arial, sans-serif'; c2.fillText('Bok!', HX + 60, y - 230); c2.globalAlpha = 1; }
+      // The score: an egg and the points, the best this time on the right.
+      shape([0, -30, 15, -20, 22, 2, 15, 22, 0, 27, -15, 22, -22, 2, -15, -20], 110, 110, 1, PAPER);
+      c2.fillStyle = PAPER; c2.textAlign = 'left'; c2.font = '800 72px Sora, Inter, Arial, sans-serif';
+      c2.fillText(String(g.score), 150, 136);
+      c2.textAlign = 'right'; c2.font = '700 44px Sora, Inter, Arial, sans-serif';
+      c2.fillText(say('Recorde', 'Best', 'Récord') + ' ' + g.best, W - 80, 130);
+      caption(say('Grite ou bata palmas para pular. Continue fazendo barulho para correr.', 'Shout or clap to jump. Keep making noise to run.', 'Grita o aplaude para saltar. Sigue haciendo ruido para correr.'));
     }},
     // ADR 0083: a Christmas tree of fairy lights. Each row of bulbs is a pitch (the lows at the bottom), so the tree
     // lights up from its roots to the star; the star glows with the beat. Dim and still in silence, like the others.
