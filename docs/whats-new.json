@@ -2,6 +2,15 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "light-show-core",
+      "date": "2026-12-12",
+      "en": ["Seven new Light show looks", "The Beyond core, southern lights, warp speed, a koru and more, all moving to your music"],
+      "pt": ["Sete visuais novos no Show de luzes", "O núcleo Beyond, aurora austral, velocidade da luz, um koru e mais, ao ritmo da sua música"],
+      "es": ["Siete efectos nuevos en el Show de luces", "El núcleo Beyond, aurora austral, velocidad luz, un koru y más, al ritmo de tu música"],
+      "de": ["Sieben neue Looks in der Lichtshow", "Der Beyond-Kern, Südlichter, Warp, ein Koru und mehr, alle im Takt deiner Musik"],
+      "ru": ["Семь новых эффектов в Световом шоу", "Ядро Beyond, южное сияние, скорость света, кору и другое, всё под вашу музыку"]
+    },
+    {
       "id": "another-go",
       "date": "2026-12-06",
       "en": ["Have another go", "A miss in a game now says \"Not quite, have another go\", and Kea tells you a miss is part of the game"],

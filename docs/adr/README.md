@@ -110,3 +110,4 @@ Each file is one decision: what we chose, why, and what it rules out. Short, pla
 | [0100](0100-kids-open-only-their-apps.md) | A kid opens only their own apps, by voice, casting or links too: anything else goes back home; ways round checked |
 | [0101](0101-link-tv-to-the-website.md) | A TV links straight to the Beyond website with a code, and a grown-up chooses the kids' channels there (a built-in six until they do) |
 | [0102](0102-updates-wait-while-watching.md) | Updates never start while somebody is watching: installing by itself only in standby, the prompt only on the home screen |
+| [0103](0103-gobeyond-looks-in-the-light-show.md) | gobeyond.nz's own pictures as Light show looks: Beyond core, Constellations, Circuit board, plus Southern lights, Warp speed, Hologram globe and Koru, all moving to the music |

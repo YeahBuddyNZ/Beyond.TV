@@ -7,8 +7,9 @@
  * The sound is only read as how loud each pitch is and the shape of the wave, frame by frame, on the TV: never
  * recorded, kept or sent.
  *
- * Twelve looks, changed with left and right: Bars, Sound wave, Ring of light, Shooting stars, and since ADR 0070
- * Fireworks, Dance floor, Tunnel, Kaleidoscope, Lava lamp and Galaxy, Piano notes (ADR 0071) and Christmas tree (ADR 0083). Up hearts a look for whoever is watching (their
+ * Nineteen looks, changed with left and right: Bars, Sound wave, Ring of light, Shooting stars, and since ADR 0070
+ * Fireworks, Dance floor, Tunnel, Kaleidoscope, Lava lamp and Galaxy, Piano notes (ADR 0071), gobeyond.nz's Beyond core,
+ * Constellations and Circuit board with Southern lights, Warp speed, Hologram globe and Koru (ADR 0103), and Christmas tree (ADR 0083). Up hearts a look for whoever is watching (their
  * favourites come first), down shows every look in a row. OK skips to the next song, Back leaves. A TV that can't keep up drops to the light mode by itself (half the pixels, fewer bars, no glow);
  * Google TV says so up front on its older and 1 GB TVs.
  *
@@ -658,7 +659,8 @@ var Lights = (function () {
   var rockets = [], rings = [], count = 0, twist = 0, gap = 0;
   // Piano notes: the note on show, one that may replace it, how long it has held, the fade, the last few, the names.
   var keyNow = null, keyNext = null, keyHeld = 0, keyFade = 0, keyTrail = [], keyNames = null;
-  function resetLooks() { stars = []; rockets = []; rings = []; twist = 0; gap = 0; keyNow = null; keyNext = null; keyHeld = 0; keyFade = 0; keyTrail = []; keyNames = null; }
+  function resetLooks() { stars = []; rockets = []; rings = []; twist = 0; gap = 0; keyNow = null; keyNext = null; keyHeld = 0; keyFade = 0; keyTrail = []; keyNames = null;
+    coreSpin = 0; ringSpin = 0; blasts = []; floorZ = 0; auroraT = 0; globeSpin = 0; scanY = 0; koruSway = 0; layOut(); }
 
   // The lava lamp's blobs and the galaxy's stars, laid out once (a fixed seed, so every TV draws the same galaxy).
   var BLOBS = [], GALAXY = [];
@@ -670,6 +672,163 @@ var Lights = (function () {
     for (i = 0; i < 360; i++) GALAXY.push({arm: i % 4, t: rnd(), ja: (rnd() - 0.5) * 0.5, jr: (rnd() - 0.5) * 40});
   })();
   var val = null, peak = null, target = null, ranges = null, rangeKey = '';
+
+  // MARK: - What the gobeyond.nz looks share (ADR 0103)
+
+  var ICE = '#8FF3FF';
+  // The planets' colours, as on gobeyond.nz/progress.
+  var CREW = ['#FF5D73', '#FFB020', '#3DDC97', '#4CC9F0', '#A78BFA', '#FF7AD9'];
+  var coreSpin = 0, ringSpin = 0, blasts = [], floorZ = 0, auroraT = 0, globeSpin = 0, scanY = 0, koruSway = 0, orbCos = 1, orbSin = 0;
+  var TIP_C = Math.cos(0.42), TIP_S = Math.sin(0.42);
+  var ORBIT = [], ORDER = [], ICOP = [], STARFIELD = [], WARP = [], SKY = [], HILLS = [], CIRCUIT = {traces: [], hexes: []};
+  var warpSeed = 11;
+  function warpRnd() { warpSeed = (warpSeed * 16807) % 2147483647; return warpSeed / 2147483647; }
+  // The twelve corners and twenty faces of an icosahedron, the Beyond core's shape.
+  var ICO = (function () {
+    var g = (1 + Math.sqrt(5)) / 2, l = Math.sqrt(1 + g * g), v = [[-1, g, 0], [1, g, 0], [-1, -g, 0], [1, -g, 0], [0, -1, g], [0, 1, g], [0, -1, -g], [0, 1, -g], [g, 0, -1], [g, 0, 1], [-g, 0, -1], [-g, 0, 1]];
+    for (var i = 0; i < 12; i++) { v[i] = [v[i][0] / l, v[i][1] / l, v[i][2] / l]; ICOP.push([0, 0, 0]); }
+    return v;
+  })();
+  var FACES = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8],
+    [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
+  function farFirst(m, q) { return q.z - m.z; }
+
+  /** Lays the gobeyond.nz looks out again from fixed seeds, so every TV draws the same sky, board and stars. */
+  function layOut() {
+    var seed = 1626;
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    var i, k;
+    ORBIT = []; for (i = 0; i < 81; i++) ORBIT.push({x: 0, y: 0, z: 0, r: 0, c: '', a: 0, g: 0});
+    STARFIELD = [];
+    for (i = 0; i < 96; i++) STARFIELD.push({x: rnd() * W, y: rnd() * H * 0.62, vx: (rnd() - 0.5) * 1.2, vy: (rnd() - 0.5) * 1.2, r: 1.4 + rnd() * 2.6});
+    WARP = []; warpSeed = 11;
+    for (i = 0; i < 260; i++) WARP.push({x: (warpRnd() - 0.5) * 2400, y: (warpRnd() - 0.5) * 1400, z: 20 + warpRnd() * 1580});
+    SKY = [];
+    for (i = 0; i < 140; i++) SKY.push({x: rnd() * W, y: rnd() * H * 0.7, r: 0.8 + rnd() * 1.8, a: 0.2 + rnd() * 0.6});
+    HILLS = [];
+    for (i = 0; i <= 24; i++) HILLS.push(i * W / 24, H * 0.8 - Math.abs(Math.sin(i * 0.55 + 1)) * 140 - rnd() * 40);
+    // The circuit: bundles of parallel traces come in from the right, jog at 45 degrees and fray out before the left.
+    CIRCUIT = {traces: [], hexes: []};
+    for (k = 0; k < 8; k++) {
+      var lanes = 2 + Math.floor(rnd() * 4), y0 = (H / 8) * (k + 0.25 + rnd() * 0.5), jogs = [], x = W, up = rnd() < 0.5 ? -1 : 1;
+      while (x > 700) { var run = 120 + rnd() * 260, dy = (40 + rnd() * 80) * up; jogs.push(run, dy); x -= run + Math.abs(dy); up = -up; }
+      for (var l = 0; l < lanes; l++) {
+        var px = W + 20, py = y0 + l * 18, pts = [px, py], len = 0, stop = 520 + rnd() * 700 + l * 60;
+        for (var j = 0; j < jogs.length && px > stop; j += 2) {
+          var nx = Math.max(stop, px - jogs[j]); len += px - nx; px = nx; pts.push(px, py);
+          if (px <= stop) break;
+          var d = Math.abs(jogs[j + 1]), dir = jogs[j + 1] > 0 ? 1 : -1;
+          px -= d; py += d * dir; len += d * Math.SQRT2; pts.push(px, py);
+        }
+        var t = {pts: pts, len: len, band: (k + l) % 8, hexEnd: rnd() < 0.4, pulse: (k * 5 + l) % 3 === 0, speed: 0.6 + rnd() * 0.8, at: rnd()};
+        CIRCUIT.traces.push(t);
+        if (rnd() < 0.7) { var m = Math.floor(pts.length / 4) * 2; CIRCUIT.hexes.push({x: pts[m] - 30, y: pts[m + 1] + (rnd() - 0.5) * 70, r: 22 + rnd() * 40, weight: rnd(), band: t.band}); }
+      }
+    }
+    for (i = 0; i < 14; i++) CIRCUIT.hexes.push({x: 900 + rnd() * 1000, y: rnd() * H, r: 16 + rnd() * 50, weight: rnd(), band: i % 8});
+  }
+
+  /** One thing round the Beyond core: turned about the upright, tipped towards us, with a little perspective. */
+  function place(k, x, y, z, size, col, alpha, glow, cx, cy) {
+    var x1 = x * orbCos - z * orbSin, z1 = x * orbSin + z * orbCos, y1 = y * TIP_C - z1 * TIP_S, z2 = y * TIP_S + z1 * TIP_C, s = 1400 / (1400 + z2);
+    var o = ORBIT[k];
+    o.x = cx + x1 * s; o.y = cy + y1 * s; o.z = z2; o.r = size * s; o.c = col; o.a = alpha; o.g = glow;
+  }
+
+  /** The Beyond core: a faceted violet ball (an icosahedron) lit from the top right, its glow growing with the lows. */
+  function drawCore(x, y, rad, bb) {
+    if (!light) { c2.globalAlpha = 0.06 + bb.bass * 0.12; disc(x, y, rad * 1.7, VIOLET); c2.globalAlpha = 0.08 + bb.bass * 0.12; disc(x, y, rad * 1.3, LILAC); }
+    c2.globalAlpha = 1;
+    var cc = Math.cos(coreSpin * 1.3), ss = Math.sin(coreSpin * 1.3);
+    for (var v = 0; v < 12; v++) {
+      var q = ICO[v], qx = q[0] * cc - q[2] * ss, qz = q[0] * ss + q[2] * cc, qy = q[1] * TIP_C - qz * TIP_S;
+      ICOP[v][0] = x + qx * rad; ICOP[v][1] = y + qy * rad; ICOP[v][2] = q[1] * TIP_S + qz * TIP_C;
+    }
+    for (var t = 0; t < 20; t++) {
+      var fc = FACES[t], A = ICOP[fc[0]], B = ICOP[fc[1]], C = ICOP[fc[2]];
+      // Only the faces turned towards us, shaded by how much they face the light.
+      if ((B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) >= 0) continue;
+      var mx = (A[0] + B[0] + C[0]) / 3 - x, my = (A[1] + B[1] + C[1]) / 3 - y;
+      var lit = Math.max(0, Math.min(1, 0.55 + (mx - my) / rad * 0.45 + bb.level * 0.25));
+      c2.fillStyle = 'rgb(' + Math.round(60 + lit * 110) + ',' + Math.round(30 + lit * 70) + ',' + Math.round(150 + lit * 105) + ')';
+      c2.beginPath(); c2.moveTo(A[0], A[1]); c2.lineTo(B[0], B[1]); c2.lineTo(C[0], C[1]); c2.closePath(); c2.fill();
+    }
+  }
+
+  /** A pointy-topped hexagon's path. */
+  function hexagon(x, y, r) {
+    c2.beginPath();
+    for (var i = 0; i < 6; i++) {
+      var a = Math.PI / 3 * i - Math.PI / 2;
+      if (i) c2.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); else c2.moveTo(x + r * Math.cos(a), y + r * Math.sin(a));
+    }
+    c2.closePath();
+  }
+
+  /** A flat ring (an ellipse drawn as a line, which every TV's canvas can do). */
+  function ring(x, y, rx, ry) {
+    c2.beginPath();
+    for (var i = 0; i <= 40; i++) {
+      var a = i / 40 * Math.PI * 2;
+      if (i) c2.lineTo(x + Math.cos(a) * rx, y + Math.sin(a) * ry); else c2.moveTo(x + rx, y);
+    }
+    c2.stroke();
+  }
+
+  /** The part of a circuit trace from one distance along it to another, stroked. */
+  function along(t, from, to) {
+    var p = t.pts, done = 0, started = false;
+    from = Math.max(0, from); to = Math.min(t.len, to);
+    if (to <= from) return;
+    c2.beginPath();
+    for (var k = 2; k < p.length; k += 2) {
+      var x0 = p[k - 2], y0 = p[k - 1], dx = p[k] - x0, dy = p[k + 1] - y0, seg = Math.sqrt(dx * dx + dy * dy);
+      if (!seg) continue;
+      var a = Math.max(from, done), b = Math.min(to, done + seg);
+      if (b > a) {
+        if (!started) { c2.moveTo(x0 + dx * (a - done) / seg, y0 + dy * (a - done) / seg); started = true; }
+        c2.lineTo(x0 + dx * (b - done) / seg, y0 + dy * (b - done) / seg);
+      }
+      done += seg;
+      if (done >= to) break;
+    }
+    c2.stroke();
+  }
+
+  /** A koru: a stem that rises and bends, ending in a spiral that winds less the more it has opened. */
+  function frond(x, y, tall, open, tilt, col, glow) {
+    var turns = 2.6 - open * 1.7, n = 44, top = tall * (0.8 + open * 0.35), px = 0, py = 0, s, t;
+    var ex = x + Math.sin(tilt) * top, ey = y - Math.cos(tilt) * top, spiralR = 110 * (0.6 + open * 0.6);
+    var kx = x - 70 + Math.sin(tilt) * top * 0.2, ky = y - top * 0.55;
+    c2.lineCap = 'round'; c2.lineJoin = 'round'; c2.strokeStyle = col;
+    for (var pass = light ? 1 : 0; pass < 2; pass++) {
+      c2.globalAlpha = pass ? 0.9 : 0.15 + glow * 0.25;
+      c2.lineWidth = pass ? 14 : 38;
+      c2.beginPath(); c2.moveTo(x, y);
+      // A gently bent stem (a curve worked out by hand, so the stand-in canvas and old TVs draw it the same).
+      for (s = 1; s <= 16; s++) {
+        t = s / 16;
+        c2.lineTo((1 - t) * (1 - t) * x + 2 * (1 - t) * t * kx + t * t * ex, (1 - t) * (1 - t) * y + 2 * (1 - t) * t * ky + t * t * ey);
+      }
+      for (s = 0; s <= n; s++) {
+        t = s / n;
+        var ang = Math.PI + t * turns * Math.PI * 2, rad = spiralR * (1 - t * 0.92);
+        px = ex + spiralR + Math.cos(ang) * rad; py = ey + Math.sin(ang) * rad;
+        c2.lineTo(px, py);
+      }
+      c2.stroke();
+    }
+    // Little leaves along the stem, reaching out further the more the frond has opened.
+    c2.lineWidth = 6; c2.globalAlpha = 0.55 + glow * 0.4;
+    for (s = 3; s < 15; s++) {
+      t = s / 16;
+      var lx = (1 - t) * (1 - t) * x + 2 * (1 - t) * t * kx + t * t * ex, ly = (1 - t) * (1 - t) * y + 2 * (1 - t) * t * ky + t * t * ey, reach = (20 + open * 50) * (1 - t * 0.6);
+      c2.beginPath(); c2.moveTo(lx - reach, ly - reach * 0.45); c2.lineTo(lx, ly); c2.lineTo(lx + reach, ly - reach * 0.45); c2.stroke();
+    }
+    c2.globalAlpha = 0.9;
+    disc(px, py, 10 + glow * 10, col);
+    c2.lineCap = 'butt';
+  }
 
   function clear(alpha) {
     c2.globalCompositeOperation = 'source-over';
@@ -1006,6 +1165,230 @@ var Lights = (function () {
       }
       c2.globalAlpha = 0.5;
       disc(cx, cy, 30 + b.bass * 50, PAPER);
+      c2.globalAlpha = 1;
+    }},
+    // ADR 0103: gobeyond.nz's own pictures, moved by the music. The Beyond core from gobeyond.nz/progress, the
+    // constellation and grid floor from the website's hero, its circuit board, and four more: Southern lights, Warp
+    // speed, Hologram globe and Koru. Like every look, they only move to sound and lie still in silence.
+    {id: 'core', icon: '🪐', name: function () { return say('Núcleo Beyond', 'Beyond core', 'Núcleo Beyond'); }, draw: function (f) {
+      clear(light ? 1 : 0.4);
+      var b = f.b, cx = W / 2, cy = H / 2 + 20, u = 260, i, p;
+      bars(f, 12);
+      // The whole system turns with the music; the outer ring the other way, slower.
+      coreSpin += b.level * 0.03 + (f.hit ? 0.03 : 0);
+      ringSpin -= b.level * 0.014;
+      orbCos = Math.cos(coreSpin); orbSin = Math.sin(coreSpin);
+      // Everything round the core, placed and then drawn back to front.
+      var n = 0, by = light ? 3 : 1;
+      for (i = 0; i < 12; i++) {
+        var a = (i / 12) * Math.PI * 2 + coreSpin * (0.4 - (i % 3) * 0.1), r = (1.15 + (i % 3) * 0.28) * u;
+        place(n++, Math.cos(a) * r, Math.sin(i * 1.7) * 0.35 * u, Math.sin(a) * r, (0.1 + (i % 4) * 0.02) * u * 0.55 * (1 + val[i] * 0.9), CREW[i % 6], 0.55 + val[i] * 0.45, val[i], cx, cy);
+      }
+      for (i = 0; i < 69; i += by) {
+        var a2 = (i / 69) * Math.PI * 2 + ringSpin;
+        place(n++, Math.cos(a2) * 2.15 * u, Math.sin(i * 2.3) * 0.18 * u, Math.sin(a2) * 2.15 * u, 4 + b.high * 4, ICE, 0.75, 0, cx, cy);
+      }
+      for (i = 0; i < n; i++) ORDER[i] = ORBIT[i];
+      ORDER.length = n;
+      ORDER.sort(farFirst);
+      var coreDone = false;
+      for (i = 0; i <= n; i++) {
+        p = ORDER[i];
+        if (!coreDone && (!p || p.z < 0)) { coreDone = true; drawCore(cx, cy, 165 * (1 + b.bass * 0.18), b); }
+        if (!p) break;
+        if (!light && p.g > 0.05) { c2.globalAlpha = p.g * 0.35; disc(p.x, p.y, p.r * 2.4, p.c); }
+        c2.globalAlpha = p.a;
+        disc(p.x, p.y, p.r, p.c);
+      }
+      // A ring of ice leaves the core on each beat.
+      if (f.hit) blasts.push({r: 170, life: 1});
+      c2.lineWidth = 4;
+      for (i = blasts.length - 1; i >= 0; i--) {
+        var bl = blasts[i];
+        bl.r += 14; bl.life -= 0.03;
+        if (bl.life <= 0) { blasts.splice(i, 1); continue; }
+        c2.globalAlpha = bl.life * 0.6;
+        c2.strokeStyle = ICE;
+        c2.beginPath(); c2.arc(cx, cy, bl.r, 0, Math.PI * 2); c2.stroke();
+      }
+      c2.globalAlpha = 1;
+    }},
+    {id: 'cosmos', icon: '✨', name: function () { return say('Constelações', 'Constellations', 'Constelaciones'); }, draw: function (f) {
+      clear(1);
+      var b = f.b, i, j, k, by = light ? 2 : 1;
+      // Two soft glows, violet up top and ice to the right, that swell with the lows and the highs.
+      if (!light) {
+        for (k = 8; k >= 1; k--) {
+          c2.globalAlpha = 0.025 + b.bass * 0.02; disc(W / 2, -60, 110 * k * (1 + b.bass * 0.12), VIOLET);
+          c2.globalAlpha = 0.012 + b.high * 0.02; disc(W - 220, H * 0.45, 65 * k, ICE);
+        }
+      }
+      // The grid floor, running towards us as fast as the music is loud.
+      floorZ = (floorZ + b.level * 0.05 + (f.hit ? 0.03 : 0)) % 1;
+      var hz = H * 0.6, cx = W / 2;
+      c2.strokeStyle = LILAC; c2.lineWidth = 1.5;
+      for (i = -12; i <= 12; i++) {
+        c2.globalAlpha = 0.22;
+        c2.beginPath(); c2.moveTo(cx + i * 40, hz); c2.lineTo(cx + i * 420, H); c2.stroke();
+      }
+      for (i = 0; i < 9; i++) {
+        var d = (i + floorZ) / 9, y = hz + (H - hz) * d * d;
+        c2.globalAlpha = 0.08 + d * 0.3 + b.level * 0.2;
+        c2.beginPath(); c2.moveTo(0, y); c2.lineTo(W, y); c2.stroke();
+      }
+      // Points of light that drift with the music and link up when they come close.
+      var go = b.level * 3 + (f.hit ? 2 : 0);
+      for (i = 0; i < STARFIELD.length; i += by) {
+        var s = STARFIELD[i];
+        s.x += s.vx * go; s.y += s.vy * go;
+        if (s.x < -20) s.x += W + 40; else if (s.x > W + 20) s.x -= W + 40;
+        if (s.y < -20) s.y += hz + 40; else if (s.y > hz + 20) s.y -= hz + 40;
+      }
+      c2.lineWidth = 1.4;
+      c2.strokeStyle = LILAC;
+      var reach = 190, near = reach * reach;
+      for (i = 0; i < STARFIELD.length; i += by) {
+        var p = STARFIELD[i];
+        for (j = i + by; j < STARFIELD.length; j += by) {
+          var q = STARFIELD[j], dx = p.x - q.x, dy = p.y - q.y, d2 = dx * dx + dy * dy;
+          if (d2 > near) continue;
+          c2.globalAlpha = (0.15 + b.level * 0.5) * (1 - Math.sqrt(d2) / reach);
+          c2.beginPath(); c2.moveTo(p.x, p.y); c2.lineTo(q.x, q.y); c2.stroke();
+        }
+      }
+      for (i = 0; i < STARFIELD.length; i += by) {
+        var n = STARFIELD[i];
+        c2.globalAlpha = 0.65 + b.high * 0.35;
+        disc(n.x, n.y, n.r * (1 + b.mid * 1.5), i % 9 ? PAPER : ICE);
+      }
+      c2.globalAlpha = 1;
+    }},
+    {id: 'circuit', icon: '🔷', name: function () { return say('Placa de circuito', 'Circuit board', 'Placa de circuito'); }, draw: function (f) {
+      clear(1);
+      var b = f.b, i, k, t;
+      bars(f, 8);
+      // Hexagons along the traces, lit by their own pitch.
+      for (i = 0; i < CIRCUIT.hexes.length; i++) {
+        var h = CIRCUIT.hexes[i], v = val[h.band];
+        c2.globalAlpha = 0.06 + h.weight * 0.08 + v * 0.45;
+        c2.fillStyle = v > 0.85 ? EMBER : (i % 3 ? VIOLET : LILAC);
+        hexagon(h.x, h.y, h.r * (1 + v * 0.25)); c2.fill();
+      }
+      // The traces, thin and faint, each ending in a dot or a small hexagon.
+      c2.lineWidth = 2; c2.lineJoin = 'round'; c2.strokeStyle = LILAC;
+      for (i = 0; i < CIRCUIT.traces.length; i++) {
+        t = CIRCUIT.traces[i];
+        c2.globalAlpha = 0.22 + val[t.band] * 0.3;
+        c2.beginPath();
+        for (k = 0; k < t.pts.length; k += 2) { if (k) c2.lineTo(t.pts[k], t.pts[k + 1]); else c2.moveTo(t.pts[k], t.pts[k + 1]); }
+        c2.stroke();
+        var ex = t.pts[t.pts.length - 2], ey = t.pts[t.pts.length - 1];
+        c2.fillStyle = LILAC;
+        if (t.hexEnd) { hexagon(ex, ey, 8); c2.fill(); } else disc(ex, ey, 4.5, LILAC);
+      }
+      // A pulse of ice runs down every third trace, as fast as the music is loud: still in silence.
+      c2.lineWidth = light ? 4 : 5; c2.lineCap = 'round';
+      for (i = 0; i < CIRCUIT.traces.length; i++) {
+        t = CIRCUIT.traces[i];
+        if (!t.pulse) continue;
+        t.at = (t.at + (b.level * 0.012 + (f.hit ? 0.01 : 0)) * t.speed) % 1;
+        var from = t.at * (t.len + 160) - 160, to = from + 160;
+        if (!light) { c2.globalAlpha = 0.25; c2.strokeStyle = ICE; c2.lineWidth = 14; along(t, from, to); c2.lineWidth = 5; }
+        c2.globalAlpha = 0.95; c2.strokeStyle = val[t.band] > 0.8 ? PAPER : ICE;
+        along(t, from, to);
+      }
+      c2.lineCap = 'butt';
+      c2.globalAlpha = 1;
+      mark(330, H / 2, 40, b);
+    }},
+    {id: 'aurora', icon: '🌌', name: function () { return say('Aurora austral', 'Southern lights', 'Aurora austral'); }, draw: function (f) {
+      clear(1);
+      var b = f.b, i, k, step = light ? 24 : 12;
+      bars(f, 24);
+      // The night sky, still.
+      for (i = 0; i < SKY.length; i++) { c2.globalAlpha = SKY[i].a; disc(SKY[i].x, SKY[i].y, SKY[i].r, PAPER); }
+      // Three curtains of light that ripple as the music plays: each column as tall and bright as its pitch.
+      auroraT += b.level * 0.025 + (f.hit ? 0.02 : 0);
+      var cols = ['#3DDC97', ICE, LILAC];
+      for (k = 0; k < 3; k++) {
+        c2.fillStyle = cols[k];
+        for (var x = 0; x < W; x += step) {
+          var v = val[Math.min(23, Math.floor(x / W * 24))];
+          var base = H * (0.52 + k * 0.06) + Math.sin(x * 0.0035 + auroraT * (1 + k * 0.4) + k * 2) * 90 + Math.sin(x * 0.011 - auroraT * 1.7 + k) * 28;
+          var tall = 70 + v * 380 + k * 30, parts = light ? 3 : 6;
+          // Brightest at the foot of the curtain, fading out as it rises.
+          for (var q = 0; q < parts; q++) {
+            c2.globalAlpha = (0.04 + v * 0.2) * (1 - q / parts);
+            c2.fillRect(x, base - tall * (q + 1) / parts, step, tall / parts + 1);
+          }
+          c2.globalAlpha = 0.12 + v * 0.45;
+          c2.fillRect(x, base - 6, step, 6);
+        }
+      }
+      // Hills and a lake in front, so it reads as a night out in the country.
+      c2.globalAlpha = 1; c2.fillStyle = '#07060E';
+      c2.beginPath(); c2.moveTo(0, H);
+      for (i = 0; i < HILLS.length; i += 2) c2.lineTo(HILLS[i], HILLS[i + 1]);
+      c2.lineTo(W, H); c2.closePath(); c2.fill();
+      c2.globalAlpha = 1;
+    }},
+    {id: 'warp', icon: '🚀', name: function () { return say('Velocidade da luz', 'Warp speed', 'Velocidad luz'); }, draw: function (f) {
+      clear(light ? 1 : 0.5);
+      var b = f.b, cx = W / 2, cy = H / 2, sp = b.level * 34 + (f.hit ? 26 : 0), by = light ? 2 : 1;
+      // Stars fly at us as fast as the music is loud, streaking on the beat. Still points in silence.
+      c2.lineCap = 'round';
+      for (var i = 0; i < WARP.length; i += by) {
+        var s = WARP[i];
+        s.z -= sp;
+        if (s.z < 20) { s.z += 1600; s.x = (warpRnd() - 0.5) * 2400; s.y = (warpRnd() - 0.5) * 1400; }
+        var k = 700 / s.z, x = cx + s.x * k, y = cy + s.y * k, k0 = 700 / (s.z + sp * 3 + 1), x0 = cx + s.x * k0, y0 = cy + s.y * k0;
+        var near = 1 - s.z / 1600, col = i % 7 ? PAPER : DOTS[i % 4];
+        c2.globalAlpha = 0.25 + near * 0.75;
+        if (sp > 0.5) {
+          c2.strokeStyle = col; c2.lineWidth = 1 + near * 5;
+          c2.beginPath(); c2.moveTo(x0, y0); c2.lineTo(x, y); c2.stroke();
+        } else disc(x, y, 1 + near * 2.5, col);
+      }
+      c2.lineCap = 'butt';
+      c2.globalAlpha = 1;
+      mark(cx, cy, 30, b);
+    }},
+    {id: 'globe', icon: '🌐', name: function () { return say('Globo holográfico', 'Hologram globe', 'Globo holográfico'); }, draw: function (f) {
+      clear(1);
+      var b = f.b, cx = W / 2, cy = H / 2 - 20, R = 330, lats = light ? 12 : 18, lons = light ? 24 : 36, i, j;
+      bars(f, lats);
+      globeSpin += b.level * 0.02 + (f.hit ? 0.02 : 0);
+      scanY = (scanY + b.level * 9) % (R * 2.4);
+      // A stand of light under it, and its glow.
+      if (!light) { c2.globalAlpha = 0.08 + b.bass * 0.15; disc(cx, cy, R * 1.25, '#0E7490'); }
+      c2.strokeStyle = ICE; c2.lineWidth = 3;
+      for (i = 0; i < 3; i++) { c2.globalAlpha = 0.5 - i * 0.14; ring(cx, cy + R + 70 + i * 16, R * (0.7 + i * 0.12), 26 + i * 5); }
+      // The globe: a sphere of dots, each latitude breathing out with its own pitch, the front brighter than the back.
+      var line = cy - R * 1.2 + scanY;
+      for (i = 1; i < lats; i++) {
+        var la = -Math.PI / 2 + i * Math.PI / lats, v = val[i], rr = R * (1 + v * 0.14), y = Math.sin(la) * rr, cr = Math.cos(la) * rr;
+        for (j = 0; j < lons; j++) {
+          var lo = j * Math.PI * 2 / lons + globeSpin, z = Math.sin(lo) * cr, x = Math.cos(lo) * cr, front = (z / R + 1) / 2;
+          var near = Math.abs(cy + y - line) < 22;
+          c2.globalAlpha = 0.12 + front * 0.6 + (near ? 0.3 : 0);
+          disc(cx + x, cy + y, 2 + front * 3 + v * 3, near ? PAPER : (v > 0.85 ? EMBER : ICE));
+        }
+      }
+      // A thin scan line that climbs the globe with the music.
+      c2.globalAlpha = 0.35; c2.fillStyle = ICE;
+      c2.fillRect(cx - R * 1.1, line, R * 2.2, 2);
+      c2.globalAlpha = 1;
+    }},
+    {id: 'koru', icon: '🌿', name: function () { return say('Koru', 'Koru', 'Koru'); }, draw: function (f) {
+      clear(1);
+      var b = f.b, i;
+      bars(f, 4);
+      koruSway += b.level * 0.03;
+      // Four fern fronds in Beyond's four colours, unfurling as their part of the music swells, curling up in silence.
+      for (i = 0; i < 4; i++) {
+        var x0 = 360 + i * 400, y0 = H + 20, v = val[i], tilt = Math.sin(koruSway + i * 1.6) * 0.12 + (i - 1.5) * 0.08;
+        frond(x0, y0, 330 + i % 2 * 70, 0.35 + v * 0.65, tilt, DOTS[i], v);
+      }
       c2.globalAlpha = 1;
     }},
     // ADR 0083: a Christmas tree of fairy lights. Each row of bulbs is a pitch (the lows at the bottom), so the tree
