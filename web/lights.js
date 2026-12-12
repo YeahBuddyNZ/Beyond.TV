@@ -7,9 +7,11 @@
  * The sound is only read as how loud each pitch is and the shape of the wave, frame by frame, on the TV: never
  * recorded, kept or sent.
  *
- * Nineteen looks, changed with left and right: Bars, Sound wave, Ring of light, Shooting stars, and since ADR 0070
+ * Twenty-six looks, changed with left and right: Bars, Sound wave, Ring of light, Shooting stars, and since ADR 0070
  * Fireworks, Dance floor, Tunnel, Kaleidoscope, Lava lamp and Galaxy, Piano notes (ADR 0071), gobeyond.nz's Beyond core,
- * Constellations and Circuit board with Southern lights, Warp speed, Hologram globe and Koru (ADR 0103), and Christmas tree (ADR 0083). Up hearts a look for whoever is watching (their
+ * Constellations and Circuit board with Southern lights, Warp speed, Hologram globe and Koru (ADR 0103), the wild
+ * ones to shout and sing into, Dragon's breath, Volcano, T-rex stomp, Thunderstorm, Voice rocket, Talking robot and Deep sea
+ * (ADR 0104), and Christmas tree (ADR 0083). Up hearts a look for whoever is watching (their
  * favourites come first), down shows every look in a row. OK skips to the next song, Back leaves. A TV that can't keep up drops to the light mode by itself (half the pixels, fewer bars, no glow);
  * Google TV says so up front on its older and 1 GB TVs.
  *
@@ -660,7 +662,7 @@ var Lights = (function () {
   // Piano notes: the note on show, one that may replace it, how long it has held, the fade, the last few, the names.
   var keyNow = null, keyNext = null, keyHeld = 0, keyFade = 0, keyTrail = [], keyNames = null;
   function resetLooks() { stars = []; rockets = []; rings = []; twist = 0; gap = 0; keyNow = null; keyNext = null; keyHeld = 0; keyFade = 0; keyTrail = []; keyNames = null;
-    coreSpin = 0; ringSpin = 0; blasts = []; floorZ = 0; auroraT = 0; globeSpin = 0; scanY = 0; koruSway = 0; layOut(); }
+    coreSpin = 0; ringSpin = 0; blasts = []; floorZ = 0; auroraT = 0; globeSpin = 0; scanY = 0; koruSway = 0; layOut(); resetWild(); }
 
   // The lava lamp's blobs and the galaxy's stars, laid out once (a fixed seed, so every TV draws the same galaxy).
   var BLOBS = [], GALAXY = [];
@@ -794,6 +796,86 @@ var Lights = (function () {
     }
     c2.stroke();
   }
+
+  // MARK: - The wild looks: shout, roar or sing into them (ADR 0104)
+
+  var CORAL = '#D85A30', FLAME = '#FFD166';
+  // Kyle: keep them a colour show. A rainbow from Beyond's own colours and the website's.
+  var RAINBOW = ['#FF5D73', '#FFB020', '#FFD166', '#3DDC97', '#4CC9F0', '#A78BFA', '#FF7AD9'];
+  // Sparks, fire, lava, dust and bubbles: born only from sound, so a quiet room soon empties.
+  var bits = [], bitsOf = '', wildSeed = 5, wild = {};
+  function wr() { wildSeed = (wildSeed * 16807) % 2147483647; return wildSeed / 2147483647; }
+  function resetWild() {
+    bits = []; bitsOf = ''; wildSeed = 5;
+    wild = {jaw: 0, shake: 0, kick: 0, step: 0, roar: 0, arcs: [], bolts: [], flash: 0, rain: null, rocketY: H / 2, tilt: 0, scroll: 0,
+      bob: 0, gear: 0, sharkX: -400, swim: 0, jelly: null, puffs: 0};
+  }
+
+  /** n bits from (x, y), heading ang (radians) give or take spread, at about sp pixels a frame. */
+  function burst(owner, n, x, y, ang, spread, sp, cols, r, fade, grav) {
+    if (bitsOf !== owner) { bits = []; bitsOf = owner; }
+    var most = light ? 260 : 700;
+    for (var i = 0; i < n && bits.length < most; i++) {
+      var a = ang + (wr() - 0.5) * spread * 2, v = sp * (0.6 + wr() * 0.6);
+      bits.push({x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, fade: fade * (0.8 + wr() * 0.4), r: r * (0.6 + wr() * 0.7), c: cols[Math.floor(wr() * cols.length)], g: grav});
+    }
+  }
+
+  function drawBits(owner, glow) {
+    if (bitsOf !== owner) { bits = []; bitsOf = owner; return; }
+    for (var i = bits.length - 1; i >= 0; i--) {
+      var p = bits[i];
+      p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= 0.985; p.life -= p.fade;
+      if (p.life <= 0) { bits.splice(i, 1); continue; }
+      var r = p.r * (0.35 + p.life * 0.65);
+      if (glow && !light) { c2.globalAlpha = p.life * 0.18; disc(p.x, p.y, r * 2.2, p.c); }
+      c2.globalAlpha = Math.min(1, p.life * 1.4);
+      disc(p.x, p.y, r, p.c);
+    }
+    c2.globalAlpha = 1;
+  }
+
+  /** A flat list of points (x, y, x, y ...) drawn at (x, y), scaled by s, turned by a about (hx, hy), filled. */
+  function shape(pts, x, y, s, fill, a, hx, hy) {
+    var cs = Math.cos(a || 0), sn = Math.sin(a || 0);
+    hx = hx || 0; hy = hy || 0;
+    c2.beginPath();
+    for (var i = 0; i < pts.length; i += 2) {
+      var px = pts[i] - hx, py = pts[i + 1] - hy, qx = hx + px * cs - py * sn, qy = hy + px * sn + py * cs;
+      if (i) c2.lineTo(x + qx * s, y + qy * s); else c2.moveTo(x + qx * s, y + qy * s);
+    }
+    c2.closePath();
+    c2.fillStyle = fill;
+    c2.fill();
+  }
+
+  /** A shake that only comes from sound: settles to nothing in a few frames of quiet. */
+  function shakeX() { return Math.sin(wild.kick * 37) * wild.shake * 22; }
+  function shakeY() { return Math.cos(wild.kick * 29) * wild.shake * 14; }
+  function settle(f, hard) {
+    if (hard) wild.shake = Math.max(wild.shake, hard);
+    wild.kick += f.b.level * 0.4 + wild.shake * 0.3;
+    wild.shake *= 0.86;
+    if (wild.shake < 0.002) wild.shake = 0;
+  }
+
+  /** A line along words drawn once, centred near the foot of the screen. */
+  function caption(text) {
+    c2.globalAlpha = 0.7;
+    c2.fillStyle = PAPER;
+    c2.textAlign = 'center';
+    c2.font = '600 40px Sora, Inter, Arial, sans-serif';
+    c2.fillText(text, W / 2, H - 60);
+    c2.globalAlpha = 1;
+  }
+
+  var DRAGON_HEAD = [-320, 160, -280, -20, -150, -130, 20, -150, 190, -115, 330, -65, 395, -25, 340, 0, 140, 12, -30, 40, -140, 160];
+  var DRAGON_JAW = [-30, 22, 130, 24, 320, 14, 365, 32, 300, 70, 120, 92, -60, 84];
+  var DRAGON_HORNS = [[-120, -125, -230, -270, -40, -145], [-10, -150, -50, -300, 70, -140]];
+  var REX = [-360, -10, -230, -80, -80, -125, 60, -150, 140, -205, 175, -290, 300, -305, 365, -275, 365, -238, 205, -228, 160, -185, 130, -95, 50, -30, -60, -15, -210, -25];
+  var REX_JAW = [205, -228, 360, -232, 345, -205, 205, -195];
+  var ROBOT_HEAD = [-380, -300, 380, -300, 420, -260, 420, 260, 380, 300, -380, 300, -420, 260, -420, -260];
+  var SHARK = [-220, 0, -120, -40, 0, -60, 40, -130, 80, -55, 200, -30, 260, 0, 200, 25, 60, 40, -120, 30];
 
   /** A koru: a stem that rises and bends, ending in a spiral that winds less the more it has opened. */
   function frond(x, y, tall, open, tilt, col, glow) {
@@ -1390,6 +1472,278 @@ var Lights = (function () {
         frond(x0, y0, 330 + i % 2 * 70, 0.35 + v * 0.65, tilt, DOTS[i], v);
       }
       c2.globalAlpha = 1;
+    }},
+    // ADR 0104: the wild ones, for shouting, roaring and singing into (a microphone, or any music). Like the others they
+    // only move to sound and lie still in silence.
+    {id: 'dragon', icon: '🐉', name: function () { return say('Bafo de dragão', "Dragon's breath", 'Aliento de dragón'); }, draw: function (f) {
+      clear(1);
+      var b = f.b, x = 330, y = 600;
+      settle(f, b.level > 0.75 ? 0.6 : 0);
+      x += shakeX(); y += shakeY();
+      // The louder you roar, the wider the jaw opens and the bigger the fire.
+      wild.jaw += (b.level - wild.jaw) * 0.35;
+      if (wild.jaw < 0.002) wild.jaw = 0;
+      var open = wild.jaw * 0.55;
+      if (!light) { for (var w0 = 0; w0 < 3; w0++) { c2.globalAlpha = 0.04 + b.level * 0.1; disc(1300 + w0 * 120, 560 - w0 * 80, 300 + b.bass * 220, RAINBOW[(w0 * 2 + Math.floor(wild.kick)) % 7]); } c2.globalAlpha = 1; }
+      var n = Math.round(b.level * (light ? 8 : 16) + (f.hit ? 18 : 0));
+      if (n) burst('dragon', n, x + 360, y + 22 + open * 120, -0.04 + open * 0.3, 0.12 + b.level * 0.22, 12 + b.level * 22, f.hit || b.level > 0.7 ? RAINBOW : [EMBER, FLAME, CORAL, FLAME, '#FF5D73', '#FF7AD9'], 22 + b.level * 34, 0.022, -0.09);
+      drawBits('dragon', true);
+      for (var h = 0; h < 2; h++) shape(DRAGON_HORNS[h], x, y, 1, '#4A2A8F');
+      shape(DRAGON_JAW, x, y, 1, '#4B2C9E', open, -30, 30);
+      shape(DRAGON_HEAD, x, y, 1, VIOLET);
+      // Spikes down the neck, a nostril that smokes, and an eye that glows hotter with the noise.
+      for (var s = 0; s < 4; s++) shape([-280 + s * 70, -40 - s * 25, -250 + s * 70, -110 - s * 25, -220 + s * 70, -55 - s * 25], x, y, 1, LILAC);
+      disc(x + 330, y - 50, 9, '#2A1760');
+      c2.globalAlpha = 0.5 + b.level * 0.5;
+      disc(x + 100, y - 75, 24 + b.level * 8, EMBER);
+      c2.globalAlpha = 1;
+      c2.fillStyle = VOID;
+      c2.fillRect(x + 96, y - 96, 8, 42);
+    }},
+    {id: 'volcano', icon: '🌋', name: function () { return say('Vulcão', 'Volcano', 'Volcán'); }, draw: function (f) {
+      clear(1);
+      var b = f.b, cx = W / 2, top = H * 0.46;
+      settle(f, f.hit ? 0.5 : 0);
+      var sx = shakeX(), sy = shakeY();
+      // The sky glows red over the crater with the lows; a big beat blows the top.
+      if (!light) { for (var g0 = 4; g0 >= 1; g0--) { c2.globalAlpha = 0.04 + b.bass * 0.06; disc(cx + sx, top + sy, (130 + b.bass * 90) * g0, RAINBOW[(g0 + Math.floor(wild.kick * 0.3)) % 7]); } }
+      c2.globalAlpha = 1;
+      var n = Math.round(b.level * (light ? 5 : 10) + (f.hit ? 45 : 0));
+      if (n) burst('volcano', n, cx + sx, top + sy, -Math.PI / 2, 0.45, 16 + b.level * 18 + (f.hit ? 8 : 0), f.hit ? RAINBOW : [EMBER, FLAME, CORAL, '#FF7A2E', '#FF5D73'], 14 + b.level * 18, 0.013, 0.38);
+      drawBits('volcano', true);
+      shape([-640, H - top, -110, 0, 110, 0, 640, H - top], cx + sx, top + sy, 1, '#2A1F3D');
+      shape([-640, H - top, -300, (H - top) * 0.5, -110, 0, -20, 0, -200, H - top], cx + sx, top + sy, 1, '#33274A');
+      // Lava in the crater and down the sides, as bright as the music is loud.
+      c2.globalAlpha = 0.35 + b.bass * 0.65;
+      disc(cx + sx, top + sy + 6, 105, EMBER);
+      c2.lineWidth = 16; c2.lineCap = 'round'; c2.strokeStyle = CORAL;
+      for (var k = -1; k <= 1; k += 2) {
+        c2.globalAlpha = b.level * 0.9;
+        c2.beginPath(); c2.moveTo(cx + sx + k * 60, top + sy + 10);
+        c2.lineTo(cx + sx + k * 150, top + sy + 160); c2.lineTo(cx + sx + k * 120, top + sy + 260); c2.lineTo(cx + sx + k * 260, top + sy + 420);
+        c2.stroke();
+      }
+      c2.lineCap = 'butt';
+      c2.globalAlpha = 1;
+      c2.fillStyle = '#07060E';
+      c2.fillRect(0, H - 70, W, 70);
+    }},
+    {id: 'trex', icon: '🦖', name: function () { return say('T-rex', 'T-rex stomp', 'T-rex'); }, draw: function (f) {
+      clear(1);
+      var b = f.b, i;
+      // The music walks it; a beat is a stomp that shakes the screen; a loud shout makes it roar back.
+      settle(f, f.hit ? 0.7 : 0);
+      wild.step += b.level * 0.16;
+      var sx = shakeX(), sy = shakeY(), gy = H * 0.84, hx = W * 0.42 + sx, hy = gy - 250 + sy + Math.abs(Math.sin(wild.step)) * -14;
+      // A moon, palms and the ground.
+      c2.globalAlpha = 0.9; disc(1560, 220, 90, '#F2E8C9'); c2.globalAlpha = 1;
+      for (i = 0; i < 4; i++) {
+        var px = 160 + i * 520 + sx * 0.5, ph = 300 + (i % 2) * 80, sway = Math.sin(wild.kick + i) * wild.shake * 40;
+        c2.strokeStyle = '#1D1A33'; c2.lineWidth = 22;
+        c2.beginPath(); c2.moveTo(px, gy); c2.lineTo(px + 30 + sway, gy - ph); c2.stroke();
+        for (var l = 0; l < 5; l++) shape([0, 0, 150, -30 + l * 18, 170, 10 + l * 16], px + 30 + sway, gy - ph, 1, '#1D1A33', -1.2 + l * 0.6);
+      }
+      c2.fillStyle = '#141225'; c2.fillRect(0, gy + sy, W, H - gy);
+      for (i = 0; i < 7; i++) { c2.globalAlpha = 0.35 + b.level * 0.5; c2.fillStyle = RAINBOW[(i + Math.floor(wild.step)) % 7]; c2.fillRect(i * W / 7, gy + sy, W / 7, 8); }
+      c2.globalAlpha = 1;
+      if (f.hit) { wild.arcs.push({x: hx + 40, y: gy + sy, r: 40, life: 1, ground: true}); burst('trex', light ? 10 : 22, hx + 40, gy + sy, -Math.PI / 2, 1.3, 7, ['#6B5E8C', '#8A7FA8', '#4A4066'], 18, 0.03, 0.25); }
+      // The legs: the far one darker, each foot stepping in turn.
+      for (var leg = 0; leg < 2; leg++) {
+        var ph2 = wild.step + leg * Math.PI, fx = hx + Math.sin(ph2) * 70 + 20, fy = gy + sy - Math.max(0, Math.cos(ph2)) * 40;
+        c2.strokeStyle = leg ? '#5B34C4' : '#3E2391'; c2.lineWidth = 52; c2.lineCap = 'round';
+        c2.beginPath(); c2.moveTo(hx, hy - 20); c2.lineTo((hx + fx) / 2 + 40, (hy + fy) / 2 + 10); c2.lineTo(fx, fy); c2.lineTo(fx + 60, fy); c2.stroke();
+      }
+      c2.lineCap = 'butt';
+      wild.roar += ((b.level > 0.45 ? (b.level - 0.45) * 2.2 : 0) - wild.roar) * 0.3;
+      if (wild.roar < 0.002) wild.roar = 0;
+      var open = Math.min(1, wild.roar);
+      shape(REX_JAW, hx, hy, 1, '#4B2C9E', open * 0.6, 205, -215);
+      shape(REX, hx, hy, 1, VIOLET);
+      for (i = 0; i < 6; i++) shape([215 + i * 24, -229, 225 + i * 24, -212, 235 + i * 24, -229], hx, hy, 1, PAPER);
+      c2.strokeStyle = VIOLET; c2.lineWidth = 16; c2.lineCap = 'round';
+      c2.beginPath(); c2.moveTo(hx + 110, hy - 120); c2.lineTo(hx + 150, hy - 85); c2.lineTo(hx + 170, hy - 95); c2.stroke();
+      c2.lineCap = 'butt';
+      for (i = 0; i < 7; i++) shape([-250 + i * 55, -55 - i * 10, -230 + i * 55, -95 - i * 12 - b.level * 30, -205 + i * 55, -65 - i * 10], hx, hy, 1, RAINBOW[i]);
+      disc(hx + 262, hy - 270, 12 + open * 5, open > 0.3 ? EMBER : FLAME);
+      // Roars: rings out of the mouth.
+      if (open > 0.5) { wild.puffs += open; if (wild.puffs > 3) { wild.puffs = 0; wild.arcs.push({x: hx + 370, y: hy - 225, r: 30, life: 1}); } }
+      for (i = wild.arcs.length - 1; i >= 0; i--) {
+        var a = wild.arcs[i];
+        a.r += a.ground ? 28 : 14; a.life -= 0.04;
+        if (a.life <= 0) { wild.arcs.splice(i, 1); continue; }
+        c2.globalAlpha = a.life * 0.8; c2.lineWidth = 10; c2.strokeStyle = RAINBOW[i % 7];
+        if (a.ground) ring(a.x, a.y, a.r * 1.6, a.r * 0.18);
+        else { c2.beginPath(); c2.arc(a.x, a.y, a.r, -0.7, 0.7); c2.stroke(); }
+      }
+      c2.globalAlpha = 1;
+      drawBits('trex', false);
+    }},
+    {id: 'storm', icon: '⛈️', name: function () { return say('Tempestade', 'Thunderstorm', 'Tormenta'); }, draw: function (f) {
+      clear(1);
+      var b = f.b, i, k;
+      bars(f, 8);
+      if (!wild.rain) { wild.rain = []; for (i = 0; i < 260; i++) wild.rain.push({x: wr() * W, y: wr() * H, s: 0.6 + wr() * 0.8}); }
+      // Lightning on every beat, a crack of white over the whole sky.
+      if (f.hit) {
+        var bx = 200 + wr() * (W - 400), pts = [bx, 230], y = 230;
+        while (y < H - 120) { y += 50 + wr() * 70; bx += (wr() - 0.5) * 160; pts.push(bx, y); }
+        wild.bolts.push({pts: pts, life: 1, c: RAINBOW[Math.floor(wr() * 7)]});
+        wild.flash = 1;
+      }
+      if (wild.flash > 0.01) { c2.globalAlpha = wild.flash * 0.1; c2.fillStyle = wild.bolts.length ? wild.bolts[wild.bolts.length - 1].c : LILAC; c2.fillRect(0, 0, W, H); }
+      wild.flash *= 0.8;
+      if (wild.flash < 0.01) wild.flash = 0;
+      // Rain as heavy as the music is loud.
+      c2.strokeStyle = '#8FA7FF'; c2.lineWidth = 2;
+      for (i = 0; i < wild.rain.length; i += light ? 2 : 1) {
+        var d = wild.rain[i];
+        d.y += b.level * 38 * d.s; d.x -= b.level * 8 * d.s;
+        if (d.y > H) { d.y -= H; d.x = wr() * W; }
+        if (d.x < 0) d.x += W;
+        c2.globalAlpha = 0.25 + b.level * 0.4;
+        c2.beginPath(); c2.moveTo(d.x, d.y); c2.lineTo(d.x - 6 - b.level * 10, d.y + 18 + b.level * 30); c2.stroke();
+      }
+      for (i = wild.bolts.length - 1; i >= 0; i--) {
+        var bt = wild.bolts[i];
+        bt.life -= 0.09;
+        if (bt.life <= 0) { wild.bolts.splice(i, 1); continue; }
+        for (var pass = light ? 1 : 0; pass < 2; pass++) {
+          c2.globalAlpha = bt.life * (pass ? 1 : 0.35); c2.strokeStyle = pass ? PAPER : bt.c; c2.lineWidth = pass ? 6 : 30; c2.lineJoin = 'round';
+          c2.beginPath();
+          for (k = 0; k < bt.pts.length; k += 2) { if (k) c2.lineTo(bt.pts[k], bt.pts[k + 1]); else c2.moveTo(bt.pts[k], bt.pts[k + 1]); }
+          c2.stroke();
+        }
+      }
+      // The clouds, lit from inside by their part of the music.
+      for (i = 0; i < 9; i++) {
+        var cx = i * 240 + 40, v = val[i % 8];
+        for (k = 0; k < 3; k++) { c2.globalAlpha = 1; disc(cx + k * 70, 150 + (k % 2) * 40 + (i % 2) * 30, 110 - k * 10, '#2C2458'); }
+        c2.globalAlpha = 0.15 + v * 0.7; disc(cx + 70, 190, 70 + v * 40, RAINBOW[i % 7]);
+      }
+      // A row of houses with their lights on.
+      c2.globalAlpha = 1;
+      for (i = 0; i < 12; i++) {
+        var hx = i * 165 + 20, hh = 90 + (i * 37) % 60;
+        shape([0, 0, 0, -hh, 70, -hh - 60, 140, -hh, 140, 0], hx, H, 1, '#0A0914');
+        c2.globalAlpha = 0.85; c2.fillStyle = RAINBOW[i % 7]; c2.fillRect(hx + 50, H - hh + 20, 34, 30); c2.globalAlpha = 1;
+      }
+    }},
+    {id: 'rocket', icon: '🚀', name: function () { return say('Foguete da voz', 'Voice rocket', 'Cohete de voz'); }, draw: function (f) {
+      clear(1);
+      var b = f.b, i, x = 520;
+      // Sing high and it climbs, sing low and it dives; the louder, the faster it flies past the planets.
+      var hz = b.level > 0.05 ? pitch(f.lv, f.len, f.nyq, f.wave) : 0;
+      if (hz > 0) {
+        var up = Math.max(0, Math.min(1, Math.log(hz / 100) / Math.log(10)));
+        var goal = H * 0.82 - up * H * 0.64, was = wild.rocketY;
+        wild.rocketY += (goal - wild.rocketY) * 0.12;
+        wild.tilt += ((wild.rocketY - was) * 0.02 - wild.tilt) * 0.3;
+      } else wild.tilt = 0;
+      wild.scroll += b.level * 16 + (f.hit ? 10 : 0);
+      for (i = 0; i < SKY.length; i++) {
+        var s = SKY[i], depth = 0.3 + s.a, sx = ((s.x - wild.scroll * depth) % W + W) % W;
+        c2.globalAlpha = s.a; disc(sx, s.y * 1.4, s.r * (1 + depth), PAPER);
+      }
+      var planets = [[CORAL, 120, 0.25, 300], ['#3DDC97', 70, 0.4, 820], [VIOLET, 180, 0.15, 900], ['#4CC9F0', 50, 0.6, 200]];
+      for (i = 0; i < planets.length; i++) {
+        var p = planets[i], spanW = W + p[1] * 4, px = ((W + 400 * i - wild.scroll * p[2]) % spanW + spanW) % spanW - p[1] * 2;
+        c2.globalAlpha = 0.9; disc(px, p[3], p[1], p[0]);
+        if (i === 2) { c2.strokeStyle = LILAC; c2.lineWidth = 8; ring(px, p[3], p[1] * 1.6, p[1] * 0.35); }
+      }
+      c2.globalAlpha = 1;
+      var y = wild.rocketY, a = wild.tilt, n = Math.round(b.level * (light ? 7 : 14) + (f.hit ? 12 : 0));
+      if (n) burst('rocket', n, x - 130 * Math.cos(a), y - 130 * Math.sin(a), Math.PI + a, 0.18, 10 + b.level * 16, RAINBOW, 18 + b.level * 18, 0.035, 0);
+      drawBits('rocket', true);
+      shape([-120, -34, 60, -40, 150, 0, 60, 40, -120, 34], x, y, 1, PAPER, a);
+      shape([-120, -34, -170, -90, -60, -36], x, y, 1, CORAL, a);
+      shape([-120, 34, -170, 90, -60, 36], x, y, 1, CORAL, a);
+      shape([60, -40, 150, 0, 60, 40, 90, 0], x, y, 1, CORAL, a);
+      c2.globalAlpha = 1;
+      disc(x + 10 * Math.cos(a), y + 10 * Math.sin(a), 20, '#4CC9F0');
+      caption(say('Cante agudo para subir, grave para descer', 'Sing high to fly up, low to fly down', 'Canta agudo para subir, grave para bajar'));
+    }},
+    {id: 'robot', icon: '🤖', name: function () { return say('Robô falante', 'Talking robot', 'Robot parlante'); }, draw: function (f) {
+      clear(1);
+      var b = f.b, i, n = light ? 10 : 16;
+      bars(f, n);
+      // Talk to it and it talks back: the mouth is your voice, the eyes grow with the noise, the ears spin.
+      wild.bob += b.level * 0.25;
+      wild.gear += b.level * 0.25;
+      var cx = W / 2, cy = H / 2 + Math.sin(wild.bob) * 14;
+      c2.strokeStyle = LILAC; c2.lineWidth = 12;
+      c2.beginPath(); c2.moveTo(cx, cy - 300); c2.lineTo(cx, cy - 400); c2.stroke();
+      if (!light) { c2.globalAlpha = 0.2 + b.level * 0.5; disc(cx, cy - 420, 50 + b.level * 30, f.hit ? EMBER : CORAL); }
+      c2.globalAlpha = 1; disc(cx, cy - 420, 28, f.hit ? FLAME : CORAL);
+      for (var e = -1; e <= 1; e += 2) {
+        var ex = cx + e * 470, cs = Math.cos(wild.gear * e), sn = Math.sin(wild.gear * e);
+        for (i = 0; i < 8; i++) {
+          var ta = i * Math.PI / 4;
+          shape([-14, -100, 14, -100, 14, 0, -14, 0], ex, cy, 1, '#5B34C4', ta + wild.gear * e);
+        }
+        disc(ex, cy, 78, '#5B34C4'); disc(ex, cy, 30, LILAC);
+        void cs; void sn;
+      }
+      if (!light) for (i = 6; i >= 0; i--) { c2.globalAlpha = 0.05 + b.level * 0.08; disc(cx, cy, 480 + i * 60 + b.bass * 80, RAINBOW[(i + Math.floor(wild.bob)) % 7]); }
+      c2.globalAlpha = 1;
+      shape(ROBOT_HEAD, cx, cy, 1, VIOLET);
+      shape([-340, -250, 340, -250, 340, 240, -340, 240], cx, cy, 1, '#4B2C9E');
+      for (e = -1; e <= 1; e += 2) {
+        var r = 62 + b.level * 30;
+        disc(cx + e * 170, cy - 80, 100, '#1B1340');
+        if (!light) { c2.globalAlpha = 0.25 + b.high * 0.4; disc(cx + e * 170, cy - 80, r * 1.5, ICE); c2.globalAlpha = 1; }
+        disc(cx + e * 170, cy - 80, r, f.hit ? FLAME : ICE);
+        disc(cx + e * 170 + 18, cy - 98, r * 0.3, PAPER);
+        c2.strokeStyle = PAPER; c2.lineWidth = 12;
+        c2.beginPath(); c2.moveTo(cx + e * 100, cy - 205 - b.high * 30 * e); c2.lineTo(cx + e * 240, cy - 205 + b.high * 30 * e); c2.stroke();
+      }
+      c2.globalAlpha = 0.8; disc(cx - 280, cy + 60, 30, CORAL); disc(cx + 280, cy + 60, 30, CORAL); c2.globalAlpha = 1;
+      // The mouth: a grille of lights, open as wide as each pitch of your voice.
+      disc(cx, cy + 130, 4, '#1B1340');
+      c2.fillStyle = '#1B1340'; c2.fillRect(cx - 230, cy + 60, 460, 140);
+      var slot = 440 / n;
+      for (i = 0; i < n; i++) {
+        var hgt = 6 + val[i] * 130;
+        c2.fillStyle = RAINBOW[i % 7];
+        c2.fillRect(cx - 220 + i * slot + 3, cy + 130 - hgt / 2, slot - 6, hgt);
+      }
+    }},
+    {id: 'sea', icon: '🦈', name: function () { return say('Fundo do mar', 'Deep sea', 'Fondo del mar'); }, draw: function (f) {
+      clear(1);
+      var b = f.b, i, k;
+      bars(f, 6);
+      c2.fillStyle = '#071633'; c2.fillRect(0, 0, W, H);
+      for (i = 0; i < 5; i++) { c2.globalAlpha = 0.04; shape([0, 0, 140, 0, 420, H, 160, H], 200 + i * 360, 0, 1, ICE); }
+      c2.globalAlpha = 1;
+      if (!wild.jelly) { wild.jelly = []; for (i = 0; i < 6; i++) wild.jelly.push({x: 220 + i * 300, y: 300 + (i % 3) * 220, ph: i, c: CREW[(i + 1) % 6]}); }
+      // Jellyfish pulse with their part of the music and swim up on it; the shark cruises past when it's loud.
+      for (i = 0; i < wild.jelly.length; i++) {
+        var j = wild.jelly[i], v = val[i % 6], r = 70 * (1 + v * 0.35);
+        j.y -= v * 4; j.ph += v * 0.25;
+        if (j.y < -150) j.y += H + 300;
+        if (!light) { c2.globalAlpha = 0.12 + v * 0.35; disc(j.x, j.y, r * 2, j.c); }
+        c2.globalAlpha = 0.85;
+        c2.fillStyle = j.c;
+        c2.beginPath(); c2.arc(j.x, j.y, r, Math.PI, 0); c2.closePath(); c2.fill();
+        c2.strokeStyle = j.c; c2.lineWidth = 6;
+        for (k = -2; k <= 2; k++) {
+          c2.globalAlpha = 0.6;
+          c2.beginPath(); c2.moveTo(j.x + k * r * 0.35, j.y);
+          for (var t = 1; t <= 6; t++) c2.lineTo(j.x + k * r * 0.35 + Math.sin(j.ph + t * 0.9 + k) * 14, j.y + t * 28);
+          c2.stroke();
+        }
+      }
+      c2.globalAlpha = 1;
+      wild.swim += b.level * 0.3;
+      wild.sharkX += b.level * 9;
+      if (wild.sharkX > W + 400) wild.sharkX = -400;
+      var wag = Math.sin(wild.swim) * 0.25;
+      shape([-200, 0, -310, -70, -280, 0, -310, 70], wild.sharkX, 760, 1, '#3B4F73', wag, -200, 0);
+      shape(SHARK, wild.sharkX, 760, 1, '#4F6690');
+      disc(wild.sharkX + 175, 745, 7, VOID);
+      var n = Math.round(b.level * (light ? 3 : 6) + (f.hit ? 10 : 0));
+      if (n) burst('sea', n, 100 + wr() * (W - 200), H + 10, -Math.PI / 2, 0.15, 4 + b.level * 6, [ICE, PAPER, '#4CC9F0'], 8 + b.level * 10, 0.012, -0.03);
+      drawBits('sea', false);
+      shape([0, 0, 0, -40, 60, -90, 120, -30, 200, -120, 260, -20, 380, -70, 460, 0], 0, H, 4.2, '#050E22');
     }},
     // ADR 0083: a Christmas tree of fairy lights. Each row of bulbs is a pitch (the lows at the bottom), so the tree
     // lights up from its roots to the star; the star glows with the beat. Dim and still in silence, like the others.
