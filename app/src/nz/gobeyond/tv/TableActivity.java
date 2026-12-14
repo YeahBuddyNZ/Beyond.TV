@@ -138,6 +138,7 @@ public class TableActivity extends Activity {
         Ui.init(this);
         try {
             web = new WebView(this);
+            web.setWebViewClient(new SafeWeb());   // links never leave for another app (ADR 0109)
         } catch (Throwable t) {
             // No WebView on this TV (it's switched off or missing): nothing to play the games in.
             Toast.makeText(this, Ui.tr("Os jogos precisam do Android System WebView.", "The games need Android System WebView.",

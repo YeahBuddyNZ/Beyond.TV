@@ -257,6 +257,10 @@ case "$(printf '%s' "$brand" | tr '[:upper:]' '[:lower:]')" in
   *tcl*) adb_ -s "$T" shell "appops set $PKG AUTO_START allow || appops set $PKG APP_AUTO_START allow" >/dev/null 2>&1 || true ;;
 esac
 
+# The kids' lock and the settings lock see which app is in front: allowed now, from this computer, since some TVs
+# (newer Sonys) shut the TV's own debugging again after a restart and the app can't allow it itself (ADR 0109).
+adb_ -s "$T" shell "appops set $PKG GET_USAGE_STATS allow; appops set $PKG SYSTEM_ALERT_WINDOW allow" >/dev/null 2>&1 || true
+
 adb_ -s "$T" shell am start -n "$PKG/.SettingsActivity" >/dev/null 2>&1 || true
 adb_ disconnect "$T" >/dev/null 2>&1 || true
 

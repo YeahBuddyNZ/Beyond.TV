@@ -9,7 +9,6 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.regex.Pattern;
 
 /**
  * Who's watching: the people on this TV, the same idea as the LG and Samsung app's profiles (web/profiles.js).
@@ -26,11 +25,6 @@ final class People {
     static final String FAMILY = "together";
     /** Beyond's people colours (the same as Beyond Family's member swatches and the web app's). */
     static final int[] COLOURS = {0xFF2F7D6D, 0xFFD85A30, 0xFF378ADD, 0xFFE8A33D, 0xFF7A4FD0, 0xFFD6589A, 0xFF2A9DA8, 0xFF55534B};
-    /** Apps a kids' profile keeps on its shelf, by package. */
-    private static final Pattern KID_APPS = Pattern.compile("youtube\\.tvkids|disney|netflix|plex|abc.*kids|tvnz|nick|cartoon|pbskids|kidoodle|sesame",
-            Pattern.CASE_INSENSITIVE);
-    /** What a teen gets on top of the kids' apps: YouTube itself (13 is its own minimum age) and music. */
-    private static final Pattern TEEN_APPS = Pattern.compile("youtube|spotify|music|tidal|soundcloud", Pattern.CASE_INSENSITIVE);
 
     static final class Person {
         String id, name;
@@ -352,8 +346,9 @@ final class People {
 
     // MARK: - The kids' shelf
 
-    static boolean kidApp(String pkg) { return pkg != null && KID_APPS.matcher(pkg).find(); }
+    /** The kids' apps, by package (the rules are in Lock, so tests/LockTest.java checks them). */
+    static boolean kidApp(String pkg) { return Lock.kidApp(pkg); }
 
     /** A teen's shelf: the kids' apps plus YouTube and music. */
-    static boolean teenApp(String pkg) { return kidApp(pkg) || pkg != null && TEEN_APPS.matcher(pkg).find(); }
+    static boolean teenApp(String pkg) { return Lock.teenApp(pkg); }
 }

@@ -837,6 +837,11 @@ public class LiveTvActivity extends Activity {
 
     private void openApp(String pkg, String label) {
         if (JobsActivity.first(this) || ScreenTimeService.blocked(this)) return;
+        if (!People.mayOpen(this, pkg)) {   // a kid: only the apps on their own home screen (ADR 0109)
+            Toast.makeText(this, Ui.tr("Peça a um adulto para liberar este app.", "Ask a grown-up to turn this app on for you.",
+                    "Pide a un adulto que active esta app."), Toast.LENGTH_LONG).show();
+            return;
+        }
         Intent i = HomeApps.launchIntent(getPackageManager(), pkg);
         try {
             if (i != null) {
@@ -951,7 +956,7 @@ public class LiveTvActivity extends Activity {
 
     /** Plays a live channel in the TV's YouTube app, when that is on (Choose channels) and the TV has it. */
     private boolean inYouTube(String video) {
-        if (!youTubeApp(this)) return false;
+        if (!youTubeApp(this) || !People.mayOpen(this, YOUTUBE)) return false;   // a kid: never the whole YouTube app (ADR 0109)
         try {
             if (getPackageManager().getLaunchIntentForPackage(YOUTUBE) == null
                     && getPackageManager().getLeanbackLaunchIntentForPackage(YOUTUBE) == null) return false;
@@ -986,6 +991,7 @@ public class LiveTvActivity extends Activity {
         if (banner != null) return web != null;
         try {
             web = new WebView(this);
+            web.setWebViewClient(new SafeWeb());   // links never leave for another app (ADR 0109)
             web.setBackgroundColor(Color.BLACK);
             WebSettings ws = web.getSettings();
             ws.setJavaScriptEnabled(true);
@@ -1089,6 +1095,13 @@ public class LiveTvActivity extends Activity {
                 return;
             }
             if (!here) {
+                // No web player on this TV. A kid without YouTube never goes to the YouTube app or a browser from here:
+                // from there they could watch anything (ADR 0109).
+                if (!People.mayOpen(this, YOUTUBE)) {
+                    Toast.makeText(this, Ui.tr("Este canal precisa do app do YouTube. Peça a um adulto.", "This channel needs the YouTube app. Ask a grown-up.",
+                            "Este canal necesita la app de YouTube. Pide a un adulto."), Toast.LENGTH_LONG).show();
+                    return;
+                }
                 away = true;
                 playing = null;
                 try {

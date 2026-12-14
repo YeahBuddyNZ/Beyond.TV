@@ -35,6 +35,13 @@ final class RemoteKeys {
         Intent intent = launchIntent(c.getPackageManager(), pkg);
         // Not on this TV: the key goes on to the TV, as if we weren't here, rather than doing nothing.
         if (intent == null) return false;
+        // A kid's profile: the button opens only an app on their home screen, and is used up either way, so the TV
+        // doesn't open it instead (ADR 0109).
+        if (!People.mayOpen(c, pkg)) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) android.widget.Toast.makeText(c, Ui.tr("Peça a um adulto para liberar este app.",
+                    "Ask a grown-up to turn this app on for you.", "Pide a un adulto que active esta app."), android.widget.Toast.LENGTH_LONG).show();
+            return true;
+        }
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
             AppLog.here("remote key " + e.getKeyCode() + " -> " + pkg);
             try {

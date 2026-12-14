@@ -7,6 +7,9 @@ final class German {
     static String text(String english) {
         switch (english) {
             // What a kid can use and bedtime (ADR 0095)
+            case "This channel needs the YouTube app. Ask a grown-up.": return "Dieser Sender braucht die YouTube-App. Frag einen Erwachsenen.";
+            case "That song won't play here. Ask a grown-up.": return "Dieses Lied läuft hier nicht. Frag einen Erwachsenen.";
+            case "The kids' lock can't see other apps on this TV yet, so the remote's YouTube button and voice search still open anything. Ask Beyond to finish setting it up.": return "Die Kindersperre sieht auf diesem Fernseher noch keine anderen Apps: Die YouTube-Taste der Fernbedienung und die Sprachsuche öffnen noch alles. Bitte Beyond, die Einrichtung abzuschließen.";
             case "Ask a grown-up to turn this app on for you.": return "Bitte einen Erwachsenen, diese App für dich freizuschalten.";
             case "Apps, Live TV and bedtime": return "Apps, Live-TV und Schlafenszeit";
             case "Only a grown-up can change this. It stays on this TV.": return "Nur Erwachsene können das ändern. Es bleibt auf diesem Fernseher.";

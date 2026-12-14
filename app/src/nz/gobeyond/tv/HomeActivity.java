@@ -115,7 +115,9 @@ public class HomeActivity extends Activity implements Family.Screen {
                     || System.currentTimeMillis() - People.chosenAt(this) > ASK_AGAIN_AFTER)) {
                 People.asked(this);
                 WhoActivity.open(this, null);
+                return;
             }
+            lockBlindNotice();
         }
     }
 
@@ -126,6 +128,7 @@ public class HomeActivity extends Activity implements Family.Screen {
         // Settings for grown-ups (ADR 0098): keeps watch for the remote's Settings button and the TV's other ways out.
         SettingsGuard.start(this);
         handler.removeCallbacks(quiet);
+        notices.removeCallbacksAndMessages(null);
         if (Family.screen == this) Family.screen = null;
         Family.onChange = null;
         hideMessage();
@@ -201,6 +204,31 @@ public class HomeActivity extends Activity implements Family.Screen {
         return true;
     }
 
+    // MARK: - The kids' lock can't see other apps (ADR 0109)
+
+    /**
+     * Kids on this TV, and the guard can't see which app is in front (the TV's own ADB never allowed it): the kids'
+     * lock only covers Beyond TV's own screens, so the remote's YouTube button or a voice ask open anything. A grown-up
+     * hears so once a day, plainly, rather than finding out from a photo.
+     */
+    private void lockBlindNotice() {
+        if (People.kid(this) || !HomeMode.beyondMode(this) || SettingsGuard.canWatch(this)) return;
+        boolean kids = false;
+        for (People.Person p : People.list(this)) kids |= p.kid;
+        if (!kids) return;
+        android.content.SharedPreferences sp = getSharedPreferences("people", MODE_PRIVATE);
+        long now = System.currentTimeMillis();
+        if (now - sp.getLong("blindToldAt", 0) < 24 * 60 * 60_000L) return;
+        sp.edit().putLong("blindToldAt", now).apply();
+        AppLog.w("kids lock: told a grown-up it can't see other apps");
+        notices.postDelayed(() -> say(Ui.tr("O bloqueio das crianças ainda não vê outros apps nesta TV: o botão do YouTube e a voz ainda abrem tudo. Peça à Beyond para terminar a configuração.",
+                "The kids' lock can't see other apps on this TV yet, so the remote's YouTube button and voice search still open anything. Ask Beyond to finish setting it up.",
+                "El bloqueo de los niños aún no ve otras apps en esta TV: el botón de YouTube y la voz todavía abren todo. Pide a Beyond que termine la configuración."),
+                0xFFE8A33D, "!", "Beyond™ TV"), 3_000);
+    }
+
+    private final Handler notices = new Handler(Looper.getMainLooper());
+
     // MARK: - A message from Beyond Family
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -245,12 +273,14 @@ public class HomeActivity extends Activity implements Family.Screen {
         card.setTranslationY(-40 * k);
         card.animate().alpha(1f).translationY(0).setDuration(320).start();
         message = card;
-        handler.postDelayed(this::hideMessage, 15_000);
+        handler.postDelayed(hide, 15_000);
         return true;
     }
 
+    private final Runnable hide = this::hideMessage;
+
     private void hideMessage() {
-        handler.removeCallbacksAndMessages(null);
+        handler.removeCallbacks(hide);   // only its own timer: the screensaver's keeps going
         final View card = message;
         message = null;
         if (card == null) return;

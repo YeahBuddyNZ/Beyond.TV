@@ -275,6 +275,12 @@ var Karaoke = (function () {
   function outside(c) {
     night = null;
     var query = c.query || c.title + ' karaoke';
+    // A kid without YouTube on their home screen never goes to the YouTube app from karaoke: from its search they could
+    // watch anything (ADR 0109). Same as KaraokeActivity.play: change one, change both.
+    if (window.Profiles && !Profiles.mayOpen({id: TV.webos ? LG_YOUTUBE : SAMSUNG_YOUTUBE, title: 'YouTube'})) {
+      UI.toast(tr('Essa música não toca aqui. Peça a um adulto.', "That song won't play here. Ask a grown-up.", 'Esa canción no suena aquí. Pide a un adulto.'));
+      return;
+    }
     if (TV.webos) {
       TV.launch(LG_YOUTUBE, null, function (ok) {
         UI.toast(ok ? tr('Procure no YouTube: ', 'Search YouTube for: ', 'Busca en YouTube: ') + query

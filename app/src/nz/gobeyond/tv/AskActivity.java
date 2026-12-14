@@ -67,6 +67,7 @@ public class AskActivity extends Activity {
         read(getIntent());
         try {
             web = new WebView(this);
+            web.setWebViewClient(new SafeWeb());   // links never leave for another app (ADR 0109)
         } catch (Throwable t) {
             // No WebView on this TV (it's switched off or missing).
             Toast.makeText(this, Ui.tr("Isso precisa do Android System WebView.", "This needs Android System WebView.",
@@ -189,6 +190,7 @@ public class AskActivity extends Activity {
             List<String[]> all = HomeApps.shelfCandidates(AskActivity.this);
             for (String[] app : all) if (app[1] != null && app[1].trim().toLowerCase(Locale.ROOT).equals(want)) { pkg = app[0]; break; }
             if (pkg == null) pkg = HomeApps.packageFor(AskActivity.this, want);
+            if (pkg != null && !People.mayOpen(AskActivity.this, pkg)) return false;   // a kid: only their own apps (ADR 0109)
             final Intent intent = pkg == null ? null : HomeApps.launchIntent(getPackageManager(), pkg);
             if (intent == null) return false;
             runOnUiThread(() -> {
