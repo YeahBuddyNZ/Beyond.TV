@@ -917,22 +917,14 @@ var Lights = (function () {
 
   var more = {};
   function resetMore() {
-    more = {blades: 0, flow: 0, charge: 0, toast: 0, beams: 0, fish: null, sharkX: 380, sharkY: 600, bite: 0, chomp: 0, sleigh: -300,
-      gifts: [], flakes: null, spin: 0, lids: null, pop: 0, hen: null};
+    more = {flow: 0, charge: 0, toast: 0, beams: 0, fish: null, sharkX: 380, sharkY: 600, bite: 0, chomp: 0, sleigh: -300,
+      gifts: [], flakes: null, spin: 0, lids: null, pop: 0, hen: null,
+      ribs: null, ribY: null, ribT: null, now: null, rot: null, kick: null, acc: 0, phase: 0, cam: 0, gusts: []};
   }
   var FISH = [-46, 0, -10, -26, 30, -16, 46, 0, 30, 16, -10, 26];
   var SHARK_BELLY = [-120, 30, 60, 40, 200, 25, 150, 10, -60, 14];
   var SHARK_JAW = [40, 18, 230, 22, 190, 52, 60, 46];
   var REINDEER = [-60, 0, -40, -30, 20, -34, 40, -60, 60, -62, 66, -40, 50, -30, 50, 0, 40, 30, 30, 0, -30, 0, -40, 30];
-
-  /** A wind turbine: tower, hub and three rainbow blades turned to a, a glow behind the hub with the sound. */
-  function turbine(x, y, tall, a, glow) {
-    shape([-12, 0, 12, 0, 5, -tall, -5, -tall], x, y, 1, '#C9D2EA');
-    var hx = x, hy = y - tall, len = tall * 0.62;
-    if (!light && glow > 0.02) { c2.globalAlpha = glow * 0.35; disc(hx, hy, len * 0.5, LILAC); c2.globalAlpha = 1; }
-    for (var i = 0; i < 3; i++) shape([0, -8, len * 0.25, -16, len, -4, len, 4, 0, 8], hx, hy, 1, RAINBOW[(i * 2) % 7], a + i * Math.PI * 2 / 3, 0, 0);
-    disc(hx, hy, 14, PAPER);
-  }
 
   /** A little house: walls, roof, a door and two windows lit as bright as lit (0 to 1). */
   function house(x, y, w, col, lit, roof) {
@@ -942,6 +934,227 @@ var Lights = (function () {
     c2.globalAlpha = 0.25 + lit * 0.75; c2.fillStyle = FLAME;
     c2.fillRect(x - w * 0.38, y - w * 0.56, w * 0.18, w * 0.16); c2.fillRect(x + w * 0.2, y - w * 0.56, w * 0.18, w * 0.16);
     c2.globalAlpha = 1;
+  }
+
+  // MARK: - Wind turbines in 3D, where the wind is the music (ADR 0107)
+
+  // Five ribbons of wind, each one part of the sound: the low notes sweep along near the ground, the high ones up in the
+  // sky. Each is [height at the left, height at the right, how near it is (0 far to 1 near), how tall its waves stand,
+  // the hill it passes in front of], with the pitches it hears (WIND_HZ, from one to the next).
+  var WIND_HZ = [30, 120, 400, 1200, 4000, 10000];
+  var WIND_RIB = [[930, 860, 1, 110, 3], [760, 650, 0.78, 90, 2], [600, 500, 0.58, 72, 1], [460, 360, 0.4, 56, 0], [320, 250, 0.26, 42, 0]];
+  var WIND_COL = [LILAC, '#4CC9F0', '#3DDC97', '#FFB020', '#FF7AD9'];
+  var WIND_N = 72;
+  // Four hills, far to near: [ground line, how high they rise, how wide the bumps are, where they start, colour, how far they slide].
+  var WIND_HILL = [[690, 120, 0.0041, 0.6, '#4A39A6', 0.12], [790, 110, 0.0033, 2.1, '#35287F', 0.35], [900, 90, 0.0029, 4.0, '#251B5E', 0.6], [1010, 70, 0.0024, 1.2, '#171040', 1]];
+  // The turbines: [x, which hill, how tall, how far the rotor is turned to us].
+  var WIND_TURB = [[700, 0, 150, 0.55], [1010, 0, 175, 0.45], [1260, 0, 150, 0.6], [1500, 0, 165, 0.5], [560, 1, 270, 0.5], [1150, 1, 250, 0.42],
+    [880, 2, 390, 0.48], [330, 3, 570, 0.5]];
+  // The sky, top to the hills, in bands (worked out once, so nothing is made while drawing).
+  var WIND_SKY = (function () {
+    var out = [], a = [16, 11, 44], b = [70, 48, 158];
+    for (var i = 0; i < 24; i++) {
+      var t = Math.pow(i / 23, 1.6);
+      out.push('rgb(' + Math.round(a[0] + (b[0] - a[0]) * t) + ',' + Math.round(a[1] + (b[1] - a[1]) * t) + ',' + Math.round(a[2] + (b[2] - a[2]) * t) + ')');
+    }
+    return out;
+  })();
+  var WIND_STARS = (function () {
+    var out = [], s = 7;
+    for (var i = 0; i < 70; i++) { s = (s * 9301 + 49297) % 233280; var x = s / 233280 * W; s = (s * 9301 + 49297) % 233280; out.push(x, s / 233280 * 520, 1 + (i % 3)); }
+    return out;
+  })();
+
+  /** Where hill r's top is at x, before it slides. */
+  function hillY(r, x) {
+    var h = WIND_HILL[r];
+    return h[0] - h[1] * (0.55 + 0.45 * Math.sin(x * h[2] + h[3])) - h[1] * 0.25 * Math.sin(x * h[2] * 2.7 + h[3] * 1.7);
+  }
+
+  /** Hill r, slid sideways by dx, with the moon catching its top edge. */
+  function windHill(r, dx) {
+    var step = light ? 64 : 32, x;
+    c2.beginPath(); c2.moveTo(-80, H);
+    for (x = -80; x <= W + 80; x += step) c2.lineTo(x, hillY(r, x - dx));
+    c2.lineTo(W + 80, H); c2.closePath();
+    c2.fillStyle = WIND_HILL[r][4]; c2.fill();
+    c2.strokeStyle = LILAC; c2.lineWidth = 3; c2.globalAlpha = 0.35 - r * 0.06;
+    c2.beginPath();
+    for (x = -80; x <= W + 80; x += step) { if (x === -80) c2.moveTo(x, hillY(r, x - dx)); else c2.lineTo(x, hillY(r, x - dx)); }
+    c2.stroke();
+    c2.globalAlpha = 1;
+  }
+
+  /**
+   * A wind turbine in 3D at (x, gy), tall high: a round tower lit from the moon's side, the nacelle as a box, and three
+   * blades turned to a on a rotor turned yaw towards us, each blade lit and shaded as it twists round. speed (0 up)
+   * blurs the rotor into a disc of light, glow lights the hub.
+   */
+  function turbine3d(x, gy, tall, a, yaw, speed, glow, col) {
+    var bw = tall * 0.04, tw = tall * 0.018, ty = gy - tall, i;
+    // Its shadow on the hill, away from the moon.
+    c2.globalAlpha = 0.3; c2.fillStyle = '#0A0720';
+    c2.beginPath(); c2.ellipse(x + tall * 0.22, gy + 2, tall * 0.26, tall * 0.025, 0, 0, Math.PI * 2); c2.fill();
+    c2.globalAlpha = 1;
+    shape([-bw, 0, 0, 0, 0, -tall, -tw, -tall], x, gy, 1, '#E4E6F6');
+    shape([0, 0, bw, 0, tw, -tall, 0, -tall], x, gy, 1, '#8A86BE');
+    // The nacelle: a box pointing into the wind (to the left), its top lit.
+    var nl = tall * 0.15, nh = tall * 0.045, lift = nh * 0.6;
+    shape([-nl * 0.45, -nh / 2, nl * 0.55, -nh / 2, nl * 0.55, nh / 2, -nl * 0.45, nh / 2], x, ty, 1, '#B9B6E0');
+    shape([-nl * 0.45, -nh / 2, -nl * 0.3, -nh / 2 - lift, nl * 0.7, -nh / 2 - lift, nl * 0.55, -nh / 2], x, ty, 1, '#F2F1FB');
+    shape([nl * 0.55, -nh / 2, nl * 0.7, -nh / 2 - lift, nl * 0.7, nh / 2 - lift, nl * 0.55, nh / 2], x, ty, 1, '#6E6AA6');
+    var hx = x - nl * 0.5, hy = ty - lift * 0.3, len = tall * 0.6, cy = Math.cos(yaw);
+    if (!light && glow > 0.02) { c2.globalAlpha = glow * 0.18; disc(hx, hy, len * 0.4, col); }
+    // Spinning fast, the blades blur into a disc of light, seen on the slant like the rotor.
+    if (!light && speed > 0.04) {
+      c2.globalAlpha = Math.min(0.22, speed * 0.6); c2.fillStyle = col;
+      c2.beginPath(); c2.ellipse(hx, hy, len * cy, len, 0, 0, Math.PI * 2); c2.fill();
+    }
+    c2.globalAlpha = 1;
+    for (i = 0; i < 3; i++) {
+      var t = a + i * Math.PI * 2 / 3, dx = Math.cos(t) * cy, dy = Math.sin(t), px = -Math.sin(t) * cy, py = Math.cos(t);
+      var w0 = len * 0.05, w1 = len * 0.085, w2 = len * 0.022;
+      var r0x = hx + dx * len * 0.05, r0y = hy + dy * len * 0.05, r1x = hx + dx * len * 0.24, r1y = hy + dy * len * 0.24, r2x = hx + dx * len, r2y = hy + dy * len;
+      // Two halves of the blade: the lit edge and the shaded one, swapping a little as it goes round.
+      c2.beginPath(); c2.moveTo(r0x, r0y); c2.lineTo(r0x + px * w0, r0y + py * w0); c2.lineTo(r1x + px * w1, r1y + py * w1); c2.lineTo(r2x + px * w2, r2y + py * w2); c2.lineTo(r2x, r2y); c2.lineTo(r1x, r1y); c2.closePath();
+      c2.fillStyle = '#F4F3FC'; c2.fill();
+      c2.beginPath(); c2.moveTo(r0x, r0y); c2.lineTo(r0x - px * w0 * 0.7, r0y - py * w0 * 0.7); c2.lineTo(r1x - px * w1 * 0.6, r1y - py * w1 * 0.6); c2.lineTo(r2x - px * w2 * 0.6, r2y - py * w2 * 0.6); c2.lineTo(r2x, r2y); c2.lineTo(r1x, r1y); c2.closePath();
+      c2.fillStyle = '#A9A4D6'; c2.fill();
+      c2.globalAlpha = 0.18 + 0.3 * (0.5 + 0.5 * dy); c2.fillStyle = '#2C2458'; c2.fill();
+      c2.globalAlpha = 1;
+      // A coloured tip, like the safety paint on real ones.
+      var k = 0.82, tx = hx + dx * len * k, tyy = hy + dy * len * k, wk = w1 + (w2 - w1) * (k - 0.24) / 0.76;
+      c2.beginPath(); c2.moveTo(tx + px * wk, tyy + py * wk); c2.lineTo(r2x + px * w2, r2y + py * w2); c2.lineTo(r2x - px * w2 * 0.6, r2y - py * w2 * 0.6); c2.lineTo(tx - px * wk * 0.6, tyy - py * wk * 0.6); c2.closePath();
+      c2.fillStyle = col; c2.fill();
+    }
+    disc(hx, hy, tall * 0.032, '#DCD8F4');
+    disc(hx - tall * 0.009, hy - tall * 0.01, tall * 0.014, '#FFFFFF');
+  }
+
+  /** A house in 3D: the front, the side going back into the dark, and the roof, its windows lit as bright as lit. */
+  function house3d(x, y, w, col, lit) {
+    var h = w * 0.7, d = w * 0.35;
+    c2.fillStyle = col; c2.fillRect(x - w / 2, y - h, w, h);
+    shape([0, 0, d, -d * 0.45, d, -h - d * 0.45, 0, -h], x + w / 2, y, 1, col);
+    shape([0, 0, d, -d * 0.45, d, -h - d * 0.45, 0, -h], x + w / 2, y, 1, 'rgba(20,12,60,0.45)');
+    shape([-w * 0.6, 0, 0, -w * 0.5, w * 0.6, 0], x, y - h, 1, VIOLET);
+    shape([0, -w * 0.5, d, -w * 0.5 - d * 0.45, w * 0.6 + d, -d * 0.45, w * 0.6, 0], x, y - h, 1, '#4B2BA0');
+    c2.fillStyle = '#1B1340'; c2.fillRect(x - w * 0.1, y - w * 0.32, w * 0.2, w * 0.32);
+    c2.globalAlpha = 0.25 + lit * 0.75; c2.fillStyle = FLAME;
+    c2.fillRect(x - w * 0.38, y - w * 0.56, w * 0.18, w * 0.16); c2.fillRect(x + w * 0.2, y - w * 0.56, w * 0.18, w * 0.16);
+    c2.globalAlpha = 1;
+  }
+
+  /** The wind's state, made once: each ribbon's waves as they travel, its heights this frame, and each turbine's turn. */
+  function windState() {
+    if (more.ribs) return;
+    more.ribs = []; more.ribY = []; more.ribT = [];
+    for (var r = 0; r < WIND_RIB.length; r++) { more.ribs.push(new Float32Array(WIND_N + 1)); more.ribY.push(new Float32Array(WIND_N + 1)); more.ribT.push(new Float32Array(WIND_N + 1)); }
+    more.now = new Float32Array(WIND_RIB.length);
+    more.rot = new Float32Array(WIND_TURB.length); more.kick = new Float32Array(WIND_TURB.length);
+    for (var i = 0; i < WIND_TURB.length; i++) more.rot[i] = i * 0.9;
+  }
+
+  /** Hears the music as wind: each ribbon takes its part of the sound, and its waves travel across with the music. */
+  function windHear(f) {
+    var b = f.b, k = f.len / f.nyq, r, i, rib;
+    for (r = 0; r < WIND_RIB.length; r++) more.now[r] = Math.min(1, span(f.lv, WIND_HZ[r] * k, Math.min(f.len, WIND_HZ[r + 1] * k)) * 1.7);
+    // The waves move along as fast as the music is loud, so a quiet room leaves them where they are.
+    more.acc += b.level * 2.2;
+    while (more.acc >= 1) {
+      more.acc -= 1;
+      for (r = 0; r < WIND_RIB.length; r++) { rib = more.ribs[r]; for (i = WIND_N; i > 0; i--) rib[i] = rib[i - 1]; }
+    }
+    var fade = b.level > 0.02 ? 0.997 : 0.93;
+    for (r = 0; r < WIND_RIB.length; r++) {
+      rib = more.ribs[r];
+      rib[0] = Math.max(rib[0] * 0.6, more.now[r]);
+      for (i = 0; i <= WIND_N; i++) { rib[i] *= fade; if (rib[i] < 0.01) rib[i] = 0; }
+    }
+    more.phase += b.level * 0.22;
+    more.cam += b.level * 0.012;
+    more.flow += b.level * 0.006;
+    // A beat is a gust: a swell of wind that rolls across from the left and gives each turbine a push as it passes.
+    if (f.hit && more.gusts.length < 6) more.gusts.push({x: -250, s: 0.6 + b.bass * 0.6});
+    for (i = more.gusts.length - 1; i >= 0; i--) {
+      var g = more.gusts[i], was = g.x;
+      g.x += 30 + b.level * 30;
+      for (var t = 0; t < WIND_TURB.length; t++) if (was < WIND_TURB[t][0] && g.x >= WIND_TURB[t][0]) more.kick[t] += 0.12 * g.s;
+      if (g.x > W + 300) more.gusts.splice(i, 1);
+    }
+  }
+
+  /** How much the gusts lift the wind at x. */
+  function gustAt(x) {
+    var s = 0;
+    for (var i = 0; i < more.gusts.length; i++) { var d = (x - more.gusts[i].x) / 170; if (d > -4 && d < 4) s += more.gusts[i].s * Math.exp(-d * d); }
+    return s;
+  }
+
+  /** Ribbon r of wind, slid sideways by dx: a band of light shaped by its part of the sound and the sound's own wave. */
+  function windRibbon(r, f, dx) {
+    var R = WIND_RIB[r], rib = more.ribs[r], ys = more.ribY[r], th = more.ribT[r], z = R[2], now = more.now[r], wv = f.wave, wn = wv.length, i;
+    var step = light ? 2 : 1, col = WIND_COL[r];
+    for (i = 0; i <= WIND_N; i++) {
+      var u = i / WIND_N, x = -60 + u * (W + 120) + dx, a = rib[i], g = gustAt(x);
+      var s = wn ? (wv[Math.min(wn - 1, Math.floor(u * (wn - 1)))] - 128) / 128 * now : 0;
+      ys[i] = R[0] + (R[1] - R[0]) * u + Math.sin(u * 13 - more.phase * (1 + r * 0.35) + r) * (a + g * 0.5) * R[3] + s * R[3] * 0.45 - g * R[3] * 0.35;
+      th[i] = (2 + (a + g * 0.6) * 26) * (0.35 + z * 0.65);
+    }
+    var x0 = -60 + dx, sx = (W + 120) / WIND_N;
+    if (!light) {
+      c2.globalAlpha = 0.1 + Math.min(0.25, now * 0.3); c2.strokeStyle = col; c2.lineWidth = 10 + now * 60 * z; c2.lineCap = 'round';
+      c2.beginPath(); c2.moveTo(x0, ys[0]); for (i = step; i <= WIND_N; i += step) c2.lineTo(x0 + i * sx, ys[i]); c2.stroke();
+    }
+    c2.globalAlpha = 0.45 + Math.min(0.5, now * 0.8);
+    c2.beginPath(); c2.moveTo(x0, ys[0] - th[0] / 2);
+    for (i = step; i <= WIND_N; i += step) c2.lineTo(x0 + i * sx, ys[i] - th[i] / 2);
+    for (i = WIND_N; i >= 0; i -= step) c2.lineTo(x0 + i * sx, ys[i] + th[i] / 2);
+    c2.closePath(); c2.fillStyle = col; c2.fill();
+    c2.globalAlpha = 0.5 + Math.min(0.5, now); c2.strokeStyle = PAPER; c2.lineWidth = 1.5 + z * 1.5;
+    c2.beginPath(); c2.moveTo(x0, ys[0]); for (i = step; i <= WIND_N; i += step) c2.lineTo(x0 + i * sx, ys[i]); c2.stroke();
+    // Bits of air riding the wind, as quick as the music.
+    var n = light ? 4 : 9;
+    for (i = 0; i < n; i++) {
+      var p = (more.flow * (1 + r * 0.4) + i / n + r * 0.13) % 1, j = Math.min(WIND_N, Math.floor(p * WIND_N));
+      c2.globalAlpha = 0.25 + Math.min(0.7, now * 1.2);
+      disc(x0 + p * (W + 120), ys[j], (3 + now * 6) * (0.5 + z * 0.5), PAPER);
+    }
+    c2.globalAlpha = 1; c2.lineCap = 'butt';
+  }
+
+  /** The whole scene: sky, four hills far to near with the turbines on them, the wind between, the town and its battery. */
+  function windScene(f) {
+    windState();
+    windHear(f);
+    var b = f.b, i, r, t, sway = Math.sin(more.cam) * 70;
+    // The sky, the stars twinkling with the high notes, and the moon.
+    var bandH = 700 / WIND_SKY.length;
+    for (i = 0; i < WIND_SKY.length; i++) { c2.fillStyle = WIND_SKY[i]; c2.fillRect(0, i * bandH, W, bandH + 1); }
+    c2.fillStyle = WIND_SKY[WIND_SKY.length - 1]; c2.fillRect(0, 700, W, H - 700);
+    var ns = light ? WIND_STARS.length / 2 : WIND_STARS.length;
+    for (i = 0; i < ns; i += 3) { c2.globalAlpha = 0.3 + Math.min(0.7, more.now[4] * (0.5 + (i % 7) / 7)); disc(WIND_STARS[i] - sway * 0.05, WIND_STARS[i + 1], WIND_STARS[i + 2], PAPER); }
+    if (!light) { c2.globalAlpha = 0.08; disc(250 - sway * 0.05, 170, 170, '#E9E4FF'); c2.globalAlpha = 0.14; disc(250 - sway * 0.05, 170, 100, '#E9E4FF'); }
+    c2.globalAlpha = 1; disc(250 - sway * 0.05, 170, 58, '#FFFFFF');
+    // Far to near: each hill, its turbines and the ribbons of wind in front of it, with mist between, so far things fade.
+    for (r = 0; r < WIND_HILL.length; r++) {
+      var dx = sway * WIND_HILL[r][5];
+      windHill(r, dx);
+      for (t = 0; t < WIND_TURB.length; t++) {
+        var T = WIND_TURB[t];
+        if (T[1] !== r) continue;
+        var spin = b.level * 0.15 + more.kick[t];
+        more.rot[t] += spin;
+        more.kick[t] *= 0.92; if (more.kick[t] < 0.002) more.kick[t] = 0;
+        turbine3d(T[0] + dx, hillY(r, T[0]) + 6, T[2], more.rot[t], T[3], spin, b.level, RAINBOW[t % 7]);
+      }
+      if (r === 3) {
+        // The town on the near hill, lit by what the wind has made.
+        for (i = 0; i < 4; i++) { var hx = 1250 + i * 112; house3d(hx + dx, hillY(3, hx) + 8, 82, CREW[i], more.charge); }
+      }
+      for (i = 0; i < WIND_RIB.length; i++) if (WIND_RIB[i][4] === r) windRibbon(i, f, dx * WIND_RIB[i][2]);
+      if (r < 3) { c2.globalAlpha = 0.1; c2.fillStyle = '#3F2E94'; c2.fillRect(0, 0, W, H); c2.globalAlpha = 1; }
+    }
   }
 
   /** A six-armed snowflake at (x, y), radius r, turned to a. */
@@ -1805,34 +2018,20 @@ var Lights = (function () {
       drawBits('sea', false);
       shape([0, 0, 0, -40, 60, -90, 120, -30, 200, -120, 260, -20, 380, -70, 460, 0], 0, H, 4.2, '#050E22');
     }},
-    // ADR 0105: Kyle's picks. Wind turbines turn with the music and fill a town's battery with energy.
+    // ADR 0105: Kyle's picks. Wind turbines turn with the music and fill a town's battery with energy. ADR 0107 made it
+    // 3D (hills far to near that slide past each other, turbines lit and shaded) and made the music the wind itself.
     {id: 'turbine', icon: '🌬️', name: function () { return say('Turbinas eólicas', 'Wind turbines', 'Aerogeneradores'); }, draw: function (f) {
-      clear(1);
       var b = f.b, i;
-      more.blades += b.level * 0.16 + (f.hit ? 0.12 : 0);
-      more.flow += b.level * 9;
+      windScene(f);
       more.charge = Math.min(1, more.charge + b.level * 0.004);
       // The battery runs the houses, so it slowly empties when the music stops; snapped to empty, then still.
       more.charge *= 0.997;
       if (more.charge < 0.002) more.charge = 0;
-      shape([0, 0, 0, -120, 300, -200, 640, -150, 980, -230, 1360, -160, 1700, -220, 1920, -170, 1920, 0], 0, H, 1, '#1E3A4A');
-      shape([0, 0, 0, -60, 420, -110, 860, -70, 1300, -120, 1920, -60, 1920, 0], 0, H, 1, '#163044');
-      var spots = [[260, 900, 560], [620, 870, 440], [950, 910, 340]];
-      // The power line: little sparks of energy race along it from the turbines to the town as you play.
-      c2.strokeStyle = '#5B6B8F'; c2.lineWidth = 4;
-      c2.beginPath(); c2.moveTo(260, 760); c2.lineTo(620, 750); c2.lineTo(950, 770); c2.lineTo(1260, 740); c2.lineTo(1560, 760); c2.stroke();
-      for (i = 0; i < 14; i++) {
-        var pos = ((more.flow + i * 95) % 1300) / 1300, px = 260 + pos * 1300, py = 755 + Math.sin(pos * 9) * 8;
-        if (!light) { c2.globalAlpha = 0.25 * Math.min(1, b.level * 3 + more.charge); disc(px, py, 18, RAINBOW[i % 7]); }
-        c2.globalAlpha = 0.3 + Math.min(0.7, b.level * 2);
-        disc(px, py, 7, RAINBOW[i % 7]);
-      }
-      c2.globalAlpha = 1;
-      for (i = 0; i < spots.length; i++) turbine(spots[i][0], spots[i][1], spots[i][2], more.blades * (1 + i * 0.15) + i, b.level);
-      for (i = 0; i < 5; i++) house(1220 + i * 110, 930 - (i % 2) * 20, 90, CREW[i], more.charge, '#2C2458');
-      // The battery: fills with the music, rainbow when it is full.
-      var bx = 1700, by = 300, bh = 420, fill = more.charge;
-      c2.fillStyle = '#1B1340'; c2.fillRect(bx, by, 140, bh); c2.fillRect(bx + 45, by - 24, 50, 24);
+      // The battery: fills with the music, rainbow when it is full, drawn as a block with a side going back.
+      var bx = 1700, by = 250, bh = 420, fill = more.charge;
+      shape([0, 0, 26, -14, 26, bh - 14, 0, bh], bx + 140, by, 1, '#120C30');
+      shape([0, 0, 26, -14, 166, -14, 140, 0], bx, by, 1, '#2A2066');
+      c2.fillStyle = '#1B1340'; c2.fillRect(bx, by, 140, bh); c2.fillRect(bx + 45, by - 34, 50, 24);
       for (i = 0; i < 10; i++) {
         var on = fill * 10 > i;
         c2.globalAlpha = on ? 1 : 0.15;
