@@ -2,6 +2,15 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "kids-stay-in",
+      "date": "2026-12-15",
+      "en": ["Kids stay in their apps", "Live TV, karaoke and Ask never send a kid off to YouTube or a browser"],
+      "pt": ["Crianças ficam nos seus apps", "TV ao vivo, karaokê e Pergunte nunca levam uma criança ao YouTube ou a um navegador"],
+      "es": ["Los niños se quedan en sus apps", "TV en vivo, karaoke y Pregunta nunca llevan a un niño a YouTube ni a un navegador"],
+      "de": ["Kinder bleiben in ihren Apps", "Live-TV, Karaoke und Fragen schicken ein Kind nie zu YouTube oder in einen Browser"],
+      "ru": ["Дети остаются в своих приложениях", "Прямой эфир, караоке и Вопрос никогда не уводят ребёнка в YouTube или браузер"]
+    },
+    {
       "id": "wind-is-the-music",
       "date": "2026-12-14",
       "en": ["The wind is the music", "Wind turbines in 3D, blown round by ribbons of sound. In the Light show"],

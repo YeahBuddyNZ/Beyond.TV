@@ -193,6 +193,22 @@ public class SettingsGuard extends Service {
     }
 
     /**
+     * Can the guard see which app is in front, and step in over it? Without both, a kid's lock covers only Beyond TV's
+     * own screens: the remote's YouTube button, a voice ask or a cast open anything (ADR 0109).
+     */
+    static boolean canWatch(Context c) {
+        AppOpsManager ops = c.getSystemService(AppOpsManager.class);
+        boolean usage = ops != null && ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), c.getPackageName()) == AppOpsManager.MODE_ALLOWED;
+        return usage && (Build.VERSION.SDK_INT < 29 || android.provider.Settings.canDrawOverlays(c));
+    }
+
+    /** The two appops the guard needs, for whoever has an ADB shell on the TV (the switch, the installer: ADR 0109). */
+    static void allow(Adb adb, String pkg) throws java.io.IOException {
+        adb.shell("appops set " + pkg + " GET_USAGE_STATS allow");
+        adb.shell("appops set " + pkg + " SYSTEM_ALERT_WINDOW allow");
+    }
+
+    /**
      * Seeing which app is in front needs Android's usage access, and the PIN over another app needs "display over
      * other apps" from 10 up. The TV's own ADB allows both, once, never asking (its key was allowed for the switch).
      */
@@ -210,6 +226,8 @@ public class SettingsGuard extends Service {
                 if (!over) adb.shell("appops set " + app.getPackageName() + " SYSTEM_ALERT_WINDOW allow");
             } catch (Throwable t) {
                 AppLog.w("settings lock: couldn't allow usage access: " + t.getMessage());
+                // Worth knowing about across TVs: the kids' lock is blind here until a computer allows it (ADR 0109).
+                Checkin.error(app, "kids lock", "can't see other apps: " + t.getMessage());
             }
         }, "settings-lock-allow").start();
     }

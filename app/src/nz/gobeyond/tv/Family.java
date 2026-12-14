@@ -1333,6 +1333,11 @@ final class Family {
     /** An app by its Beyond TV id ("netflix", "neon", "tvnz"), the same ids the LG and Samsung app uses. */
     private static void launch(Context c, String id) {
         String pkg = HomeApps.packageFor(c, id);
+        if (pkg != null && !People.mayOpen(c, pkg)) {   // a kid watching: only their own apps, even from a phone (ADR 0109)
+            MAIN.post(() -> Toast.makeText(c, Ui.tr("Peça a um adulto para liberar este app.", "Ask a grown-up to turn this app on for you.",
+                    "Pide a un adulto que active esta app."), Toast.LENGTH_LONG).show());
+            return;
+        }
         Intent intent = pkg == null ? null : HomeApps.launchIntent(c.getPackageManager(), pkg);
         if (intent == null) {
             MAIN.post(() -> Toast.makeText(c, Ui.tr("Esse app não está nesta TV", "That app isn't on this TV"), Toast.LENGTH_SHORT).show());

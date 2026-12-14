@@ -42,6 +42,34 @@ public class LockTest {
         check("nine minutes on: open", !Lock.locked(true, true, now - 9 * 60_000, now));
         check("ten minutes on: locked", Lock.locked(true, false, now - Lock.OPEN_MS, now));
         check("clock went back: locked", Lock.locked(true, false, now + 1, now));
+        // What a kid may open by themselves (ADR 0109): YouTube Kids, never YouTube, never a browser or the Play Store.
+        check("kid: youtube kids", Lock.kidApp("com.google.android.youtube.tvkids"));
+        check("kid: netflix", Lock.kidApp("com.netflix.ninja"));
+        check("kid: disney+", Lock.kidApp("com.disney.disneyplus"));
+        check("kid: tvnz+", Lock.kidApp("nz.co.tvnz.ondemand.play"));
+        check("kid: not youtube", !Lock.kidApp("com.google.android.youtube.tv"));
+        check("kid: not youtube music", !Lock.kidApp("com.google.android.youtube.tvmusic"));
+        for (String browser : new String[] {"com.android.chrome", "org.mozilla.tv.firefox", "com.phlox.tvwebbrowser", "com.opera.browser",
+                "com.cloudmosa.puffinTV", "com.android.vending", "com.google.android.katniss", "com.google.android.videos",
+                "com.sony.dtv.browser", "com.amazon.cloud9", "com.microsoft.emmx", "com.brave.browser", "com.duckduckgo.mobile.android"})
+            check("kid: not " + browser, !Lock.kidApp(browser) && !Lock.teenApp(browser));
+        check("teen: youtube", Lock.teenApp("com.google.android.youtube.tv"));
+        check("teen: youtube kids too", Lock.teenApp("com.google.android.youtube.tvkids"));
+        check("nothing is a kid app", !Lock.kidApp(null) && !Lock.teenApp(null) && !Lock.kidApp(""));
+        // Links in Beyond TV's own pages never leave for another app (ADR 0109).
+        check("web: youtube logo in the player", !Lock.keepIn("https://www.youtube.com/watch?v=abc", true, false));
+        check("web: youtube app link", !Lock.keepIn("vnd.youtube:abc", true, false));
+        check("web: intent link", !Lock.keepIn("intent://www.youtube.com/watch#Intent;package=com.google.android.youtube.tv;end", true, false));
+        check("web: intent link in a frame", !Lock.keepIn("intent://x#Intent;end", false, false));
+        check("web: play store", !Lock.keepIn("market://details?id=com.android.chrome", true, false));
+        check("web: any page", !Lock.keepIn("https://www.google.com/", true, false));
+        check("web: a look-alike host", !Lock.keepIn("https://127.0.0.1.evil.example/", true, false));
+        check("web: nothing", !Lock.keepIn(null, true, false));
+        check("web: the player's own frame", Lock.keepIn("https://www.youtube-nocookie.com/embed/abc", false, false));
+        check("web: a redirect", Lock.keepIn("https://www.youtube.com/embed/abc", true, true));
+        check("web: our games", Lock.keepIn("file:///android_asset/web/table.html#x", true, false));
+        check("web: the music relay", Lock.keepIn("http://127.0.0.1:8123/?tv", true, false));
+        check("web: about blank", Lock.keepIn("about:blank", true, false));
         System.out.println("Lock: " + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
     }

@@ -321,6 +321,13 @@ final class HomeMode {
             s.put("mode", FREE).put("since", System.currentTimeMillis()).put("homeReverted", false)
                     .put("disabled", new JSONArray(sorted(disabled))).put("setupHome", setupHome);
             save(c, s);
+            // The kids' lock and the settings lock see which app is in front (SettingsGuard): allowed now, while the
+            // TV's own ADB is open, since on some TVs it shuts again after a restart (ADR 0109).
+            try {
+                SettingsGuard.allow(adb, c.getPackageName());
+            } catch (IOException e) {
+                AppLog.w("settings lock: couldn't allow usage access: " + e.getMessage());
+            }
             if (RemoteKeys.supported()) {
                 try {
                     remoteService(c, adb, true);

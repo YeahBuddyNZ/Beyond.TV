@@ -212,6 +212,9 @@ Write-Host 'Installed.'
 if ($brandName -match 'tcl') {
     [void](A -s $T shell "appops set $Pkg AUTO_START allow || appops set $Pkg APP_AUTO_START allow")
 }
+# The kids' lock and the settings lock see which app is in front: allowed now, from this computer, since some TVs
+# (newer Sonys) shut the TV's own debugging again after a restart and the app can't allow it itself (ADR 0109).
+[void](A -s $T shell "appops set $Pkg GET_USAGE_STATS allow; appops set $Pkg SYSTEM_ALERT_WINDOW allow")
 [void](A -s $T shell monkey -p $Pkg -c android.intent.category.LEANBACK_LAUNCHER 1)
 [void](A disconnect $T)
 

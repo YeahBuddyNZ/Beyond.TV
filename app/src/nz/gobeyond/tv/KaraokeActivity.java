@@ -335,7 +335,9 @@ public class KaraokeActivity extends Activity {
     private void outside(JSONObject t) {
         String q = text(t, "query");
         if (!play(this, text(t, "videoId"), q.isEmpty() ? text(t, "title") + " karaoke" : q)) {
-            Toast.makeText(this, Ui.tr("Abra o YouTube para cantar", "Open YouTube to sing", "Abre YouTube para cantar"), Toast.LENGTH_LONG).show();
+            if (!People.mayOpen(this, YOUTUBE)) Toast.makeText(this, Ui.tr("Essa música não toca aqui. Peça a um adulto.",
+                    "That song won't play here. Ask a grown-up.", "Esa canción no suena aquí. Pide a un adulto."), Toast.LENGTH_LONG).show();
+            else Toast.makeText(this, Ui.tr("Abra o YouTube para cantar", "Open YouTube to sing", "Abre YouTube para cantar"), Toast.LENGTH_LONG).show();
         }
         finish();
     }
@@ -346,6 +348,7 @@ public class KaraokeActivity extends Activity {
         try {
             if (web == null) {
                 web = new WebView(this);
+                web.setWebViewClient(new SafeWeb());   // links never leave for another app (ADR 0109)
                 web.setBackgroundColor(Color.BLACK);
                 WebSettings ws = web.getSettings();
                 ws.setJavaScriptEnabled(true);
@@ -459,6 +462,12 @@ public class KaraokeActivity extends Activity {
     }
 
     static boolean play(Context c, String videoId, String query) {
+        // A kid without YouTube on their home screen never goes to the YouTube app from karaoke: from its search they
+        // could watch anything (ADR 0109). The song plays in our own player or not at all.
+        if (!People.mayOpen(c, YOUTUBE)) {
+            AppLog.w("karaoke: kept a kid out of the YouTube app");
+            return false;
+        }
         Intent[] tries;
         if (videoId != null && !videoId.isEmpty()) {
             tries = new Intent[] {
