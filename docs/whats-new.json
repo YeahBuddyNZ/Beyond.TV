@@ -11,6 +11,15 @@
       "ru": ["Ветер это музыка", "Ветряки в 3D, их крутят ленты звука. В Световом шоу"]
     },
     {
+      "id": "wall-of-fire",
+      "date": "2026-12-14",
+      "en": ["Wall of fire", "The whole screen in rainbow flames that throb with the music. In the Light show"],
+      "pt": ["Muro de fogo", "A tela toda em chamas de arco-íris que pulsam com a música. No Show de luzes"],
+      "es": ["Muro de fuego", "Toda la pantalla en llamas de arcoíris que laten con la música. En el Show de luces"],
+      "de": ["Feuerwand", "Der ganze Bildschirm in Regenbogenflammen, die mit der Musik pulsieren. In der Lichtshow"],
+      "ru": ["Стена огня", "Весь экран в радужных языках пламени, которые бьются в такт музыке. В Световом шоу"]
+    },
+    {
       "id": "chicken-jump",
       "date": "2026-12-12",
       "en": ["Chicken jump", "Shout or clap and the chicken jumps the hay bales. In the Light show"],

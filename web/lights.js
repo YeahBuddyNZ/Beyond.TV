@@ -11,7 +11,7 @@
  * Fireworks, Dance floor, Tunnel, Kaleidoscope, Lava lamp and Galaxy, Piano notes (ADR 0071), gobeyond.nz's Beyond core,
  * Constellations and Circuit board with Southern lights, Warp speed, Hologram globe and Koru (ADR 0103), the wild
  * ones to shout and sing into, Dragon's breath, Volcano, T-rex stomp, Thunderstorm, Voice rocket, Talking robot and Deep sea
- * (ADR 0104), Kyle's own picks Wind turbines, Campfire, Party people, Great white, Santa's sleigh, Snowflakes and
+ * (ADR 0104), Kyle's own picks Wind turbines, Wall of fire (ADR 0107), Party people, Great white, Santa's sleigh, Snowflakes and
  * Present pop (ADR 0105), the Chicken jump game (ADR 0106), and Christmas tree (ADR 0083). Up hearts a look for whoever is watching (their
  * favourites come first), down shows every look in a row. OK skips to the next song, Back leaves. A TV that can't keep up drops to the light mode by itself (half the pixels, fewer bars, no glow);
  * Google TV says so up front on its older and 1 GB TVs.
@@ -917,7 +917,7 @@ var Lights = (function () {
 
   var more = {};
   function resetMore() {
-    more = {flow: 0, charge: 0, toast: 0, beams: 0, fish: null, sharkX: 380, sharkY: 600, bite: 0, chomp: 0, sleigh: -300,
+    more = {flow: 0, lick: 0, charge: 0, hue: 0, waves: [], bucket: [[], [], [], [], [], [], []], beams: 0, fish: null, sharkX: 380, sharkY: 600, bite: 0, chomp: 0, sleigh: -300,
       gifts: [], flakes: null, spin: 0, lids: null, pop: 0, hen: null,
       ribs: null, ribY: null, ribT: null, now: null, rot: null, kick: null, acc: 0, phase: 0, cam: 0, gusts: []};
   }
@@ -936,7 +936,7 @@ var Lights = (function () {
     c2.globalAlpha = 1;
   }
 
-  // MARK: - Wind turbines in 3D, where the wind is the music (ADR 0107)
+  // MARK: - Wind turbines in 3D, where the wind is the music (ADR 0108)
 
   // Five ribbons of wind, each one part of the sound: the low notes sweep along near the ground, the high ones up in the
   // sky. Each is [height at the left, height at the right, how near it is (0 far to 1 near), how tall its waves stand,
@@ -2018,7 +2018,7 @@ var Lights = (function () {
       drawBits('sea', false);
       shape([0, 0, 0, -40, 60, -90, 120, -30, 200, -120, 260, -20, 380, -70, 460, 0], 0, H, 4.2, '#050E22');
     }},
-    // ADR 0105: Kyle's picks. Wind turbines turn with the music and fill a town's battery with energy. ADR 0107 made it
+    // ADR 0105: Kyle's picks. Wind turbines turn with the music and fill a town's battery with energy. ADR 0108 made it
     // 3D (hills far to near that slide past each other, turbines lit and shaded) and made the music the wind itself.
     {id: 'turbine', icon: '🌬️', name: function () { return say('Turbinas eólicas', 'Wind turbines', 'Aerogeneradores'); }, draw: function (f) {
       var b = f.b, i;
@@ -2043,37 +2043,71 @@ var Lights = (function () {
       shape([10, -40, -14, 4, 2, 4, -8, 40, 18, -6, 2, -6], bx + 24, by + bh + 54, 1, FLAME);
       c2.globalAlpha = 1;
     }},
-    // A campfire: flames as tall as the music, sparks on the beat, and a marshmallow toasting on a stick.
-    {id: 'fire', icon: '🔥', name: function () { return say('Fogueira', 'Campfire', 'Fogata'); }, draw: function (f) {
+    // A wall of fire (Kyle, 14/12/2026: "the whole screen covered in little fire, like a single line, and then you
+    // could wave colour through it"): rows of thin flame lines over the whole screen, rippling like a wavy texture,
+    // each flame as tall as its pitch so the wall throbs with the song. Colour rolls through it from side to side,
+    // a bright wave of colour runs across on every beat, and with a webcam a wave of the hand sends colour out from
+    // the hand. In silence every flame lies low and still.
+    {id: 'fire', icon: '🔥', name: function () { return say('Muro de fogo', 'Wall of fire', 'Muro de fuego'); }, draw: function (f) {
       clear(1);
-      var b = f.b, cx = W / 2, base = 860, i, k;
-      bars(f, 7);
-      settle(f, 0);
-      more.toast += b.level * 0.0025;
-      if (more.toast > 1) { more.toast = 0; burst('fire', 30, cx + 420, 520, -Math.PI / 2, 1.2, 8, RAINBOW, 18, 0.02, 0.1); }
-      if (!light) { c2.globalAlpha = 0.06 + b.level * 0.14; disc(cx, base - 120, 420 + b.bass * 200, EMBER); c2.globalAlpha = 1; }
-      c2.fillStyle = '#1A1530'; c2.fillRect(0, base + 40, W, H - base - 40);
-      // Flames: seven tongues, each one a pitch, flickering only while there is sound.
-      var layers = [[CORAL, 1], ['#FF7A2E', 0.78], [EMBER, 0.58], [FLAME, 0.38]];
-      for (k = 0; k < layers.length; k++) {
-        for (i = 0; i < 7; i++) {
-          var x = cx + (i - 3) * 55, hgt = (60 + val[i] * 420 + b.level * 80) * layers[k][1], sway = Math.sin(wild.kick * 1.7 + i * 1.3) * 30 * Math.min(1, b.level * 2), w = 70 * layers[k][1] + 20;
-          shape([-w / 2, 0, -w * 0.3, -hgt * 0.5, sway, -hgt, w * 0.3, -hgt * 0.5, w / 2, 0], x, base, 1, f.hit && k === 3 ? RAINBOW[i] : layers[k][0]);
+      var b = f.b, cols = light ? 40 : 76, rows = light ? 8 : 12, i, j, k, t;
+      bars(f, cols);
+      // Everything that moves is pushed by the sound: the flicker, the roll of colour and the beat's wave.
+      more.lick += b.level * 0.09 + b.bass * 0.05;
+      more.hue += b.level * 0.035 + b.high * 0.02;
+      if (f.hit) more.waves.push({x: -80, c: Math.floor(more.hue + 3) % 7});
+      var gapX = W / cols, gapY = (H + 140) / rows, tall = gapY * 1.7, fl = more.lick, bucket = more.bucket;
+      for (k = 0; k < 7; k++) bucket[k].length = 0;
+      for (j = 0; j < rows; j++) {
+        var y0 = 40 + (j + 1) * gapY, shiftX = (j % 2) * gapX * 0.5;
+        for (i = 0; i < cols; i++) {
+          var x = i * gapX + gapX * 0.5 + shiftX, v = val[(i + j * 5) % cols];
+          // The texture's wave: each row rises and falls along its length, and the whole wall drifts as it plays.
+          var y = y0 + Math.sin(x * 0.006 + j * 0.9 + fl * 0.6) * 30 * Math.min(1, b.level * 2.5);
+          var h = 12 + v * tall + b.level * 30, ph = fl * 3.1 + i * 1.7 + j * 2.3;
+          var sway = Math.sin(fl * 1.3 + x * 0.004 + j) * h * 0.22;
+          var c = Math.floor(more.hue + i / cols * 7 + j * 0.35) % 7;
+          // The beat's waves of colour, and the hand's ripples, turn the flames they pass.
+          for (k = 0; k < more.waves.length; k++) if (Math.abs(more.waves[k].x - x) < 90) { c = more.waves[k].c; h *= 1.25; }
+          for (k = 0; k < ripples.length; k++) {
+            var dx = ripples[k].x - x, dy = ripples[k].y - y, d = Math.sqrt(dx * dx + dy * dy);
+            if (Math.abs(d - ripples[k].r) < 70) { c = (c + 3 + k) % 7; h *= 1.3; }
+          }
+          bucket[c].push(x, y, sway, h, ph);
         }
       }
-      // Logs and a ring of stones.
-      shape([-260, -30, 260, 30, 250, 70, -270, 10], cx, base, 1, '#6B3E26', 0);
-      shape([-260, 30, 260, -30, 270, 10, -250, 70], cx, base, 1, '#7C4A2D', 0);
-      for (i = 0; i < 9; i++) disc(cx - 360 + i * 90, base + 60, 34, i % 2 ? '#4A4560' : '#5A5470');
-      var n = Math.round(b.level * (light ? 3 : 7) + (f.hit ? 16 : 0));
-      if (n) burst('fire', n, cx + (wr() - 0.5) * 240, base - 120, -Math.PI / 2, 0.5, 6 + b.level * 10, f.hit ? RAINBOW : [FLAME, EMBER, CORAL], 6 + b.level * 6, 0.016, -0.04);
-      drawBits('fire', true);
-      // The marshmallow: browns a little with every song, then pops into rainbow sparks and starts again.
-      c2.strokeStyle = '#8A5A3B'; c2.lineWidth = 10;
-      c2.beginPath(); c2.moveTo(cx + 760, 900); c2.lineTo(cx + 440, 530); c2.stroke();
-      var t = more.toast, r = Math.round(247 - t * 120), g = Math.round(246 - t * 160), bl = Math.round(242 - t * 200);
-      c2.fillStyle = 'rgb(' + r + ',' + g + ',' + bl + ')';
-      c2.fillRect(cx + 385, 480, 80, 70);
+      // Each colour is one path, so a whole wall is a handful of strokes even on an old TV. A flame is one soft
+      // S-shaped line that leans with the sway and licks side to side towards its tip.
+      var segs = light ? 4 : 6;
+      c2.lineCap = 'round'; c2.lineJoin = 'round';
+      for (var pass = light ? 1 : 0; pass < 3; pass++) {
+        // Pass 0 the glow, 1 the flame in its colour, 2 a hot pale core up its lower half.
+        if (pass === 2 && light) break;
+        var upTo = pass === 2 ? segs / 2 : segs;
+        for (k = 0; k < 7; k++) {
+          var p = bucket[k];
+          if (!p.length) continue;
+          c2.beginPath();
+          for (i = 0; i < p.length; i += 5) {
+            var bx = p[i], by = p[i + 1], s = p[i + 2], fh = p[i + 3], lick = Math.min(14, fh * 0.12);
+            c2.moveTo(bx, by);
+            for (var q = 1; q <= upTo; q++) {
+              t = q / segs;
+              c2.lineTo(bx + s * t * t + Math.sin(p[i + 4] + t * 4.2) * lick * t, by - fh * t);
+            }
+          }
+          c2.strokeStyle = pass === 2 ? FLAME : RAINBOW[k];
+          c2.globalAlpha = pass === 0 ? 0.14 + b.level * 0.18 : pass === 1 ? 0.95 : 0.35 + b.level * 0.4;
+          c2.lineWidth = pass === 0 ? 14 : pass === 1 ? (light ? 4 : 3.5) : 1.5;
+          c2.stroke();
+        }
+      }
+      c2.globalAlpha = 1; c2.lineCap = 'butt'; c2.lineJoin = 'miter';
+      // The beat's waves roll across faster the louder it is, and go once they are off the screen.
+      for (k = more.waves.length - 1; k >= 0; k--) {
+        more.waves[k].x += 24 + b.level * 40;
+        if (more.waves[k].x > W + 100) more.waves.splice(k, 1);
+      }
     }},
     // Party people: a crowd that dances to its own part of the song, arms up on the loud bits, confetti on the beat.
     {id: 'party', icon: '🥳', name: function () { return say('Festa', 'Party people', 'Fiesta'); }, draw: function (f) {

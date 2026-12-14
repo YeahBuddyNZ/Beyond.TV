@@ -114,4 +114,5 @@ Each file is one decision: what we chose, why, and what it rules out. Short, pla
 | [0104](0104-wild-looks-to-shout-into.md) | Wild Light show looks to shout, roar and sing into: Dragon's breath, Volcano, T-rex stomp, Thunderstorm, Voice rocket, Talking robot, Deep sea |
 | [0105](0105-kyles-picks-in-the-light-show.md) | Kyle's picks in the Light show: Wind turbines, Campfire, Party people, Great white, Santa's sleigh, Snowflakes, Present pop |
 | [0106](0106-chicken-jump.md) | Chicken jump: a game in the Light show, noise runs and a shout or clap jumps |
-| [0107](0107-wind-is-the-music.md) | Wind turbines in 3D, where the wind is the music: hills far to near, shaded turbines, ribbons of sound that blow them round |
+| [0107](0107-wall-of-fire.md) | Wall of fire replaces the Campfire in the Light show: a whole-screen texture of flame lines |
+| [0108](0108-wind-is-the-music.md) | Wind turbines in 3D, where the wind is the music: hills far to near, shaded turbines, ribbons of sound that blow them round |
