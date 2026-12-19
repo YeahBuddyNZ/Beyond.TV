@@ -20,7 +20,7 @@ import java.io.InputStream;
 
 /**
  * Games, from the remote (ADR 0021): every game and family activity starts here on the TV, no phone needed. Karaoke,
- * board and card games against the robots, silly party games, Milo's Remote Control Land, London's Candy Land, Build it and the light show (all TableActivity), a party, quiz night, the dinner
+ * board and card games against the robots, silly party games, Milo's Remote Control Land, London's Candy Land, Leo's Brick World, Build it and the light show (all TableActivity), a party, quiz night, the dinner
  * question, the tidy-up race, Bedtime (ADR 0063) and How to play. Quiz night and the dinner question need Beyond Family, because everyone answers on their
  * phones. Same as Games.open in web/games.js: a picture for each, in groups (ADR 0047; four since Build it, ADR 0052, so they scroll). A game opens on top of
  * this screen and it stays open, so Back from a game comes back here, one step, not out to the home screen.
@@ -130,6 +130,7 @@ public class GamesActivity extends Activity {
         switch (id) {
             case "rcland": return Ui.tr("Terra do Controle Remoto do Milo", "Milo's Remote Control Land", "La Tierra Teledirigida de Milo");
             case "candy": return Ui.tr("A Terra dos Doces da London", "London's Candy Land", "La Tierra de los Dulces de London");
+            case "bricks": return Ui.tr("O Mundo dos Blocos do Leo", "Leo's Brick World", "El Mundo de Bloques de Leo");
             case "arcade": return Ui.tr("Fliperama", "Arcade", "Arcade");
             case "table": return Ui.tr("Jogos de tabuleiro e cartas", "Board and card games", "Juegos de mesa y cartas");
             case "silly": return Ui.tr("Jogos bobos", "Silly games", "Juegos locos");
@@ -157,6 +158,8 @@ public class GamesActivity extends Activity {
                         {"rcland", Ui.tr("Terra do Controle Remoto do Milo", "Milo's Remote Control Land", "La Tierra Teledirigida de Milo"), (Runnable) () -> TableActivity.open(a, "rcland")},
                         // London's Candy Land (web/candy.js, ADR 0053), in the same WebView.
                         {"candy", Ui.tr("A Terra dos Doces da London", "London's Candy Land", "La Tierra de los Dulces de London"), (Runnable) () -> TableActivity.open(a, "candy")},
+                        // Leo's Brick World (web/bricks.js on web/worldkit.js, ADRs 0111 and 0112), in the same WebView.
+                        {"bricks", Ui.tr("O Mundo dos Blocos do Leo", "Leo's Brick World", "El Mundo de Bloques de Leo"), (Runnable) () -> TableActivity.open(a, "bricks")},
                         {"arcade", Ui.tr("Fliperama", "Arcade", "Arcade"), (Runnable) () -> TableActivity.open(a, "arcade")},
                         {"table", Ui.tr("Jogos de tabuleiro e cartas", "Board and card games", "Juegos de mesa y cartas"), (Runnable) () -> TableActivity.open(a)},
                         {"silly", Ui.tr("Jogos bobos", "Silly games", "Juegos locos"), (Runnable) () -> TableActivity.open(a, "silly")},

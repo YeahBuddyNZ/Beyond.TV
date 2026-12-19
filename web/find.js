@@ -26,6 +26,7 @@ var Find = (function () {
    */
   var ALIASES = {
     rcland: ['remote control land', 'rc land', 'remote control cars', 'cars', 'trucks', 'diggers', 'driving', 'racing', 'boats', 'monster trucks'],
+    bricks: ['brick world', 'bricks', 'building blocks', 'blocks', 'leo', 'build with bricks'],
     candy: ['candy land', 'candyland', 'lollies', 'lolly land', 'sweets', 'cakes', 'bakery'],
     arcade: ['arcade games', 'space invaders', 'launch crew', 'rockets'],
     table: ['board games', 'card games', 'cards', 'chess', 'learn chess', 'ludo', 'snap', 'draughts', 'checkers'],

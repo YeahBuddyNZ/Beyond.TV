@@ -39,6 +39,8 @@ var Scores = (function () {
       award: ['Estrela das manobras', 'Stunt star', 'Estrella de las acrobacias', 'Stunt-Star', 'Звезда трюков']},
     candy: {name: ['Terra dos Doces', 'Candy Land', 'Tierra de los Dulces', 'Zuckerland', 'Сладкая страна'],
       award: ['Brilho da Terra dos Doces', 'Candy Land sparkler', 'Destello de los dulces', 'Zuckerland-Glitzer', 'Сладкая звёздочка']},
+    bricks: {name: ['Mundo dos Blocos', 'Brick World', 'Mundo de Bloques', 'Steinewelt', 'Мир кубиков'],
+      award: ['Construtor de blocos', 'Brick builder', 'Constructor de bloques', 'Steine-Baumeister', 'Кубиковый строитель']},
     build: {name: ['Construir', 'Build it', 'A construir', 'Bauen', 'Стройка'],
       award: ['Mestre de obras', 'Master builder', 'Maestro de obras', 'Baumeister', 'Мастер-строитель']},
     games: {name: ['Jogos', 'Games', 'Juegos', 'Spiele', 'Игры'],

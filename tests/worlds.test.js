@@ -1,0 +1,173 @@
+// The kids' worlds (web/worldkit.js with bricks.js, tunes.js and dinos.js) without a screen: the words, every place
+// played with random presses for a long while and drawn on a stand-in canvas, the kind rules (coins only go up),
+// a save per person, notes left on a visit, and the Rainbow Gate between the worlds.
+// node tests/worlds.test.js
+'use strict';
+var fs = require('fs');
+var path = require('path');
+var vm = require('vm');
+
+var store = {};
+var people = [{id: 'k1', name: 'Aroha'}, {id: 'k2', name: 'Nikau'}];
+var who = people[0];
+var sandbox = {
+  window: {localStorage: {getItem: function (k) { return store[k] || null; }, setItem: function (k, v) { store[k] = v; }}},
+  I18N: {lang: 'en'},
+  tr: function (pt, en) { return en; },
+  TV: {keys: {left: 37, up: 38, right: 39, down: 40, ok: 13, back: 461}},
+  UI: {}, Math: Math, Date: Date, JSON: JSON, console: console, setTimeout: setTimeout
+};
+sandbox.window.I18N = sandbox.I18N;
+sandbox.Scores = {who: function () { return who; }, people: function () { return people; }, solo: function () { return true; }};
+sandbox.window.Scores = sandbox.Scores;
+vm.createContext(sandbox);
+var FILES = ['worldkit.js', 'candy.js', 'bricks.js', 'tunes.js', 'dinos.js', 'guides.js'].filter(function (f) { return fs.existsSync(path.join(__dirname, '..', 'web', f)); });
+FILES.forEach(function (f) {
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'web', f), 'utf8'), sandbox, {filename: f});
+  // In a browser every script's globals are on window; Candy Land looks there for the gate.
+  if (f === 'worldkit.js') sandbox.window.WorldKit = sandbox.WorldKit;
+});
+['Candy', 'Bricks', 'Tunes', 'Dinos'].forEach(function (n) { if (sandbox[n]) sandbox.window[n] = sandbox[n]; });
+var K = sandbox.WorldKit, Guides = sandbox.Guides, travelled = null;
+K.travel = function (to) { travelled = to; return true; };
+var LEFT = 37, UP = 38, RIGHT = 39, DOWN = 40, OK = 13;
+
+var failed = 0, passed = 0;
+function check(name, ok) {
+  if (ok) passed++;
+  else { failed++; console.log('FAIL ' + name); }
+}
+var wseed = 5;
+/** Walks the map with random arrows until it reaches place i (every place must be reachable). */
+function walkTo(R, i) {
+  var dirs = [LEFT, RIGHT, UP, DOWN];
+  for (var g = 0; g < 300 && R.state().here !== i; g++) {
+    wseed = (wseed * 16807) % 2147483647;
+    R.press(dirs[wseed % 4]);
+    for (var s = 0; s < 30; s++) R.step(0.03);
+  }
+  return R.state().here === i;
+}
+function five(t) { return Array.isArray(t) && t.length === 5 && t.every(function (s) { return typeof s === 'string' && s.length > 0; }); }
+function noDash(t) { return t.every(function (s) { return s.indexOf('\u2014') < 0 && s.indexOf('\u2013') < 0; }); }
+
+var bad = 0;
+var ctx = new Proxy({}, {
+  get: function (o, k) {
+    if (k in o) return o[k];
+    if (k === 'measureText') return function (s) { return {width: String(s).length * 12}; };
+    if (k === 'createLinearGradient' || k === 'createRadialGradient') return function () { return {addColorStop: function () {}}; };
+    return function () { for (var i = 0; i < arguments.length; i++) if (typeof arguments[i] === 'number' && !isFinite(arguments[i])) bad++; };
+  },
+  set: function (o, k, v) { o[k] = v; return true; }
+});
+
+// The shared words.
+for (var wk in K.words) check('kit word ' + wk + ' in five languages', five(K.words[wk]) && noDash(K.words[wk]));
+K.cheers.concat(K.kind).forEach(function (t) { check('"' + t[1] + '" in five languages', five(t) && noDash(t)); });
+K.worlds.forEach(function (w) { check(w.id + ' has a name in five languages', five(w.name) && noDash(w.name)); });
+check('a person\'s key is per world', K.keyFor('bricks', {id: 'a b!'}) === 'btv.bricks.ab' && K.keyFor('tunes', null) === 'btv.tunes');
+check('the same key as Candy Land', !sandbox.Candy || K.keyFor('candy', {id: 'k1'}) === sandbox.Candy.rules.keyOf({id: 'k1'}));
+
+var GAMES = [{id: 'bricks', G: sandbox.Bricks}, {id: 'tunes', G: sandbox.Tunes}, {id: 'dinos', G: sandbox.Dinos}].filter(function (g) { return g.G; });
+check('at least one world', GAMES.length > 0);
+
+GAMES.forEach(function (g) {
+  var R = g.G.rules, id = g.id, def = R.def;
+  R.useContext(ctx);
+  R.words().forEach(function (t, i) { check(id + ' word ' + i + ' in five languages', five(t) && noDash(t)); });
+  R.PLACES.forEach(function (p) { check(id + ' ' + p.id + ' has a name and says what it is', five(p.name) && five(p.about) && noDash(p.name) && noDash(p.about)); });
+  def.friends.forEach(function (f) { check(id + ' friend ' + f.id + ' has a kind', five(f.kind) && noDash(f.kind) && typeof f.name === 'string'); });
+  def.hello.forEach(function (t) { check(id + ' hello has the name', five(t) && t.every(function (s) { return s.indexOf('{n}') >= 0; })); });
+  check(id + ' has ten kind notes', def.notes.length === 10 && def.notes.every(function (t) { return five(t) && noDash(t); }));
+  check(id + ' has stickers', def.stickers.length >= 4);
+  check(id + ' friends come in order', def.friends.every(function (f, i) { return !i || f.at > def.friends[i - 1].at; }) && def.friends[0].at === 0);
+  check(id + ' has a How to play guide', !!Guides && Guides.has(id));
+
+  // Every place, played with random presses for a long while, with Back now and then; coins never go down.
+  who = people[0];
+  store = {};
+  R.begin();
+  check(id + ' starts on the map', R.state().scene === 'map' && R.state().key === 'btv.' + id + '.k1');
+  var keys = [LEFT, RIGHT, UP, DOWN, OK, OK, OK], seed = 11, lastCoins = 0, down = false;
+  function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+  R.PLACES.forEach(function (p, pi) {
+    if (p.id === 'gate') return;
+    // Walk there: back to the map, then enter that place directly.
+    while (R.state().scene !== 'map') R.back();
+    var st = R.state();
+    check(id + ' can walk to ' + p.id, walkTo(R, pi));
+    R.press(OK);
+    check(id + ' goes into ' + p.id, R.state().scene === p.id || p.id === 'visit' && (R.state().scene === 'visit' || R.state().scene === 'mail'));
+    for (var n = 0; n < 1500; n++) {
+      R.press(keys[Math.floor(rand() * keys.length)]);
+      for (var f = 0; f < 3; f++) R.step(0.04 + rand() * 0.04);
+      if (n % 7 === 0) R.render();
+      if (R.state().save.coins < lastCoins) down = true;
+      lastCoins = R.state().save.coins;
+      if (R.state().scene === 'map' || R.state().scene === 'friend') { R.press(OK); R.press(OK); }
+    }
+    R.render();
+  });
+  check(id + ' coins never went down', !down);
+  check(id + ' earned some coins', R.state().save.coins > 20);
+  check(id + ' drew without a bad number', bad === 0);
+  R.back(); R.back(); R.back();
+  check(id + ' saved', JSON.parse(store['btv.' + id + '.k1']).coins === R.state().save.coins);
+
+  // A save that is broken in every way comes back clean.
+  store['btv.' + id + '.k1'] = JSON.stringify({coins: -5, friends: 'x', notes: [{note: 99, sticker: -1, from: 7}, null, 'x'], builds: 'no', models: [1], song: 'x', dinos: 7, eggs: {}});
+  R.begin();
+  var cs = R.state().save;
+  check(id + ' broken save cleaned', cs.coins === 0 && cs.friends >= 1 && cs.notes.length === 1 && cs.notes[0].note === 0 && cs.notes[0].from === '');
+  for (var t2 = 0; t2 < 200; t2++) { R.press(keys[t2 % keys.length]); R.step(0.05); R.render(); }
+  check(id + ' plays on after a broken save', bad === 0);
+
+  // A visit: Nikau leaves Aroha a note, and Aroha reads it first thing.
+  store = {};
+  who = people[0]; R.begin(); R.press(RIGHT); R.step(1); R.back();
+  who = people[1]; R.begin();
+  var vi = 0; R.PLACES.forEach(function (p, i) { if (p.id === 'visit') vi = i; });
+  walkTo(R, vi);
+  R.press(OK);
+  check(id + ' visit lists Aroha', R.state().scene === 'visit' && R.state().visit.list.length === 1);
+  R.press(RIGHT); R.press(OK); R.press(RIGHT); R.press(OK); R.press(OK);
+  var left = JSON.parse(store['btv.' + id + '.k1']);
+  check(id + ' note left in Aroha\'s save', left.notes.length === 1 && left.notes[0].from === 'Nikau' && left.notes[0].note === 1 && !left.notes[0].seen);
+  check(id + ' the gate shows a note waiting', K.unseen(id, people[0]) === 1);
+  who = people[0]; R.begin();
+  check(id + ' Aroha reads it first', R.state().scene === 'mail');
+  R.press(OK);
+  check(id + ' then the map, note kept', R.state().scene === 'map' && R.state().save.notes[0].seen && JSON.parse(store['btv.' + id + '.k1']).notes[0].seen);
+
+  // The Rainbow Gate lists the other worlds and says which to go to.
+  var gi = 0; R.PLACES.forEach(function (p, i) { if (p.id === 'gate') gi = i; });
+  check(id + ' can walk to the gate', walkTo(R, gi));
+  R.press(OK);
+  var gate = R.state().gate;
+  check(id + ' gate lists the other worlds', R.state().scene === 'gate' && gate.list.length >= 1 && gate.list.every(function (e) { return e.world.id !== id; }));
+  R.render();
+  travelled = null; R.press(OK);
+  check(id + ' gate goes to that world', travelled === gate.list[0].world.id && R.state().travelling === null);
+  R.back();
+});
+
+// Candy Land has the gate too, and it goes to the other worlds from there.
+var C = sandbox.Candy.rules;
+C.useContext(ctx);
+var cg = -1; C.PLACES.forEach(function (p, i) { if (p.id === 'gate') cg = i; });
+check('Candy Land has the Rainbow Gate', cg >= 0);
+who = people[0]; store = {};
+C.begin();
+check('Candy Land can walk to the gate', walkTo(C, cg));
+C.press(OK);
+check('Candy Land opens the gate', C.state().scene === 'gate' && C.state().gate.list.length === GAMES.length);
+C.render();
+check('Candy Land draws the gate', bad === 0);
+C.press(OK);
+check('Candy Land travels', C.state().travelling === GAMES[0].id);
+C.back();
+check('Back from the gate goes to the map', C.state().scene === 'map');
+
+console.log(passed + ' passed, ' + failed + ' failed');
+process.exit(failed ? 1 : 0);

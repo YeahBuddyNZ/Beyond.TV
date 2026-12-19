@@ -247,6 +247,11 @@
 .bt-layer.bt-candy::before { display: none; }
 .bt-candy .cd-canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
 
+/* The kids' worlds on worldkit.js (Leo's Brick World and the rest, ADR 0111): the same full-screen canvas. */
+.bt-layer.bt-world { background: #0D0C18; }
+.bt-layer.bt-world::before { display: none; }
+.bt-world .wk-canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+
 /* School lunches (lunch.js, ADR 0038). Only transform and opacity animate. */
 .ln-note { position: absolute; left: 0; right: 0; top: 790px; text-align: center; font-size: 26px; color: rgba(247, 246, 242, 0.55); }
 .ln-top { position: absolute; left: 0; right: 0; top: 50px; text-align: center; }

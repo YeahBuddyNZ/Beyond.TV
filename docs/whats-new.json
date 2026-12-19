@@ -2,6 +2,15 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "brick-world",
+      "date": "2026-12-19",
+      "en": ["A Brick World to build in", "Build anything, follow plans, race, and walk through the Rainbow Gate to the other worlds"],
+      "pt": ["Um Mundo dos Blocos", "Construa o que quiser, siga planos, corra e passe pelo Portal do Arco-íris para os outros mundos"],
+      "es": ["Un Mundo de Bloques", "Construye lo que quieras, sigue planos, corre y cruza el Portal del Arcoíris a los otros mundos"],
+      "de": ["Eine Steinewelt zum Bauen", "Bau, was du willst, folge Plänen, fahr Rennen und geh durchs Regenbogentor in die anderen Welten"],
+      "ru": ["Мир кубиков", "Стройте что угодно, по чертежам, гоняйте и проходите Радужные ворота в другие миры"]
+    },
+    {
       "id": "dessert-shop",
       "date": "2026-12-19",
       "en": ["Lolly Land's Dessert Shop", "Design desserts, serve at your own counter, watch your shop grow, leave kind notes"],

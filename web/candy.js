@@ -7,6 +7,8 @@
  * counter where the player stands with an apron, and a shop that grows with each sale (Little stall, Cosy shop, Sweet
  * boutique, Grand dessert parlour) and unlocks more to make. It also added Visit, the eighth place: pop into another
  * person's shop and leave a kind note and a sticker, which they find in their mailbox next time.
+ * ADR 0111 added the Rainbow Gate, the ninth: it walks into Leo's, Talia's and Milo's worlds (worldkit.js), as the
+ * same player, and Back from there still goes back to Games.
  * The Star Stall (ADR 0057) is the seventh: stars earned with Daily chores (chores.js) buy a sparkle shower, magic rain
  * for the garden, a star crown and star wings. Each finished round is a point on the family scoreboard (scores.js).
  * Everything is kind: there is no losing, no game over, no timer that punishes. A miss is a snack for the bunny, a
@@ -104,6 +106,8 @@ var Candy = (function () {
       name: ['Visitar', 'Visit', 'Visitar', 'Besuchen', 'В гости'],
       about: ['Visite o mundo de alguém e deixe um bilhete', 'Visit someone\'s world and leave a kind note', 'Visita el mundo de alguien y deja una nota', 'Besuch die Welt von jemandem und hinterlass einen Gruß', 'Загляните в чужой мир и оставьте записку']}
   ];
+  // The Rainbow Gate (ADR 0111): walks into the other kids' worlds, where worldkit.js is loaded.
+  if (window.WorldKit) PLACES.push({id: 'gate', x: 660, y: 318, name: WorldKit.words.gate, about: WorldKit.words.gateAbout});
   var PATH = [[100, 450], [40, 520], [190, 560], [310, 640], [440, 610], [570, 560], [690, 575], [820, 645], [950, 625], [1070, 570],
     [1120, 450], [1060, 360], [960, 322], [860, 300]];
   var RIVER = [[1300, 170], [1180, 250], [1060, 320], [930, 372], [800, 384], [660, 392], [520, 386], [420, 384]];
@@ -543,6 +547,7 @@ var Candy = (function () {
     else if (id === 'visit') openVisit();
     else if (id === 'dress') { dress = {row: 0, twirl: 0, changed: false}; scene = 'dress'; }
     else if (id === 'stall') { stall = openStall(); scene = 'stall'; }
+    else if (id === 'gate' && window.WorldKit) { gate = WorldKit.openGate('candy'); scene = 'gate'; say(L(WorldKit.words.gatePick)); }
   }
 
   // MARK: - The Cloud Bakery: a cake, its icing, then toppings
@@ -937,7 +942,7 @@ var Candy = (function () {
 
   // MARK: - Visit: someone else's world, and a kind note left there for next time
 
-  var visit = null, mail = null;
+  var visit = null, mail = null, gate = null, travelling = null, screenApi = null;
   /** Everyone else on this TV who has played Candy Land, with their saves (read, never changed but for a note). */
   function others() {
     var out = [], all = window.Scores && Scores.people ? Scores.people() : [], me = window.Scores && Scores.who();
@@ -1116,6 +1121,7 @@ var Candy = (function () {
     else if (scene === 'kitchen') { kitchen.t += dt; for (var pk = 0; pk < kitchen.pops.length; pk++) kitchen.pops[pk] += dt; }
     else if (scene === 'visit') visit.t += dt;
     else if (scene === 'mail') mail.t += dt;
+    else if (scene === 'gate') gate.t += dt;
     else if (scene === 'bakery') { bake.t += dt; for (var j = 0; j < bake.tops.length; j++) bake.tops[j].t += dt; }
     else if (scene === 'garden') { if (garden.can > 0) garden.can -= dt; if (garden.pick) { garden.pick.t += dt; if (garden.pick.t > 1) garden.pick = null; } }
     else if (scene === 'dress') { if (dress.twirl > 0) dress.twirl = Math.max(0, dress.twirl - dt * 1.4); }
@@ -1138,6 +1144,10 @@ var Candy = (function () {
     else if (scene === 'mail') mailKey(k);
     else if (scene === 'dress') dressKey(k);
     else if (scene === 'stall') stallKey(k);
+    else if (scene === 'gate') {
+      var to = WorldKit.gateKey(gate, k);
+      if (to) { store(); sound('whoosh'); travelling = to; if (screenApi && screenApi.close) screenApi.close(); }
+    }
     return true;
   }
   /** Back: up one level. A place goes to the map; the map says false, so the screen closes back to Games. */
@@ -1151,7 +1161,7 @@ var Candy = (function () {
       return true;
     }
     if (scene === 'mail') { for (var mi = 0; mi < mail.list.length; mi++) mail.list[mi].seen = true; mail = null; }
-    visit = null;
+    visit = null; gate = null;
     store();
     toMap();
     return true;
@@ -1647,6 +1657,8 @@ var Candy = (function () {
       castle(0, 6, 0.6);
     } else if (p.id === 'stall') {
       stallHut(0, 0, 0.62, t);
+    } else if (p.id === 'gate') {
+      WorldKit.gateOn(c, 0, 4, 0.8, t);
     } else if (p.id === 'visit') {
       var waiting = false; for (var nn = 0; nn < save.notes.length; nn++) if (!save.notes[nn].seen) waiting = true;
       mailbox(0, 10, 0.75, t, waiting);
@@ -2367,6 +2379,7 @@ var Candy = (function () {
     else if (scene === 'mail') drawMail();
     else if (scene === 'dress') drawDress();
     else if (scene === 'stall') drawStall();
+    else if (scene === 'gate') { drawMap(true); WorldKit.drawGate(c, gate, clock); banner(); }
   }
 
   // MARK: - The screen
@@ -2389,7 +2402,7 @@ var Candy = (function () {
   function begin(start) {
     save = load();
     seed = (Date.now() % 100000) + 7;
-    scene = 'map'; here = 0; walk = null; shop = null; kitchen = null; visit = null; mail = null; parts = []; floats = []; pending = 0; newFriend = -1; clock = 0;
+    scene = 'map'; here = 0; walk = null; shop = null; kitchen = null; visit = null; mail = null; gate = null; travelling = null; parts = []; floats = []; pending = 0; newFriend = -1; clock = 0;
     // Friends earned on another visit (or a newer list) are counted again, quietly.
     save.friends = Math.max(save.friends, friendsFor(save.sparkles));
     say(fill(HELLO[Math.floor(rnd() * HELLO.length)], playerName()));
@@ -2403,7 +2416,7 @@ var Candy = (function () {
   function open(start, after) {
     begin(start);
     last = 0;
-    UI.open({
+    screenApi = UI.open({
       cls: 'bt-candy',
       build: function (layer) {
         canvas = document.createElement('canvas');
@@ -2418,8 +2431,12 @@ var Candy = (function () {
       },
       back: back,
       closed: function () {
-        store(); hush();
-        live = false; c = null; canvas = null;
+        store();
+        live = false; c = null; canvas = null; screenApi = null;
+        // Through the Rainbow Gate: the other world opens instead, and gets after() for when it closes.
+        var go = travelling; travelling = null;
+        if (go && window.WorldKit && WorldKit.travel(go, after)) return;
+        hush();
         if (typeof after === 'function') after();
       }
     });
@@ -2443,5 +2460,5 @@ var Candy = (function () {
     friendsFor: friendsFor, levelFor: levelFor, dessertName: dessertName, cabinet: cabinet, keyOf: keyOf,
     // For the tests and a preview in a browser: play without a screen, draw on a stand-in canvas.
     begin: begin, press: press, back: back, step: step, render: render, useContext: function (ctx) { c = ctx; },
-    state: function () { return {scene: scene, here: here, save: save, bake: bake, ride: ride, shower: shower, garden: garden, shop: shop, dress: dress, stall: stall, kitchen: kitchen, visit: visit, mail: mail, key: saveKey, walking: !!walk}; }}};
+    state: function () { return {gate: gate, travelling: travelling, scene: scene, here: here, save: save, bake: bake, ride: ride, shower: shower, garden: garden, shop: shop, dress: dress, stall: stall, kitchen: kitchen, visit: visit, mail: mail, key: saveKey, walking: !!walk}; }}};
 })();
