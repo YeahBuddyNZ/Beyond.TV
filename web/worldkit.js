@@ -89,7 +89,12 @@ var WorldKit = (function () {
     offTo: ['Vamos para {n}!', 'Off to {n}!', '¡Vamos a {n}!', 'Auf in {n}!', 'Идём: {n}!'],
     waiting: ['{n} bilhetes esperando', '{n} notes waiting', '{n} notas esperando', '{n} Grüße warten', 'Ждут записки: {n}'],
     oneWaiting: ['Um bilhete esperando', 'A note is waiting', 'Una nota esperando', 'Ein Gruß wartet', 'Ждёт записка'],
-    newHere: ['Novo! Venha brincar', 'New! Come and play', '¡Nuevo! Ven a jugar', 'Neu! Komm spielen', 'Новое! Заходи поиграть']
+    newHere: ['Novo! Venha brincar', 'New! Come and play', '¡Nuevo! Ven a jugar', 'Neu! Komm spielen', 'Новое! Заходи поиграть'],
+    // Said out loud, for children who can't read yet (ADR 0115).
+    pressGo: ['Aperte o botão do meio para entrar.', 'Press the middle button to go in.', 'Pulsa el botón del medio para entrar.', 'Drück die mittlere Taste, um reinzugehen.', 'Нажми среднюю кнопку, чтобы войти.'],
+    pressGoWorld: ['Aperte o botão do meio para ir.', 'Press the middle button to go there.', 'Pulsa el botón del medio para ir.', 'Drück die mittlere Taste, um hinzugehen.', 'Нажми среднюю кнопку, чтобы пойти туда.'],
+    pressNext: ['Aperte o botão do meio.', 'Press the middle button.', 'Pulsa el botón del medio.', 'Drück die mittlere Taste.', 'Нажми среднюю кнопку.'],
+    againTalk: ['Aperte o botão do meio para jogar de novo!', 'Press the middle button to play again!', '¡Pulsa el botón del medio para jugar otra vez!', 'Drück die mittlere Taste, um nochmal zu spielen!', 'Нажми среднюю кнопку, чтобы сыграть ещё!']
   };
 
   /** Warm words for doing anything at all, in every world (a world adds its own). */
@@ -260,9 +265,10 @@ var WorldKit = (function () {
   }
   /** One musical note: f in hertz, len in seconds. */
   function note(f, len, type, peak, at) { var a = audio(); if (a) try { tone(a, f, at || 0, len || 0.4, type || 'triangle', peak || 0.12); } catch (e) {} }
-  function speak(text, pitch) {
+  /** Says it out loud where the TV can. always: even with game sounds off (a world for children who can't read, ADR 0115). */
+  function speak(text, pitch, always) {
     try {
-      if (window.Prefs && Prefs.sounds && !Prefs.sounds()) return;
+      if (!always && window.Prefs && Prefs.sounds && !Prefs.sounds()) return;
       var sp = window.speechSynthesis, U = window.SpeechSynthesisUtterance;
       if (!sp || !U) return;
       sp.cancel();
@@ -297,7 +303,7 @@ var WorldKit = (function () {
     return null;
   }
   /** The gate's screen, drawn on ctx: a rainbow door for each world. */
-  function drawGate(ctx, g, t) {
+  function drawGate(ctx, g, t, young) {
     var keep = c; c = ctx;
     c.fillStyle = 'rgba(30,20,60,0.55)'; c.fillRect(0, 0, W, H);
     box(W / 2 - 520, 100, 1040, 520, 50, 'rgba(255,255,255,0.97)');
@@ -317,7 +323,7 @@ var WorldKit = (function () {
       var tag = e.waiting ? (e.waiting === 1 ? L(WORDS.oneWaiting) : fill(WORDS.waiting, e.waiting)) : e.fresh ? L(WORDS.newHere) : '';
       if (tag) { var tw = width(tag, 16, '800') + 30; box(x - tw / 2, 236, tw, 30, 15, e.waiting ? '#FF5A8C' : '#4CD97B'); text(tag, x, 251, 16, WHITE, 'center', '800'); }
     }
-    help(L(WORDS.gateHelp));
+    if (young) keys([{k: 'lr'}, {k: 'ok'}, {k: 'back'}]); else help(L(WORDS.gateHelp));
     c = keep;
   }
   /** A world's little picture in its doorway. */
@@ -341,6 +347,42 @@ var WorldKit = (function () {
     text(s, W / 2, H - 28, 20, WHITE, 'center', '600');
   }
   D.help = help;
+  /** One of the remote's buttons, drawn: ok, pad (all four arrows), lr, up or back. */
+  function keyPic(k, x, y) {
+    var g = '#55534B';
+    if (k === 'ok') { disc(x, y, 25, '#3FA34D'); ring(x, y, 25, WHITE, 3); text('OK', x, y + 1, 15, WHITE, 'center', '800'); return; }
+    disc(x, y, 26, g); ring(x, y, 26, WHITE, 3);
+    if (k === 'back') { c.strokeStyle = WHITE; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.arc(x + 2, y + 2, 11, -Math.PI * 0.9, Math.PI * 0.5); c.stroke(); poly([x - 16, y - 4, x - 4, y - 12, x - 4, y + 2], WHITE); return; }
+    if (k === 'pad' || k === 'up') poly([x, y - 20, x - 7, y - 11, x + 7, y - 11], WHITE);
+    if (k === 'pad') poly([x, y + 20, x - 7, y + 11, x + 7, y + 11], WHITE);
+    if (k === 'pad' || k === 'lr') { poly([x - 20, y, x - 11, y - 7, x - 11, y + 7], WHITE); poly([x + 20, y, x + 11, y - 7, x + 11, y + 7], WHITE); }
+    disc(x, y, 6, 'rgba(255,255,255,0.5)');
+  }
+  /** A little map, for Back to the map. */
+  function mapPic(x, y) {
+    box(x - 24, y - 20, 48, 40, 10, '#7CC96A'); frame(x - 24, y - 20, 48, 40, 10, WHITE, 3);
+    for (var i = 0; i < 4; i++) disc(x - 14 + i * 9, y + 8 - i * 6, 3, WHITE);
+    star(x + 13, y - 9, 7, GOLD);
+  }
+  /**
+   * Help without words: the remote's buttons, each with a picture of what it does. items [{k, pic(x, y)}]; a Back
+   * button with no picture gets the little map.
+   */
+  function keys(items, y) {
+    y = y || H - 44;
+    var i, wd = 0, gap = 34, sizes = [];
+    for (i = 0; i < items.length; i++) { var it = items[i], one = 56 + (it.pic || it.k === 'back' ? 66 : 0); sizes.push(one); wd += one; }
+    wd += gap * (items.length - 1) + 40;
+    box(W / 2 - wd / 2, y - 36, wd, 72, 36, 'rgba(255,255,255,0.92)');
+    var x = W / 2 - wd / 2 + 20;
+    for (i = 0; i < items.length; i++) {
+      keyPic(items[i].k, x + 28, y);
+      if (items[i].pic) items[i].pic(x + 56 + 36, y);
+      else if (items[i].k === 'back') mapPic(x + 56 + 36, y);
+      x += sizes[i] + gap;
+    }
+  }
+  D.keys = keys; D.keyPic = keyPic;
 
   /**
    * Travel from one world to another: the new one opens on top as the same player, then the old one closes without
@@ -367,6 +409,9 @@ var WorldKit = (function () {
       {id: 'visit', x: def.visitAt[0], y: def.visitAt[1], name: WORDS.visit, about: WORDS.visitAbout, kit: true},
       {id: 'gate', x: def.gateAt[0], y: def.gateAt[1], name: WORDS.gate, about: WORDS.gateAbout, kit: true}]);
     var col = def.colours, ACCENT = col.accent, SOFT = col.soft, TEXT = col.ink || INK;
+    // young: for children who can't read yet. Pictures of the buttons, help said again when they go quiet, and the
+    // voice always on (ADR 0115). Every world says each place and what to do there out loud.
+    var YOUNG = !!def.young, idle = 0, nudges = 0;
     var CHEER = CHEERS.concat(def.cheers || []);
 
     function fresh() {
@@ -406,7 +451,20 @@ var WorldKit = (function () {
       var p = whoPlays();
       return p && p.name && !p.together ? p.name : L(WORDS.superstar);
     }
-    function say(t, loud) { msg = {text: t, t: 0}; if (loud !== false) speak(t, def.pitch); }
+    function say(t, loud) { msg = {text: t, t: 0}; if (loud !== false || YOUNG) speak(t, def.pitch, YOUNG); }
+    /** What to do in a place, as spoken: its talk (words, or a function of w giving words), else nothing. */
+    function talkOf(p) {
+      if (!p || !p.talk) return '';
+      var t = typeof p.talk === 'function' ? p.talk(w) : p.talk;
+      return t ? (typeof t === 'string' ? t : L(t)) : '';
+    }
+    /** Said when a young player has pressed nothing for a while: what to do next. */
+    function nudge() {
+      if (scene === 'map' && !walk) { var p = PLACES[here]; say(L(p.name) + '! ' + L(p.about) + '. ' + L(WORDS.pressGo)); }
+      else if (scene === 'gate' && gate.list.length) say(L(gate.list[gate.at].world.name) + '. ' + L(WORDS.pressGoWorld));
+      else if (scene === 'friend' || scene === 'mail') say(L(WORDS.pressNext));
+      else { var pl = placeOf(scene); if (pl && w.s) { var t = talkOf(pl); if (t) say(t); } }
+    }
     var lastCheer = -1;
     function cheer() {
       var i = Math.floor(rnd() * CHEER.length);
@@ -448,6 +506,8 @@ var WorldKit = (function () {
       part: part, burst: burst, confetti: confetti, name: playerName, toMap: function () { toMap(); },
       words: WORDS, card: function (title, line2, helpText) { card(title, line2, helpText); },
       banner: function () { banner(); }, particles: function () { particles(); }, jar: function (x, y) { jar(x, y); },
+      young: YOUNG, keys: function (items, y) { keys(items, y); },
+      again: function (line) { say((line ? line + ' ' : '') + L(WORDS.againTalk)); },
       help: help, title: function (s) { text(s, 40, 64, 30, WHITE, 'left', '800', ACCENT); }
     };
 
@@ -480,7 +540,7 @@ var WorldKit = (function () {
       burst(p.x, p.y - 40, 24, 260);
       if (p.id === 'visit') openVisit();
       else if (p.id === 'gate') { gate = openGate(def.id); scene = 'gate'; say(L(WORDS.gatePick)); }
-      else { w.s = {}; scene = p.id; if (p.open) p.open(w); }
+      else { w.s = {}; scene = p.id; if (p.open) p.open(w); var t = talkOf(p); if (t) say(t); }
     }
     function placeOf(id) { for (var i = 0; i < PLACES.length; i++) if (PLACES[i].id === id) return PLACES[i]; return null; }
 
@@ -558,6 +618,8 @@ var WorldKit = (function () {
     function step(dt) {
       clock += dt;
       if (msg) { msg.t += dt; if (msg.t > 3.6) msg = null; }
+      idle += dt;
+      if (YOUNG && nudges < 3 && idle > (nudges ? 14 : 9) && scene !== 'visit') { nudges++; idle = 0; nudge(); }
       for (var i = parts.length - 1; i >= 0; i--) {
         var p = parts[i];
         p.life -= dt;
@@ -568,7 +630,11 @@ var WorldKit = (function () {
       for (i = floats.length - 1; i >= 0; i--) { floats[i].t += dt; if (floats[i].t > 1.2) floats.splice(i, 1); }
       if (walk) {
         walk.t += dt / 0.55;
-        if (walk.t >= 1) { here = walk.to; walk = null; say(L(PLACES[here].name) + '!', false); }
+        if (walk.t >= 1) {
+          here = walk.to; walk = null;
+          var at = PLACES[here];
+          say(L(at.name) + '! ' + L(at.about) + '.' + (YOUNG ? ' ' + L(WORDS.pressGo) : ''));
+        }
       }
       if (scene === 'visit') visit.t += dt;
       else if (scene === 'mail') mail.t += dt;
@@ -576,12 +642,14 @@ var WorldKit = (function () {
       else { var pl = placeOf(scene); if (pl && pl.step && w.s) pl.step(w, dt); }
     }
     function press(k) {
+      idle = 0; nudges = 0;
       if (scene === 'map') mapKey(k);
       else if (scene === 'friend') { if (k === OK) { scene = 'map'; sound('pop'); } }
       else if (scene === 'visit') visitKey(k);
       else if (scene === 'mail') mailKey(k);
       else if (scene === 'gate') {
         var to = gateKey(gate, k);
+        if (!to && YOUNG && k !== OK && gate.list.length) say(L(gate.list[gate.at].world.name) + '!');
         if (to) {
           store(); sound('whoosh'); say(fill(WORDS.offTo, L(worldOf(to).name)));
           travelling = to;
@@ -699,8 +767,10 @@ var WorldKit = (function () {
       var nf = nextFriendAt();
       text(nf ? fill(WORDS.jar, nf - save.coins) : L(WORDS.jarFull), 1250, 136, 16, TEXT, 'right', '700', 'rgba(255,255,255,0.85)');
       particles();
-      if (!quiet) { banner(760, 640); help(L(WORDS.mapHelp)); }
+      if (!quiet) { banner(760, 640); if (YOUNG) keys([{k: 'pad', pic: walkPic}, {k: 'ok', pic: goPic}]); else help(L(WORDS.mapHelp)); }
     }
+    function walkPic(x, y) { oval(x - 9, y + 6, 9, 13, TEXT); oval(x + 9, y - 6, 9, 13, TEXT); }
+    function goPic(x, y) { box(x - 18, y - 22, 36, 44, 16, ACCENT); disc(x + 8, y + 2, 3, WHITE); sparkle(x + 22, y - 18, 8, GOLD); }
     function dim() { c.fillStyle = 'rgba(30,20,60,0.45)'; c.fillRect(0, 0, W, H); }
     function noteCard(n, x, y, t) {
       c.save(); c.translate(x, y); c.rotate(Math.sin(t * 1.5) * 0.02);
@@ -734,7 +804,7 @@ var WorldKit = (function () {
           }
         }
         if (!v.list.length) { var ls = wrap(L(WORDS.nobodyYet), 20, 360); for (i = 0; i < ls.length; i++) text(ls[i], W / 2 + 170, 330 + i * 30, 20, '#6A6380', 'center', '700'); }
-        banner(); help(L(WORDS.visitHelp));
+        banner(); if (YOUNG) keys([{k: 'lr'}, {k: 'ok', pic: goPic}, {k: 'back'}]); else help(L(WORDS.visitHelp));
         return;
       }
       // In their world: what they have made, and the note being written.
@@ -744,7 +814,7 @@ var WorldKit = (function () {
         var what = v.step === 'note' ? L(WORDS.pickNote) : L(WORDS.pickSticker), ww = width(what, 24, '800') + 120;
         box(400 - ww / 2, 244, ww, 44, 22, WHITE);
         text('◀  ' + what + '  ▶', 400, 266, 24, ACCENT, 'center', '800');
-        help(L(WORDS.noteHelp));
+        if (YOUNG) keys([{k: 'lr'}, {k: 'ok'}, {k: 'back'}]); else help(L(WORDS.noteHelp));
       } else {
         particles();
         card(fill(WORDS.noteLeft, v.host.person.name), L(CHEER[save.coins % CHEER.length]), L(WORDS.visitDone));
@@ -759,7 +829,7 @@ var WorldKit = (function () {
       noteCard(n, W / 2, 370, t);
       text((m.at + 1) + ' / ' + m.list.length, W / 2, 560, 22, WHITE, 'center', '800');
       particles();
-      help(L(WORDS.mailHelp));
+      if (YOUNG) keys([{k: 'ok'}, {k: 'back'}]); else help(L(WORDS.mailHelp));
     }
     function drawFriendScene() {
       drawMap(true); dim();
@@ -771,7 +841,7 @@ var WorldKit = (function () {
       text(f.name, W / 2, 516, 44, ACCENT, 'center', '800');
       text(L(f.kind), W / 2, 560, 24, '#6A6380', 'center', '700');
       particles();
-      help(L(WORDS.carryOn));
+      if (YOUNG) keys([{k: 'ok'}]); else help(L(WORDS.carryOn));
     }
     function render() {
       c.setTransform(1, 0, 0, 1, 0, 0);
@@ -780,7 +850,7 @@ var WorldKit = (function () {
       else if (scene === 'friend') drawFriendScene();
       else if (scene === 'visit') drawVisit();
       else if (scene === 'mail') drawMail();
-      else if (scene === 'gate') { drawMap(true); drawGate(c, gate, clock); banner(); }
+      else if (scene === 'gate') { drawMap(true); drawGate(c, gate, clock, YOUNG); banner(); }
       else { var pl = placeOf(scene); if (pl && pl.draw && w.s) pl.draw(w); }
     }
 
@@ -837,7 +907,7 @@ var WorldKit = (function () {
     return {open: open, rules: {def: def, PLACES: PLACES, WORDS: WORDS, CHEERS: CHEER, KIND: KIND, keyOf: keyOf, tidy: tidy, friendsFor: friendsFor,
       begin: begin, press: press, back: back, step: step, render: function () { render(); },
       useContext: function (ctx) { c = ctx; ctxOwn = null; },
-      state: function () { return {scene: scene, here: here, save: save, key: saveKey, walking: !!walk, place: w.s, visit: visit, mail: mail, gate: gate, travelling: travelling}; }}};
+      state: function () { return {scene: scene, here: here, save: save, key: saveKey, walking: !!walk, place: w.s, visit: visit, mail: mail, gate: gate, travelling: travelling, said: msg ? msg.text : ''}; }}};
   }
 
   /** The Rainbow Gate's picture on another world's map (Candy Land), drawn on ctx. */

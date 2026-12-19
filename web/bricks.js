@@ -37,6 +37,12 @@ var Bricks = (function () {
   var BUILD_MORE = ['Coloque mais alguns blocos primeiro!', 'Pop a few more bricks on first!', '¡Pon unos bloques más primero!', 'Setz erst noch ein paar Steine drauf!', 'Сначала добавь ещё пару кубиков!'];
   var BUILD_AGAIN = ['OK construir outra  ·  Voltar mapa', 'OK to build another  ·  Back to the map', 'OK construir otra  ·  Atrás mapa', 'OK noch eins bauen  ·  Zurück zur Karte', 'OK построить ещё  ·  «Назад» на карту'];
   var PLANS_PICK = ['Escolha o que construir', 'Pick what to build', 'Elige qué construir', 'Wähl, was du baust', 'Выберите, что строить'];
+
+  // What to do in each place, said out loud as you go in (ADR 0115).
+  var BUILD_TALK = ['Construa o que quiser! Use as setas para mover, o OK para pôr ou tirar um bloco, e a seta para baixo para as cores.', 'Build anything you like! Use the arrows to move, OK to add or take off a brick, and the down arrow for colours.', '¡Construye lo que quieras! Usa las flechas para moverte, OK para poner o quitar un bloque, y la flecha abajo para los colores.', 'Bau, was du willst! Mit den Pfeilen bewegen, mit OK einen Stein setzen oder wegnehmen, und mit dem Pfeil nach unten die Farben.', 'Строй что хочешь! Стрелки двигают, OK ставит или убирает кубик, а стрелка вниз открывает цвета.'];
+  var PLANS_TALK = ['Escolha o que construir com as setas e aperte OK. Depois deslize cada bloco até o lugar certo e aperte OK para soltar.', 'Pick what to build with the arrows and press OK. Then slide each brick into place and press OK to drop it.', 'Elige qué construir con las flechas y pulsa OK. Luego mueve cada bloque a su sitio y pulsa OK para soltarlo.', 'Wähl mit den Pfeilen, was du baust, und drück OK. Dann schieb jeden Stein an seinen Platz und drück OK, um ihn fallen zu lassen.', 'Выбери стрелками, что строить, и нажми OK. Потом двигай каждый кубик на место и нажимай OK, чтобы его опустить.'];
+  var RACE_TALK = ['Use as setas para cima e para baixo para trocar de pista. Pegue os blocos e pule nas rampas!', 'Use the up and down arrows to change lanes. Grab the bricks and hit the ramps for big air!', 'Usa las flechas arriba y abajo para cambiar de carril. ¡Coge los bloques y salta en las rampas!', 'Mit den Pfeilen hoch und runter wechselst du die Spur. Schnapp dir die Steine und nimm die Rampen!', 'Стрелки вверх и вниз меняют полосу. Собирай кубики и прыгай с трамплинов!'];
+  var TOWN_TALK = ['Tudo o que você constrói mora aqui. Escolha alguém com as setas e aperte OK para dar oi.', 'Everything you build lives here. Pick someone with the arrows and press OK to say hi.', 'Todo lo que construyes vive aquí. Elige a alguien con las flechas y pulsa OK para saludar.', 'Alles, was du baust, wohnt hier. Wähl jemanden mit den Pfeilen und drück OK, um Hallo zu sagen.', 'Всё, что ты строишь, живёт здесь. Выбери кого-нибудь стрелками и нажми OK, чтобы поздороваться.'];
   var PLANS_PICK_HELP = ['◀ ▶ escolher  ·  OK começar  ·  Voltar mapa', '◀ ▶ pick  ·  OK to start  ·  Back to the map', '◀ ▶ elegir  ·  OK empezar  ·  Atrás mapa', '◀ ▶ wählen  ·  OK los  ·  Zurück zur Karte', '◀ ▶ выбрать  ·  OK начать  ·  «Назад» на карту'];
   var PLANS_HELP = ['◀ ▶ deslizar o bloco  ·  OK soltar  ·  Voltar mapa', '◀ ▶ slide the brick  ·  OK to drop it  ·  Back to the map', '◀ ▶ mover el bloque  ·  OK soltar  ·  Atrás mapa', '◀ ▶ Stein schieben  ·  OK fallen lassen  ·  Zurück zur Karte', '◀ ▶ двигать кубик  ·  OK уронить  ·  «Назад» на карту'];
   var PERFECT = ['Clique! Perfeito!', 'Click! Perfect!', '¡Clic! ¡Perfecto!', 'Klick! Perfekt!', 'Щёлк! Идеально!'];
@@ -561,6 +567,7 @@ var Bricks = (function () {
 
   // MARK: - The world itself
 
+  PLACES[0].talk = BUILD_TALK; PLACES[1].talk = PLANS_TALK; PLACES[2].talk = RACE_TALK; PLACES[3].talk = TOWN_TALK;
   PLACES[0].open = BUILD.open; PLACES[0].key = BUILD.key; PLACES[0].step = BUILD.step; PLACES[0].draw = BUILD.draw;
   PLACES[1].open = PLANS.open; PLACES[1].key = PLANS.key; PLACES[1].step = PLANS.step; PLACES[1].draw = PLANS.draw;
   PLACES[2].open = RACE.open; PLACES[2].key = RACE.key; PLACES[2].step = RACE.step; PLACES[2].draw = RACE.draw;
@@ -590,7 +597,7 @@ var Bricks = (function () {
   var rules = world.rules;
   rules.MODELS = MODELS; rules.FRIENDS = FRIENDS; rules.NOTES = NOTES; rules.COLOURS = COLOURS; rules.COLOUR_NAMES = COLOUR_NAMES;
   rules.words = function () {
-    return [TITLE, STUDS, BUILD_HELP, DONE, BUILD_DONE, BUILD_MORE, BUILD_AGAIN, PLANS_PICK, PLANS_PICK_HELP, PLANS_HELP, PERFECT, NEARLY, BUILT,
+    return [BUILD_TALK, PLANS_TALK, RACE_TALK, TOWN_TALK, TITLE, STUDS, BUILD_HELP, DONE, BUILD_DONE, BUILD_MORE, BUILD_AGAIN, PLANS_PICK, PLANS_PICK_HELP, PLANS_HELP, PERFECT, NEARLY, BUILT,
       TO_TOWN, PLANS_AGAIN, BUILT_N, RACE_HELP, BIG_AIR, BRICK_PARTY, RACE_DONE, FINISH, TOWN_HELP, TOWN_EMPTY, TOWN_HI, TOWN_WALL, TOWN_OF]
       .concat(HELLO, CHEERS, NOTES, COLOUR_NAMES);
   };
