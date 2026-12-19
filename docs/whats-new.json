@@ -2,6 +2,24 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "four-in-a-row",
+      "date": "2026-12-20",
+      "en": ["Four in a row, TV against TV", "Play Kea the robot, pass the remote, or play the kids in another room on their own TV"],
+      "pt": ["Quatro em linha, TV contra TV", "Jogue com o Kea, passe o controle, ou jogue com as crianças de outro quarto na TV delas"],
+      "es": ["Cuatro en raya, tele contra tele", "Juega con Kea, pásate el mando, o juega con los niños de otro cuarto en su propia tele"],
+      "de": ["Vier gewinnt, Fernseher gegen Fernseher", "Gegen Kea, mit Fernbedienung im Wechsel oder gegen die Kinder am Fernseher im anderen Zimmer"],
+      "ru": ["Четыре в ряд: ТВ против ТВ", "Играйте с Кеа, передавайте пульт или играйте с детьми из другой комнаты на их телевизоре"]
+    },
+    {
+      "id": "notes-between-tvs",
+      "date": "2026-12-20",
+      "en": ["Kind notes reach every TV", "A note left in someone's world waits for them on whichever TV in the house they play on next"],
+      "pt": ["Os bilhetes chegam a todas as TVs", "Um bilhete deixado no mundo de alguém espera por ele na TV da casa onde for jogar"],
+      "es": ["Las notas llegan a todas las teles", "Una nota en el mundo de alguien le espera en la tele de la casa donde juegue después"],
+      "de": ["Grüße erreichen jeden Fernseher", "Ein Gruß in der Welt von jemandem wartet auf dem Fernseher im Haus, an dem er als Nächstes spielt"],
+      "ru": ["Записки доходят до всех телевизоров", "Записка в чужом мире ждёт на том телевизоре дома, где человек сыграет в следующий раз"]
+    },
+    {
       "id": "worlds-talk",
       "date": "2026-12-20",
       "en": ["The kids' worlds talk", "Each place says what to do out loud, and the Dino World shows the buttons as pictures"],

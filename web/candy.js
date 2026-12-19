@@ -15,7 +15,7 @@
  * different treat is a lovely surprise, and every step earns sparkles and a few warm words. Sparkles fill a jar, and
  * each full jar brings a new friend to Candy Land. Played with the arrows and OK; Back goes up one level (a place to
  * the map, the map to Games). Saved on this TV only, one save per person (btv.candy.<id>; the first person to play keeps the
- * old shared btv.candy), nothing is sent. Google TV runs this same file in
+ * old shared btv.candy). Linked to Beyond Family, notes and a copy to visit reach the house's other TVs (link.js, ADR 0116); nothing else is sent. Google TV runs this same file in
  * TableActivity's WebView (start "candy"). The words are the game's own, in all five languages, like guides.js.
  * Plain ES5: one canvas, plain shapes, nothing to download, no emoji font needed.
  */
@@ -374,7 +374,7 @@ var Candy = (function () {
     if (Array.isArray(s.notes)) for (i = 0; i < s.notes.length && out.notes.length < 12; i++) {
       var n = s.notes[i];
       if (n && typeof n === 'object') out.notes.push({from: typeof n.from === 'string' ? n.from.slice(0, 40) : '', note: whole(n.note, NOTES.length),
-        sticker: whole(n.sticker, STICKERS.length), at: typeof n.at === 'number' ? n.at : 0, seen: !!n.seen});
+        sticker: whole(n.sticker, STICKERS.length), at: typeof n.at === 'number' ? n.at : 0, seen: !!n.seen, ref: typeof n.ref === 'string' ? n.ref.slice(0, 32) : undefined});
     }
     if (typeof out.sold !== 'number' || out.sold < 0) out.sold = 0;
     out.level = Math.max(out.level || 0, levelFor(out.sold));
@@ -391,7 +391,24 @@ var Candy = (function () {
     }
     return tidy(s);
   }
-  function store() { write(saveKey, save); }
+  // The house's other TVs (link.js, ADR 0116): their notes for everybody here, and their saves for visits.
+  var house = null;
+  function store() { write(saveKey, save); if (window.Link) Link.saveUp('candy', whoPlays(), save); }
+  /** Brings the notes left on the other TVs into everybody's saves here, and pops up any new ones for the player. */
+  function hearHouse(h) {
+    house = h;
+    var all = window.Scores && Scores.people ? Scores.people() : [], fresh = 0;
+    for (var i = 0; i < all.length; i++) {
+      var id = Link.member(all[i]);
+      if (!id) continue;
+      var k = keyOf(all[i]), mine = k === saveKey, sv = mine ? save : read(k);
+      var got = Link.mergeNotes(sv && sv.notes, h.notes, id, 12);
+      if (!got.changed) continue;
+      if (mine) { save.notes = got.notes; write(saveKey, save); fresh = got.fresh; }
+      else { if (!sv || typeof sv !== 'object') continue; sv.notes = got.notes; write(k, sv); }
+    }
+    if (fresh && live && scene === 'map' && !walk) openMail(true);
+  }
 
   /** How many friends the sparkles have brought so far. */
   function friendsFor(n) { var f = 0; for (var i = 0; i < FRIENDS.length; i++) if (n >= FRIENDS[i].at) f = i + 1; return f; }
@@ -958,8 +975,10 @@ var Candy = (function () {
     for (var i = 0; i < all.length; i++) {
       var p = all[i];
       if (me && p.id === me.id) continue;
-      var k = keyOf(p), sv = read(k);
-      if (sv && typeof sv === 'object') out.push({person: p, key: k, save: tidy(sv)});
+      // Their world as the house last saw it (they may play on another TV), else as it is on this one.
+      var k = keyOf(p), sv = read(k), there = window.Link ? Link.saveOf(house, p) : null;
+      if (there && typeof there === 'object') out.push({person: p, key: k, save: tidy(there)});
+      else if (sv && typeof sv === 'object') out.push({person: p, key: k, save: tidy(sv)});
     }
     return out;
   }
@@ -992,9 +1011,12 @@ var Candy = (function () {
     var v = visit, me = window.Scores && Scores.who(), sv = read(v.host.key);
     if (!sv || typeof sv !== 'object') sv = {};
     var notes = Array.isArray(sv.notes) ? sv.notes : [];
-    notes.unshift({from: me ? me.name : '', note: v.note, sticker: v.sticker, at: Date.now(), seen: false});
+    var ref = window.Link ? Link.ref() : undefined;
+    notes.unshift({from: me ? me.name : '', note: v.note, sticker: v.sticker, at: Date.now(), seen: false, ref: ref});
     sv.notes = notes.slice(0, 12);
     write(v.host.key, sv);
+    // And to the house's other TVs, so it's there whichever TV they play on next.
+    if (window.Link) Link.sendNote('candy', v.host.person, me, v.note, v.sticker, ref);
     v.step = 'sent'; v.t = 0;
     give(3, 640, 300); point();
     sound('yay'); confetti();
@@ -1013,6 +1035,7 @@ var Candy = (function () {
   function readNote() {
     var n = mail.list[mail.at];
     n.seen = true; store();
+    if (n.ref && window.Link) Link.seen(n.ref);
     sound('friend'); burst(640, 300, 30, 280, 2);
     say(fill(NOTE_FROM, n.from || L(FROM_FAMILY)) + ' ' + L(NOTES[n.note] || NOTES[0]));
   }
@@ -2410,6 +2433,8 @@ var Candy = (function () {
   /** Fresh state for a visit: the map, and a hello. */
   function begin(start) {
     save = load();
+    house = null;
+    if (window.Link) Link.world('candy', hearHouse);
     seed = (Date.now() % 100000) + 7;
     scene = 'map'; here = 0; walk = null; shop = null; kitchen = null; visit = null; mail = null; gate = null; travelling = null; parts = []; floats = []; pending = 0; newFriend = -1; clock = 0;
     // Friends earned on another visit (or a newer list) are counted again, quietly.

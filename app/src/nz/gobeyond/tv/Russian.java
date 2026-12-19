@@ -310,6 +310,7 @@ final class Russian {
             case "Silly games": return "Весёлые игры";
             case "Light show": return "Световое шоу";
             case "Arcade": return "Аркада";
+            case "Four in a row": return "Четыре в ряд";
             case "Let's play": return "Играем";
             case "Party time": return "Время вечеринки";
             case "Round the house": return "Дома";

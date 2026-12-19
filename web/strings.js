@@ -794,6 +794,7 @@ var I18N = (function () {
     "C,C♯,D,D♯,E,F,F♯,G,G♯,A,A♯,B": "C,C♯,D,D♯,E,F,F♯,G,G♯,A,A♯,H",
     // The arcade (arcade.js)
     "Arcade": "Spielhalle",
+    "Four in a row": "Vier gewinnt",
     "Let's play": "Los, spielen!",
     "Party time": "Partyzeit",
     "Round the house": "Rund ums Haus",
@@ -1921,6 +1922,7 @@ var I18N = (function () {
     "C,C♯,D,D♯,E,F,F♯,G,G♯,A,A♯,B": "До,До♯,Ре,Ре♯,Ми,Фа,Фа♯,Соль,Соль♯,Ля,Ля♯,Си",
     // The arcade (arcade.js)
     "Arcade": "Аркада",
+    "Four in a row": "Четыре в ряд",
     "Let's play": "Играем",
     "Party time": "Время вечеринки",
     "Round the house": "Дома",
