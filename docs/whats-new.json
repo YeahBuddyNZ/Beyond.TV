@@ -2,6 +2,15 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "music-world",
+      "date": "2026-12-19",
+      "en": ["A Music World to play in", "Play songs on lily pads, drum along, make up your own song and sing it on stage"],
+      "pt": ["Um Mundo da Música", "Toque músicas nos nenúfares, toque tambor, invente a sua música e cante no palco"],
+      "es": ["Un Mundo de la Música", "Toca canciones en nenúfares, toca el tambor, inventa tu canción y cántala en el escenario"],
+      "de": ["Eine Musikwelt zum Spielen", "Lieder auf Seerosen spielen, mittrommeln, ein eigenes Lied erfinden und auf der Bühne singen"],
+      "ru": ["Музыкальный мир", "Играйте песни на кувшинках, стучите в барабан, сочините свою песню и спойте её на сцене"]
+    },
+    {
       "id": "brick-world",
       "date": "2026-12-19",
       "en": ["A Brick World to build in", "Build anything, follow plans, race, and walk through the Rainbow Gate to the other worlds"],

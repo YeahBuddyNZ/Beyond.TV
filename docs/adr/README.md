@@ -120,3 +120,4 @@ Each file is one decision: what we chose, why, and what it rules out. Short, pla
 | [0110](0110-candy-land-dessert-shop-and-visits.md) | Candy Land's Dessert Shop: design desserts, a counter, a shop that grows; one save per person; Visit to leave kind notes |
 | [0111](0111-kids-worlds-kit-and-rainbow-gate.md) | The kids' worlds share one kit (map, jar, friends, a save each, Visit and kind notes), and a Rainbow Gate on every map joins them up |
 | [0112](0112-leos-brick-world.md) | Leo's Brick World: Build Bench, Follow the Plans, Brick Racer and Brick Town, on the world kit |
+| [0113](0113-talias-music-world.md) | Talia's Music World: Piano Pond, Drum Hut, Song Maker and Star Stage, on the world kit |
