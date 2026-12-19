@@ -122,3 +122,4 @@ Each file is one decision: what we chose, why, and what it rules out. Short, pla
 | [0112](0112-leos-brick-world.md) | Leo's Brick World: Build Bench, Follow the Plans, Brick Racer and Brick Town, on the world kit |
 | [0113](0113-talias-music-world.md) | Talia's Music World: Piano Pond, Drum Hut, Song Maker and Star Stage, on the world kit |
 | [0114](0114-milos-dino-and-spider-world.md) | Milo's Dino and Spider World: Fossil Dig, Dino Dash, Web Weaver and Dino Nest, on the world kit |
+| [0115](0115-worlds-that-talk.md) | The kids' worlds say each place and what to do; the Dino World works without reading (button pictures, voice always on, help again when quiet) |

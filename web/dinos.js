@@ -33,26 +33,26 @@ var Dinos = (function () {
     stego: ['Estegossauro', 'Stegosaurus', 'Estegosaurio', 'Stegosaurus', 'Стегозавр'],
     longneck: ['Braquiossauro', 'Brachiosaurus', 'Braquiosaurio', 'Brachiosaurus', 'Брахиозавр'],
     ptero: ['Pterodáctilo', 'Pterodactyl', 'Pterodáctilo', 'Flugsaurier', 'Птеродактиль']};
-  var DIG_HELP = ['Setas mover  ·  OK cavar  ·  Voltar mapa', 'Arrows to move  ·  OK to dig  ·  Back to the map', 'Flechas mover  ·  OK cavar  ·  Atrás mapa', 'Pfeile bewegen  ·  OK graben  ·  Zurück zur Karte', 'Стрелки двигать  ·  OK копать  ·  «Назад» на карту'];
   var FOUND_BONE = ['Um osso!', 'A bone!', '¡Un hueso!', 'Ein Knochen!', 'Косточка!'];
   var FOUND_GEM = ['Uma gema brilhante!', 'A shiny gem!', '¡Una gema brillante!', 'Ein glänzender Edelstein!', 'Блестящий самоцвет!'];
   var BONES_LEFT = ['Ossos para achar: {n}', 'Bones to find: {n}', 'Huesos por encontrar: {n}', 'Noch {n} Knochen', 'Осталось косточек: {n}'];
   var WOKE = ['Você achou um {n}! Ele acordou!', 'You found a {n}! It\'s woken up!', '¡Encontraste un {n}! ¡Se ha despertado!', 'Du hast einen {n} gefunden! Er ist aufgewacht!', 'Вы нашли: {n}! Он проснулся!'];
   var TO_NEST = ['Ele foi morar no Ninho dos Dinos.', 'It\'s gone to live at the Dino Nest.', 'Se ha ido a vivir al Nido de Dinos.', 'Er wohnt jetzt im Dino-Nest.', 'Теперь он живёт в Гнезде динозавров.'];
-  var DIG_AGAIN = ['OK cavar de novo  ·  Voltar mapa', 'OK to dig again  ·  Back to the map', 'OK cavar otra vez  ·  Atrás mapa', 'OK nochmal graben  ·  Zurück zur Karte', 'OK копать ещё  ·  «Назад» на карту'];
-  var DASH_HELP = ['OK ou ▲ pular  ·  Voltar mapa', 'OK or ▲ to jump  ·  Back to the map', 'OK o ▲ saltar  ·  Atrás mapa', 'OK oder ▲ springen  ·  Zurück zur Karte', 'OK или ▲ прыжок  ·  «Назад» на карту'];
   var OOPS = ['Opa! Levanta e vai!', 'Oops! Up you get!', '¡Uy! ¡Arriba!', 'Hoppla! Weiter geht\'s!', 'Ой! Встаём и дальше!'];
   var DASH_DONE = ['Você pegou {n} gemas!', 'You grabbed {n} gems!', '¡Cogiste {n} gemas!', 'Du hast {n} Edelsteine geschnappt!', 'Собрано самоцветов: {n}!'];
-  var DASH_AGAIN = ['OK correr de novo  ·  Voltar mapa', 'OK to run again  ·  Back to the map', 'OK correr otra vez  ·  Atrás mapa', 'OK nochmal rennen  ·  Zurück zur Karte', 'OK бежать ещё  ·  «Назад» на карту'];
-  var WEB_HELP = ['Setas levar a aranha até o ponto que brilha  ·  Voltar mapa', 'Arrows take the spider to the glowing dot  ·  Back to the map', 'Las flechas llevan la araña al punto que brilla  ·  Atrás mapa', 'Pfeile bringen die Spinne zum leuchtenden Punkt  ·  Zurück zur Karte', 'Стрелки ведут паучка к светящейся точке  ·  «Назад» на карту'];
   var WEB_DONE = ['Que teia linda!', 'What a beautiful web!', '¡Qué telaraña tan bonita!', 'Was für ein schönes Netz!', 'Какая красивая паутинка!'];
-  var WEB_AGAIN = ['OK tecer outra  ·  Voltar mapa', 'OK to spin another  ·  Back to the map', 'OK tejer otra  ·  Atrás mapa', 'OK noch eins spinnen  ·  Zurück zur Karte', 'OK сплести ещё  ·  «Назад» на карту'];
-  var WEBS_N = ['Teias: {n}', 'Webs spun: {n}', 'Telarañas: {n}', 'Netze: {n}', 'Паутинок: {n}'];
-  var NEST_HELP = ['◀ ▶ escolher um ovo  ·  OK aquecer  ·  Voltar mapa', '◀ ▶ pick an egg  ·  OK to keep it warm  ·  Back to the map', '◀ ▶ elegir un huevo  ·  OK calentar  ·  Atrás mapa', '◀ ▶ Ei wählen  ·  OK wärmen  ·  Zurück zur Karte', '◀ ▶ выбрать яйцо  ·  OK согреть  ·  «Назад» на карту'];
   var WIGGLE = ['Ele está se mexendo!', 'It\'s wiggling!', '¡Se está moviendo!', 'Es wackelt!', 'Оно шевелится!'];
   var HATCHED = ['Nasceu um bebê {n}!', 'A baby {n} has hatched!', '¡Ha nacido un bebé {n}!', 'Ein Baby-{n} ist geschlüpft!', 'Вылупился малыш: {n}!'];
   var NEST_OF = ['Ninho dos Dinos de {n}', '{n}\'s Dino Nest', 'Nido de Dinos de {n}', '{n}s Dino-Nest', 'Гнездо динозавров: {n}'];
-  var NEST_DINOS = ['Dinossauros: {n}', 'Dinos: {n}', 'Dinos: {n}', 'Dinos: {n}', 'Динозавров: {n}'];
+  // What to do, said out loud, for a child who can't read yet (ADR 0115).
+  var DIG_TALK = ['Use as setas para mover a caixa branca. Aperte o botão do meio para cavar e achar os ossos!', 'Use the arrows to move the white box. Press the middle button to dig for bones!', 'Usa las flechas para mover el cuadro blanco. ¡Pulsa el botón del medio para cavar y buscar huesos!', 'Beweg das weiße Kästchen mit den Pfeilen. Drück die mittlere Taste, um nach Knochen zu graben!', 'Двигай белую рамку стрелками. Нажми среднюю кнопку, чтобы копать и искать косточки!'];
+  var DASH_TALK = ['Aperte o botão do meio para pular os troncos e pegar as gemas!', 'Press the middle button to jump over the logs and grab the gems!', '¡Pulsa el botón del medio para saltar los troncos y coger las gemas!', 'Drück die mittlere Taste, um über die Stämme zu springen und die Edelsteine zu schnappen!', 'Нажимай среднюю кнопку, чтобы прыгать через брёвна и собирать самоцветы!'];
+  var WEB_TALK = ['Use as setas para levar a aranha até o ponto que brilha!', 'Use the arrows to take the spider to the glowing dot!', '¡Usa las flechas para llevar la araña al punto que brilla!', 'Bring die Spinne mit den Pfeilen zum leuchtenden Punkt!', 'Веди паучка стрелками к светящейся точке!'];
+  var NEST_TALK = ['Escolha um ovo com as setas. Aperte o botão do meio para aquecer!', 'Pick an egg with the arrows. Press the middle button to keep it warm!', 'Elige un huevo con las flechas. ¡Pulsa el botón del medio para calentarlo!', 'Wähl ein Ei mit den Pfeilen. Drück die mittlere Taste, um es zu wärmen!', 'Выбери яйцо стрелками. Нажми среднюю кнопку, чтобы согреть его!'];
+  var LOOK_HERE = ['Olha! Tem um osso brilhando. Cave ali!', 'Look! A bone is sparkling. Dig there!', '¡Mira! Hay un hueso brillando. ¡Cava ahí!', 'Schau! Da glitzert ein Knochen. Grab dort!', 'Смотри! Там блестит косточка. Копай там!'];
+  var AGAIN = ['Aperte o botão do meio para jogar de novo!', 'Press the middle button to play again!', '¡Pulsa el botón del medio para jugar otra vez!', 'Drück die mittlere Taste, um nochmal zu spielen!', 'Нажми среднюю кнопку, чтобы сыграть ещё!'];
+  /** A place's spoken help: what to do, or how to go again once it's done. */
+  function talk(line) { return function (w) { return w.s && w.s.done ? AGAIN : line; }; }
 
   var PLACES = [
     {id: 'dig', x: 200, y: 560, name: ['Escavação de Fósseis', 'Fossil Dig', 'Excavación de Fósiles', 'Fossiliengrabung', 'Раскопки'],
@@ -234,6 +234,15 @@ var Dinos = (function () {
     } else if (id === 'nest') { d.oval(0, -14, 70, 24, '#A8875A'); egg(-22, -18, 18, '#4CA8FF', Math.sin(t * 5) * 0.1); egg(20, -18, 18, '#FF6FB5', -Math.sin(t * 5) * 0.1); }
   }
 
+  // MARK: - Little pictures for the button help (pictures, not words)
+
+  function boxPic(x, y) { var d = D(); d.box(x - 20, y - 20, 40, 40, 8, '#94735A'); d.frame(x - 22, y - 22, 44, 44, 9, WHITE, 4); }
+  function shovel(x, y) { var d = D(); d.line(x + 14, y - 22, x - 2, y + 4, 6, '#8A6A52'); d.poly([x - 14, y - 2, x + 4, y + 8, x - 6, y + 24, x - 22, y + 12], '#B8C4CC'); bone(x + 12, y + 16, 8, 0); }
+  function jumpPic(x, y) { var d = D(); d.box(x - 24, y + 8, 48, 16, 7, '#8A6A52'); d.line(x - 22, y + 2, x, y - 20, 4, INK); d.line(x, y - 20, x + 22, y + 2, 4, INK); d.poly([x + 22, y + 6, x + 12, y - 2, x + 24, y - 6], INK); }
+  function runPic(x, y) { dino('rex', x, y + 18, 0.28, COLOURS.rex, w0.clock * 2, 1); }
+  function warmPic(x, y) { var d = D(); egg(x, y + 2, 18, '#FF6FB5', 0); d.heart(x + 18, y - 16, 9, '#FF5A5A'); }
+  function webPic(x, y, s) { var d = D(); for (var i = 0; i < 6; i++) { var a = i / 6 * Math.PI * 2; d.line(x, y, x + Math.cos(a) * 16 * s, y + Math.sin(a) * 16 * s, 1.5, WHITE); } d.ring(x, y, 8 * s, WHITE, 1.5); d.ring(x, y, 14 * s, WHITE, 1.5); }
+
   // MARK: - The Fossil Dig
 
   var DC = 10, DR = 6, CELL = 76, DX = 640 - DC * CELL / 2, DY = 150;
@@ -242,13 +251,23 @@ var Dinos = (function () {
     for (i = 0; i < DC * DR; i++) cells.push({dug: false, bone: false, gem: false});
     for (i = 0; i < bones.length; i++) cells[bones[i][1] * DC + bones[i][0]].bone = true;
     for (var g = 0; g < 3; g++) { var at = Math.floor(w.rnd() * cells.length); if (!cells[at].bone) cells[at].gem = true; }
-    return {kind: kind, cells: cells, cx: 5, cy: 3, left: bones.length, done: false, t: 0, woke: 0};
+    return {kind: kind, cells: cells, cx: 5, cy: 3, left: bones.length, done: false, t: 0, woke: 0, miss: 0, hint: -1};
+  }
+  /** After a few empty digs, one bone still in the ground sparkles: never stuck digging nothing. */
+  function hiddenBone(s) {
+    var best = -1, far = 1e9;
+    for (var i = 0; i < s.cells.length; i++) {
+      if (!s.cells[i].bone || s.cells[i].dug) continue;
+      var d = Math.abs(i % DC - s.cx) + Math.abs(Math.floor(i / DC) - s.cy);
+      if (d < far) { far = d; best = i; }
+    }
+    return best;
   }
   var DIG = {
-    open: function (w) { w.s = newDig(w); w.say(w.fill(BONES_LEFT, w.s.left)); },
+    open: function (w) { w.s = newDig(w); },
     key: function (w, k) {
       var s = w.s;
-      if (s.done) { if (k === w.OK && s.woke > 1.2) { w.s = newDig(w); w.sound('pop'); } return; }
+      if (s.done) { if (k === w.OK && s.woke > 1.2) { w.s = newDig(w); w.sound('pop'); w.say(w.L(DIG_TALK)); } return; }
       if (k === w.LEFT) s.cx = Math.max(0, s.cx - 1);
       else if (k === w.RIGHT) s.cx = Math.min(DC - 1, s.cx + 1);
       else if (k === w.UP) s.cy = Math.max(0, s.cy - 1);
@@ -257,6 +276,8 @@ var Dinos = (function () {
         var cell = s.cells[s.cy * DC + s.cx], x = DX + s.cx * CELL + CELL / 2, y = DY + s.cy * CELL + CELL / 2;
         if (cell.dug) { w.sound('plop'); return; }
         cell.dug = true; w.sound('dig');
+        if (cell.bone) { s.miss = 0; s.hint = -1; }
+        else if (++s.miss >= 5 && s.hint < 0) { s.hint = hiddenBone(s); if (s.hint >= 0) w.say(w.L(LOOK_HERE)); }
         for (var i = 0; i < 6; i++) w.part(x, y, (w.rnd() - 0.5) * 300, -100 - w.rnd() * 200, 0.6, '#8A6A52', 6, 0, 600);
         if (cell.bone) {
           s.left--; w.give(1, x, y - 30); w.sound('pick');
@@ -277,7 +298,7 @@ var Dinos = (function () {
     w.save.dinos[s.kind] = (w.save.dinos[s.kind] || 0) + 1;
     w.save.digs++;
     w.give(10, 640, 300); w.point(); w.sound('roar'); w.confetti();
-    w.say(w.fill(WOKE, w.L(DINO_NAMES[s.kind])) + ' ' + w.L(TO_NEST));
+    w.say(w.fill(WOKE, w.L(DINO_NAMES[s.kind])) + ' ' + w.L(TO_NEST) + ' ' + w.L(AGAIN));
   }
   function drawDig(w) {
     w0 = w;
@@ -298,12 +319,18 @@ var Dinos = (function () {
       d.box(DX - 20, DY - 20, DC * CELL + 40, DR * CELL + 40, 20, 'rgba(255,240,210,0.55)');
       dino(s.kind, 640, DY + DR * CELL - 20, 1.5 + rise * 0.3, COLOURS[s.kind], t, 1);
     } else d.frame(DX + s.cx * CELL - 2, DY + s.cy * CELL - 2, CELL + 4, CELL + 4, 12, WHITE, 5);
-    if (!s.done) d.text(w.fill(BONES_LEFT, s.left), 640, 120, 24, INK, 'center', '800');
+    if (!s.done && s.hint >= 0 && !s.cells[s.hint].dug) {
+      var hx = DX + (s.hint % DC) * CELL + CELL / 2, hy = DY + Math.floor(s.hint / DC) * CELL + CELL / 2;
+      for (i = 0; i < 4; i++) d.sparkle(hx + Math.cos(t * 3 + i * 1.6) * 26, hy + Math.sin(t * 3 + i * 1.6) * 26, 9 + Math.sin(t * 8 + i) * 3, GOLD);
+    }
+    // The bones as pictures: found ones bright, the ones still to find pale.
+    if (!s.done) { var all = BONES[s.kind].length, got = all - s.left, bw = 50, bx = 640 - (all - 1) * bw / 2; d.box(bx - 40, 88, (all - 1) * bw + 80, 48, 24, '#6E5038'); for (i = 0; i < all; i++) { var cc = d.ctx(); cc.save(); cc.globalAlpha = i < got ? 1 : 0.35; bone(bx + i * bw, 112, 17, 0); cc.restore(); } }
     w.title(w.L(PLACES[0].name));
     w.jar(1220, 78);
     w.particles();
-    if (s.done && s.woke > 1.2) w.card(w.fill(WOKE, w.L(DINO_NAMES[s.kind])), w.L(TO_NEST), w.L(DIG_AGAIN));
-    else if (!s.done) { w.banner(); w.help(w.L(DIG_HELP)); }
+    if (s.done && s.woke > 1.2) w.card(w.fill(WOKE, w.L(DINO_NAMES[s.kind])), w.L(TO_NEST), '');
+    else if (!s.done) { w.banner(); w.keys([{k: 'pad', pic: boxPic}, {k: 'ok', pic: shovel}, {k: 'back'}]); }
+    if (s.done && s.woke > 1.2) w.keys([{k: 'ok', pic: shovel}, {k: 'back'}]);
   }
 
   // MARK: - Dino Dash
@@ -313,7 +340,7 @@ var Dinos = (function () {
     open: function (w) { w.s = newDash(); w.sound('chime'); },
     key: function (w, k) {
       var s = w.s;
-      if (s.done) { if (k === w.OK) { w.s = newDash(); w.sound('pop'); } return; }
+      if (s.done) { if (k === w.OK) { w.s = newDash(); w.sound('pop'); w.say(w.L(DASH_TALK)); } return; }
       if ((k === w.OK || k === w.UP) && s.y >= 0) { s.vy = -980; s.y = -1; w.sound('whoosh'); }
     },
     step: function (w, dt) {
@@ -342,7 +369,7 @@ var Dinos = (function () {
       if (s.t >= DASH_TIME) {
         s.done = true; w.save.dashes++;
         w.give(5, 640, 300); w.point(); w.sound('yay'); w.confetti();
-        w.say(w.fill(DASH_DONE, s.got));
+        w.say(w.fill(DASH_DONE, s.got) + ' ' + w.L(AGAIN));
       }
     },
     draw: function (w) { drawDash(w); }
@@ -364,12 +391,16 @@ var Dinos = (function () {
     var bounce = s.slow ? Math.sin(t * 30) * 4 : 0;
     dino('rex', RUN_X, GROUND + s.y, 0.9, COLOURS.rex, t * 2, 1);
     explorer(RUN_X - 4, GROUND + s.y - 76 + bounce, 0.45, t, 1);
-    d.text(String(Math.max(0, Math.ceil(DASH_TIME - s.t))), 160, 150, 48, WHITE, 'center', '800', INK);
+    // How far to go, as a picture: the dino runs along the track to the flag.
+    var k = Math.min(1, s.t / DASH_TIME), tx = 340, tw = 600;
+    d.box(tx, 118, tw, 16, 8, 'rgba(255,255,255,0.7)'); d.box(tx, 118, tw * k, 16, 8, '#3FA34D');
+    d.line(tx + tw + 14, 92, tx + tw + 14, 136, 4, INK); d.poly([tx + tw + 16, 92, tx + tw + 50, 102, tx + tw + 16, 112], '#FF5A5A');
+    dino('rex', tx + tw * k, 130, 0.3, COLOURS.rex, t * 2, 1);
     w.title(w.L(PLACES[1].name));
     w.jar(1220, 78);
     w.particles();
-    if (s.done) w.card(w.fill(DASH_DONE, s.got), w.L(CHEERS[2]), w.L(DASH_AGAIN));
-    else { w.banner(); w.help(w.L(DASH_HELP)); }
+    if (s.done) { w.card(w.fill(DASH_DONE, s.got), w.L(CHEERS[2]), ''); w.keys([{k: 'ok', pic: runPic}, {k: 'back'}]); }
+    else { w.banner(); w.keys([{k: 'ok', pic: jumpPic}, {k: 'back'}]); }
   }
 
   // MARK: - The Web Weaver
@@ -402,7 +433,7 @@ var Dinos = (function () {
     open: function (w) { w.s = newWeb(w.save.webs); },
     key: function (w, k) {
       var s = w.s;
-      if (s.done) { if (k === w.OK) { w.save.webs++; w.store(); w.s = newWeb(w.save.webs); w.sound('pop'); } return; }
+      if (s.done) { if (k === w.OK) { w.save.webs++; w.store(); w.s = newWeb(w.save.webs); w.sound('pop'); w.say(w.L(WEB_TALK)); } return; }
       if (k === w.OK) { w.sound('pick'); return; }
       var to = nearestDot(s.at, k, w.LEFT, w.UP, w.RIGHT, w.DOWN);
       if (to < 0) return;
@@ -412,7 +443,7 @@ var Dinos = (function () {
         s.n++; w.note(392 + s.n * 40, 0.25, 'sine', 0.1);
         if (s.n <= 12) w.give(1, DOTS[to][0], DOTS[to][1] - 40);
         if (s.n >= WEBS[s.web].length) {
-          s.done = true; w.give(8, WCX, WCY); w.point(); w.sound('yay'); w.confetti(); w.say(w.L(WEB_DONE));
+          s.done = true; w.give(8, WCX, WCY); w.point(); w.sound('yay'); w.confetti(); w.say(w.L(WEB_DONE) + ' ' + w.L(AGAIN));
         }
       }
     },
@@ -437,13 +468,19 @@ var Dinos = (function () {
       d.disc(DOTS[i][0], DOTS[i][1], 10, glow ? GOLD : 'rgba(255,255,255,0.7)');
     }
     if (s.done) for (i = 0; i < 20; i++) d.sparkle(DOTS[i % DOTS.length][0] + Math.sin(i) * 20, DOTS[i % DOTS.length][1] + Math.cos(i) * 20, 4 + Math.sin(t * 4 + i) * 2, '#BDE6FF');
+    // A dotted line from the spider to where it goes next, so the way is plain to see.
+    if (want >= 0) {
+      var ax = DOTS[s.at][0], ay = DOTS[s.at][1], bx2 = DOTS[want][0], by = DOTS[want][1], steps = 8;
+      for (i = 1; i < steps; i++) { var f = i / steps, pulse = (Math.sin(t * 6 - i) + 1) / 2; d.disc(ax + (bx2 - ax) * f, ay + (by - ay) * f, 3 + pulse * 3, 'rgba(255,240,140,' + (0.4 + pulse * 0.5) + ')'); }
+    }
     spider(DOTS[s.at][0], DOTS[s.at][1] + 40, 0.6, '#9E7BFF', t);
-    d.text(w.fill(WEBS_N, w.save.webs), 640, 690 - 60, 20, WHITE, 'center', '700');
+    // Webs spun, as little webs.
+    for (i = 0; i < Math.min(10, w.save.webs); i++) webPic(640 - (Math.min(10, w.save.webs) - 1) * 22 + i * 44, 620, 0.7);
     w.title(w.L(PLACES[2].name));
     w.jar(1220, 78);
     w.particles();
-    if (s.done) w.card(w.L(WEB_DONE), w.L(CHEERS[1]), w.L(WEB_AGAIN));
-    else { w.banner(); w.help(w.L(WEB_HELP)); }
+    if (s.done) { w.card(w.L(WEB_DONE), w.L(CHEERS[1]), ''); w.keys([{k: 'ok', pic: function (x, y) { webPic(x, y, 1.2); }}, {k: 'back'}]); }
+    else { w.banner(); w.keys([{k: 'pad', pic: function (x, y) { spider(x, y + 8, 0.28, '#9E7BFF', t); }}, {k: 'back'}]); }
   }
 
   // MARK: - The Dino Nest
@@ -506,22 +543,23 @@ var Dinos = (function () {
     if (s && s.baby) { var bx = eggX(s.baby.at), up = Math.min(1, s.baby.t * 2); dino(s.baby.kind, bx, 500 - up * 40, 0.5, COLOURS[s.baby.kind], t * 2, 1); }
     for (i = 0; i < Math.min(sv.friends, FRIENDS.length); i++) if (FRIENDS[i].id === 'spider') spider(60 + i * 40, 250 + Math.sin(t + i) * 20, 0.35, FRIENDS[i].col, t);
     var total = 0; for (i = 0; i < KINDS.length; i++) total += (sv.dinos[KINDS[i]] || 0) + (sv.babies[KINDS[i]] || 0);
-    d.text(w.fill(NEST_DINOS, total), 640, 640, 22, INK, 'center', '800');
+    for (i = 0; i < Math.min(12, total); i++) { var hx2 = 640 - (Math.min(12, total) - 1) * 18 + i * 36; d.disc(hx2, 636, 13, COLOURS[KINDS[i % KINDS.length]]); d.disc(hx2 + 5, 632, 3, INK); }
     w.jar(1220, 78);
     w.particles();
     if (owner) { var nm = w.fill(NEST_OF, owner); d.box(40, 96, d.width(nm, 28, '800') + 60, 54, 27, WHITE); d.text(nm, 70, 123, 28, '#3FA34D', 'left', '800'); }
-    else { w.title(w.L(PLACES[3].name)); w.banner(); w.help(w.L(NEST_HELP)); }
+    else { w.title(w.L(PLACES[3].name)); w.banner(); w.keys([{k: 'lr', pic: function (x, y) { egg(x, y + 4, 18, '#4CA8FF', 0); }}, {k: 'ok', pic: warmPic}, {k: 'back'}]); }
   }
 
   // MARK: - The world itself
 
+  PLACES[0].talk = talk(DIG_TALK); PLACES[1].talk = talk(DASH_TALK); PLACES[2].talk = talk(WEB_TALK); PLACES[3].talk = NEST_TALK;
   PLACES[0].open = DIG.open; PLACES[0].key = DIG.key; PLACES[0].step = DIG.step; PLACES[0].draw = DIG.draw;
   PLACES[1].open = DASH.open; PLACES[1].key = DASH.key; PLACES[1].step = DASH.step; PLACES[1].draw = DASH.draw;
   PLACES[2].open = WEB.open; PLACES[2].key = WEB.key; PLACES[2].step = WEB.step; PLACES[2].draw = WEB.draw; PLACES[2].back = WEB.back;
   PLACES[3].open = NEST.open; PLACES[3].key = NEST.key; PLACES[3].step = NEST.step; PLACES[3].draw = NEST.draw;
 
   var world = WorldKit.make({
-    id: 'dinos', cls: 'bt-dinos', title: TITLE, coin: COIN, pitch: 0.95,
+    id: 'dinos', cls: 'bt-dinos', title: TITLE, coin: COIN, pitch: 0.95, young: true,
     colours: {ink: INK, accent: '#3FA34D', soft: AMBER},
     burst: GEMS.concat([GOLD, BONE]),
     places: PLACES, visitAt: [620, 470], gateAt: [900, 360],
@@ -546,8 +584,8 @@ var Dinos = (function () {
   var rules = world.rules;
   rules.KINDS = KINDS; rules.BONES = BONES; rules.WEBS = WEBS; rules.DOTS = DOTS; rules.FRIENDS = FRIENDS; rules.NOTES = NOTES; rules.warmUp = warmUp;
   rules.words = function () {
-    var out = [TITLE, COIN, DIG_HELP, FOUND_BONE, FOUND_GEM, BONES_LEFT, WOKE, TO_NEST, DIG_AGAIN, DASH_HELP, OOPS, DASH_DONE, DASH_AGAIN,
-      WEB_HELP, WEB_DONE, WEB_AGAIN, WEBS_N, NEST_HELP, WIGGLE, HATCHED, NEST_OF, NEST_DINOS].concat(HELLO, CHEERS, NOTES);
+    var out = [TITLE, COIN, FOUND_BONE, FOUND_GEM, BONES_LEFT, WOKE, TO_NEST, OOPS, DASH_DONE,
+      WEB_DONE, WIGGLE, HATCHED, NEST_OF, DIG_TALK, DASH_TALK, WEB_TALK, NEST_TALK, LOOK_HERE, AGAIN].concat(HELLO, CHEERS, NOTES);
     for (var i = 0; i < KINDS.length; i++) out.push(DINO_NAMES[KINDS[i]]);
     for (i = 0; i < FRIENDS.length; i++) out.push(FRIENDS[i].kind);
     return out;

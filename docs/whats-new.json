@@ -2,6 +2,15 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "worlds-talk",
+      "date": "2026-12-20",
+      "en": ["The kids' worlds talk", "Each place says what to do out loud, and the Dino World shows the buttons as pictures"],
+      "pt": ["Os mundos das crianças falam", "Cada lugar diz o que fazer em voz alta, e o mundo dos dinos mostra os botões em figuras"],
+      "es": ["Los mundos de los niños hablan", "Cada lugar dice en voz alta qué hacer, y el mundo de dinos muestra los botones en dibujos"],
+      "de": ["Die Kinderwelten sprechen", "Jeder Ort sagt laut, was zu tun ist, und die Dinowelt zeigt die Tasten als Bilder"],
+      "ru": ["Детские миры говорят", "Каждое место говорит вслух, что делать, а мир динозавров показывает кнопки картинками"]
+    },
+    {
       "id": "dino-world",
       "date": "2026-12-19",
       "en": ["A Dino and Spider World", "Dig up dinosaurs, ride through the jungle, spin spider webs and hatch dino eggs"],
