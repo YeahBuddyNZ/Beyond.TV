@@ -28,8 +28,8 @@ FILES.forEach(function (f) {
   if (f === 'worldkit.js') sandbox.window.WorldKit = sandbox.WorldKit;
 });
 ['Candy', 'Bricks', 'Tunes', 'Dinos'].forEach(function (n) { if (sandbox[n]) sandbox.window[n] = sandbox[n]; });
-var K = sandbox.WorldKit, Guides = sandbox.Guides, travelled = null;
-K.travel = function (to) { travelled = to; return true; };
+var K = sandbox.WorldKit, Guides = sandbox.Guides, travelled = null, travelledAs = null;
+K.travel = function (to, after, as) { travelled = to; travelledAs = as; return true; };
 var LEFT = 37, UP = 38, RIGHT = 39, DOWN = 40, OK = 13;
 
 var failed = 0, passed = 0;
@@ -204,6 +204,107 @@ check('Back from the gate goes to the map', C.state().scene === 'map');
   }
   check('after five empty digs, a bone sparkles', s.hint >= 0 && s.cells[s.hint].bone && !s.cells[s.hint].dug);
   R.render();
+})();
+
+// The volcano wakes once the other four Dino World games are played, and every game has levels (ADR 0116).
+(function () {
+  var D = sandbox.Dinos;
+  if (!D) return;
+  var R = D.rules, vi = -1;
+  R.PLACES.forEach(function (p, i) { if (p.id === 'volcano') vi = i; });
+  check('the Dino World has a volcano', vi >= 0);
+  check('levels go 1 to 5, up every two goes', R.level(0) === 1 && R.level(1) === 1 && R.level(2) === 2 && R.level(8) === 5 && R.level(50) === 5);
+  who = people[0]; store = {};
+  R.begin();
+  while (R.state().scene !== 'map') R.back();
+  check('the volcano starts asleep', !R.volcanoAwake(R.state().save));
+  walkTo(R, vi);
+  for (var i = 0; i < 30; i++) R.step(0.03);
+  check('arriving at the sleeping volcano says how to wake it', R.state().said.indexOf('asleep') >= 0);
+  R.press(OK);
+  check('a sleeping volcano can\'t be gone into', R.state().scene === 'map');
+  R.render();
+  check('the sleeping volcano draws', bad === 0);
+  var sv = R.state().save;
+  sv.digs = 1; sv.dashes = 1; sv.webs = 1;
+  // Hatch an egg: the fourth game, which wakes the volcano.
+  walkTo(R, 3); R.press(OK);
+  check('in the nest', R.state().scene === 'nest');
+  for (i = 0; i < 12 && !sv.hatched; i++) R.press(OK);
+  check('an egg hatched', sv.hatched === 1);
+  check('the volcano woke and said so', R.volcanoAwake(sv) && sv.volcanoSeen && R.state().said.indexOf('volcano has woken') >= 0);
+  while (R.state().scene !== 'map') R.back();
+  R.render();
+  walkTo(R, vi); R.press(OK);
+  check('the awake volcano can be gone into', R.state().scene === 'volcano' && R.state().said.indexOf('basket') >= 0);
+  var g = R.state().place, coins = sv.coins;
+  // Stand under every gem: move to its lane as it comes down.
+  for (i = 0; i < 1200 && !g.done; i++) {
+    var next = null;
+    for (var n = 0; n < g.things.length; n++) if (!next || g.things[n].k > next.k) next = g.things[n];
+    if (next && next.lane < g.lane) R.press(LEFT); else if (next && next.lane > g.lane) R.press(RIGHT);
+    R.step(0.05);
+    if (i % 9 === 0) R.render();
+  }
+  check('Volcano Catch ends', g.done && sv.volcanos === 1);
+  check('gems were caught', g.got > 5 && sv.coins > coins);
+  check('Volcano Catch draws', bad === 0);
+  R.press(OK);
+  check('OK plays the volcano again', R.state().scene === 'volcano' && !R.state().place.done);
+  // A second go is level 2, said out loud.
+  sv.volcanos = 1;
+  var h = R.state().place; h.t = 99; h.things = [];
+  R.step(0.05);
+  check('two goes: level up, said out loud', sv.volcanos === 2 && R.state().said.indexOf('Level 2') >= 0);
+  R.press(OK);
+  check('level 2 is a bit quicker', R.state().place.lvl === 2);
+  R.render();
+  // Webs count when they're finished, not when you leave.
+  while (R.state().scene !== 'map') R.back();
+  var webs = sv.webs;
+  walkTo(R, 2); R.press(OK); R.back();
+  check('leaving a web unfinished doesn\'t count it', sv.webs === webs);
+  check('a saved volcano comes back', JSON.parse(store['btv.dinos.k1']).volcanos === 2 && R.tidy(JSON.parse(store['btv.dinos.k1'])).volcanoSeen === true);
+})();
+
+// The mailbox stands out, with how many notes are waiting.
+(function () {
+  GAMES.forEach(function (g) {
+    var R = g.G.rules;
+    who = people[0]; store = {};
+    store['btv.' + g.id + '.k1'] = JSON.stringify({coins: 5, friends: 1, notes: [{from: 'Nikau', note: 1, sticker: 0, at: 1, seen: true}, {from: 'Nikau', note: 2, sticker: 1, at: 2, seen: false}]});
+    R.begin();
+    while (R.state().scene !== 'map') R.back();
+    for (var i = 0; i < 20; i++) { R.step(0.05); R.render(); }
+    check(g.id + ' draws the big mailbox', bad === 0);
+  });
+})();
+
+// Visiting another world keeps your own character (ADR 0116).
+(function () {
+  var D = sandbox.Dinos, B = sandbox.Bricks;
+  if (!D || !B) return;
+  who = people[0]; store = {};
+  D.rules.begin(null, 'bricks');
+  check('a visitor from Brick World stays themselves', D.rules.state().guest === 'bricks');
+  for (var i = 0; i < 20; i++) { D.rules.step(0.05); D.rules.render(); }
+  check('the visitor draws', bad === 0);
+  var gi = 0; D.rules.PLACES.forEach(function (p, n) { if (p.id === 'gate') gi = n; });
+  while (D.rules.state().scene !== 'map') D.rules.back();
+  walkTo(D.rules, gi); D.rules.press(OK); travelled = null; travelledAs = null; D.rules.press(OK);
+  check('going on through the gate keeps who you are', travelledAs === 'bricks');
+  D.rules.back();
+  D.rules.begin();
+  check('at home you are yourself', D.rules.state().guest === null);
+  D.rules.begin(null, 'dinos');
+  check('your own world is not a visit', D.rules.state().guest === null);
+  var C = sandbox.Candy.rules;
+  C.begin(null, 'dinos');
+  check('Candy Land keeps a visitor too', C.guest() === 'dinos');
+  for (i = 0; i < 20; i++) { C.step(0.05); C.render(); }
+  check('a visitor in Candy Land draws', bad === 0);
+  check('a character draws from any world', K.character(ctx, 'candy', 100, 100, 0.4, 1, 1, false) && K.character(ctx, 'tunes', 100, 100, 0.4, 1, 1, true));
+  C.back();
 })();
 
 console.log(passed + ' passed, ' + failed + ' failed');
