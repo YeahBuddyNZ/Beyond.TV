@@ -20,7 +20,7 @@ import java.io.InputStream;
 
 /**
  * Games, from the remote (ADR 0021): every game and family activity starts here on the TV, no phone needed. Karaoke,
- * board and card games against the robots, silly party games, Milo's Remote Control Land, London's Candy Land, Leo's Brick World, Talia's Music World, Build it and the light show (all TableActivity), a party, quiz night, the dinner
+ * board and card games against the robots, silly party games, Milo's Remote Control Land, London's Candy Land, Leo's Brick World, Talia's Music World, Milo's Dino and Spider World, Build it and the light show (all TableActivity), a party, quiz night, the dinner
  * question, the tidy-up race, Bedtime (ADR 0063) and How to play. Quiz night and the dinner question need Beyond Family, because everyone answers on their
  * phones. Same as Games.open in web/games.js: a picture for each, in groups (ADR 0047; four since Build it, ADR 0052, so they scroll). A game opens on top of
  * this screen and it stays open, so Back from a game comes back here, one step, not out to the home screen.
@@ -132,6 +132,7 @@ public class GamesActivity extends Activity {
             case "candy": return Ui.tr("A Terra dos Doces da London", "London's Candy Land", "La Tierra de los Dulces de London");
             case "bricks": return Ui.tr("O Mundo dos Blocos do Leo", "Leo's Brick World", "El Mundo de Bloques de Leo");
             case "tunes": return Ui.tr("O Mundo da Música da Talia", "Talia's Music World", "El Mundo de la Música de Talia");
+            case "dinos": return Ui.tr("O Mundo dos Dinossauros e Aranhas do Milo", "Milo's Dino and Spider World", "El Mundo de Dinos y Arañas de Milo");
             case "arcade": return Ui.tr("Fliperama", "Arcade", "Arcade");
             case "table": return Ui.tr("Jogos de tabuleiro e cartas", "Board and card games", "Juegos de mesa y cartas");
             case "silly": return Ui.tr("Jogos bobos", "Silly games", "Juegos locos");
@@ -163,6 +164,8 @@ public class GamesActivity extends Activity {
                         {"bricks", Ui.tr("O Mundo dos Blocos do Leo", "Leo's Brick World", "El Mundo de Bloques de Leo"), (Runnable) () -> TableActivity.open(a, "bricks")},
                         // Talia's Music World (web/tunes.js, ADR 0113), in the same WebView.
                         {"tunes", Ui.tr("O Mundo da Música da Talia", "Talia's Music World", "El Mundo de la Música de Talia"), (Runnable) () -> TableActivity.open(a, "tunes")},
+                        // Milo's Dino and Spider World (web/dinos.js, ADR 0114), in the same WebView.
+                        {"dinos", Ui.tr("O Mundo dos Dinossauros e Aranhas do Milo", "Milo's Dino and Spider World", "El Mundo de Dinos y Arañas de Milo"), (Runnable) () -> TableActivity.open(a, "dinos")},
                         {"arcade", Ui.tr("Fliperama", "Arcade", "Arcade"), (Runnable) () -> TableActivity.open(a, "arcade")},
                         {"table", Ui.tr("Jogos de tabuleiro e cartas", "Board and card games", "Juegos de mesa y cartas"), (Runnable) () -> TableActivity.open(a)},
                         {"silly", Ui.tr("Jogos bobos", "Silly games", "Juegos locos"), (Runnable) () -> TableActivity.open(a, "silly")},

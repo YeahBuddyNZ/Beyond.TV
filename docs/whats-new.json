@@ -2,6 +2,15 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "dino-world",
+      "date": "2026-12-19",
+      "en": ["A Dino and Spider World", "Dig up dinosaurs, ride through the jungle, spin spider webs and hatch dino eggs"],
+      "pt": ["Um Mundo de Dinos e Aranhas", "Desenterre dinossauros, corra pela selva, teça teias e choque ovos de dino"],
+      "es": ["Un Mundo de Dinos y Arañas", "Desentierra dinosaurios, corre por la selva, teje telarañas e incuba huevos de dino"],
+      "de": ["Eine Dino- und Spinnenwelt", "Dinos ausgraben, durch den Dschungel reiten, Netze spinnen und Dino-Eier ausbrüten"],
+      "ru": ["Мир динозавров и пауков", "Раскапывайте динозавров, мчитесь по джунглям, плетите паутинки и высиживайте яйца"]
+    },
+    {
       "id": "music-world",
       "date": "2026-12-19",
       "en": ["A Music World to play in", "Play songs on lily pads, drum along, make up your own song and sing it on stage"],
