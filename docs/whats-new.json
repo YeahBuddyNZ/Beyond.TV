@@ -2,6 +2,33 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "dino-world",
+      "date": "2026-12-19",
+      "en": ["A Dino and Spider World", "Dig up dinosaurs, ride through the jungle, spin spider webs and hatch dino eggs"],
+      "pt": ["Um Mundo de Dinos e Aranhas", "Desenterre dinossauros, corra pela selva, teça teias e choque ovos de dino"],
+      "es": ["Un Mundo de Dinos y Arañas", "Desentierra dinosaurios, corre por la selva, teje telarañas e incuba huevos de dino"],
+      "de": ["Eine Dino- und Spinnenwelt", "Dinos ausgraben, durch den Dschungel reiten, Netze spinnen und Dino-Eier ausbrüten"],
+      "ru": ["Мир динозавров и пауков", "Раскапывайте динозавров, мчитесь по джунглям, плетите паутинки и высиживайте яйца"]
+    },
+    {
+      "id": "music-world",
+      "date": "2026-12-19",
+      "en": ["A Music World to play in", "Play songs on lily pads, drum along, make up your own song and sing it on stage"],
+      "pt": ["Um Mundo da Música", "Toque músicas nos nenúfares, toque tambor, invente a sua música e cante no palco"],
+      "es": ["Un Mundo de la Música", "Toca canciones en nenúfares, toca el tambor, inventa tu canción y cántala en el escenario"],
+      "de": ["Eine Musikwelt zum Spielen", "Lieder auf Seerosen spielen, mittrommeln, ein eigenes Lied erfinden und auf der Bühne singen"],
+      "ru": ["Музыкальный мир", "Играйте песни на кувшинках, стучите в барабан, сочините свою песню и спойте её на сцене"]
+    },
+    {
+      "id": "brick-world",
+      "date": "2026-12-19",
+      "en": ["A Brick World to build in", "Build anything, follow plans, race, and walk through the Rainbow Gate to the other worlds"],
+      "pt": ["Um Mundo dos Blocos", "Construa o que quiser, siga planos, corra e passe pelo Portal do Arco-íris para os outros mundos"],
+      "es": ["Un Mundo de Bloques", "Construye lo que quieras, sigue planos, corre y cruza el Portal del Arcoíris a los otros mundos"],
+      "de": ["Eine Steinewelt zum Bauen", "Bau, was du willst, folge Plänen, fahr Rennen und geh durchs Regenbogentor in die anderen Welten"],
+      "ru": ["Мир кубиков", "Стройте что угодно, по чертежам, гоняйте и проходите Радужные ворота в другие миры"]
+    },
+    {
       "id": "dessert-shop",
       "date": "2026-12-19",
       "en": ["Lolly Land's Dessert Shop", "Design desserts, serve at your own counter, watch your shop grow, leave kind notes"],
