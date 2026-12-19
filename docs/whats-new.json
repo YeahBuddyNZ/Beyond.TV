@@ -2,6 +2,15 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "dessert-shop",
+      "date": "2026-12-19",
+      "en": ["Lolly Land's Dessert Shop", "Design desserts, serve at your own counter, watch your shop grow, leave kind notes"],
+      "pt": ["A Loja de Sobremesas", "Crie sobremesas, sirva no seu balcão, veja a loja crescer e deixe bilhetes carinhosos"],
+      "es": ["La Tienda de Postres", "Crea postres, sirve en tu mostrador, mira crecer tu tienda y deja notas bonitas"],
+      "de": ["Der Dessertladen", "Desserts entwerfen, an der Theke servieren, den Laden wachsen sehen, liebe Grüße lassen"],
+      "ru": ["Кондитерская", "Придумывайте десерты, угощайте за прилавком, растите лавку, оставляйте добрые записки"]
+    },
+    {
       "id": "kids-stay-in",
       "date": "2026-12-15",
       "en": ["Kids stay in their apps", "Live TV, karaoke and Ask never send a kid off to YouTube or a browser"],

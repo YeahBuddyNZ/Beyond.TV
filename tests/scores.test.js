@@ -131,8 +131,8 @@ var w = C.load(day); w.stars.k1 = 3; C.store(w);
 check('spend what you have', Chores.spend('k1', 2) && Chores.stars('k1') === 1);
 check('not more than you have', !Chores.spend('k1', 2) && Chores.stars('k1') === 1);
 
-// The Star Stall in Candy Land: seven places, opens straight from Daily chores, buys once.
-check('seven places, the stall last', R.PLACES.length === 7 && R.PLACES[6].id === 'stall');
+// The Star Stall in Candy Land: the seventh place, opens straight from Daily chores, buys once.
+check('the stall is the seventh place', R.PLACES[6].id === 'stall');
 store = {};
 w = C.load(Date.now()); w.stars.k1 = 9; C.store(w);
 Scores.setPlayer(kids[0]);

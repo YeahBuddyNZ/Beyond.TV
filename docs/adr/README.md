@@ -117,3 +117,4 @@ Each file is one decision: what we chose, why, and what it rules out. Short, pla
 | [0107](0107-wall-of-fire.md) | Wall of fire replaces the Campfire in the Light show: a whole-screen texture of flame lines |
 | [0108](0108-wind-is-the-music.md) | Wind turbines in 3D, where the wind is the music: hills far to near, shaded turbines, ribbons of sound that blow them round |
 | [0109](0109-kids-never-leave-for-youtube.md) | Kids never leave for YouTube or a browser from Live TV, karaoke, Ask or links; a kids' lock that can't see other apps tells a grown-up |
+| [0110](0110-candy-land-dessert-shop-and-visits.md) | Candy Land's Dessert Shop: design desserts, a counter, a shop that grows; one save per person; Visit to leave kind notes |
