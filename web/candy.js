@@ -3,12 +3,17 @@
  * places: the Cloud Bakery (decorate a cake), the Rainbow Ride (fly a unicorn through the rainbow), the Lolly Shower
  * (catch sweets falling from the clouds), the Candy Garden (plant, water and pick), the Sweet Shop (give each friend
  * the treat they wish for) and the Dress-up Castle (hair, outfit, crown, wings and a friend to walk with).
+ * ADR 0110 made the Sweet Shop a Dessert Shop: a kitchen to design desserts (base, flavour, sauce, toppings), a
+ * counter where the player stands with an apron, and a shop that grows with each sale (Little stall, Cosy shop, Sweet
+ * boutique, Grand dessert parlour) and unlocks more to make. It also added Visit, the eighth place: pop into another
+ * person's shop and leave a kind note and a sticker, which they find in their mailbox next time.
  * The Star Stall (ADR 0057) is the seventh: stars earned with Daily chores (chores.js) buy a sparkle shower, magic rain
  * for the garden, a star crown and star wings. Each finished round is a point on the family scoreboard (scores.js).
  * Everything is kind: there is no losing, no game over, no timer that punishes. A miss is a snack for the bunny, a
  * different treat is a lovely surprise, and every step earns sparkles and a few warm words. Sparkles fill a jar, and
  * each full jar brings a new friend to Candy Land. Played with the arrows and OK; Back goes up one level (a place to
- * the map, the map to Games). Saved on this TV only (btv.candy), nothing is sent. Google TV runs this same file in
+ * the map, the map to Games). Saved on this TV only, one save per person (btv.candy.<id>; the first person to play keeps the
+ * old shared btv.candy), nothing is sent. Google TV runs this same file in
  * TableActivity's WebView (start "candy"). The words are the game's own, in all five languages, like guides.js.
  * Plain ES5: one canvas, plain shapes, nothing to download, no emoji font needed.
  */
@@ -79,8 +84,8 @@ var Candy = (function () {
       name: ['Jardim dos Doces', 'Candy Garden', 'Jardín de Dulces', 'Zuckergarten', 'Сладкий сад'],
       about: ['Plante, regue e colha doces', 'Plant, water and pick sweet treats', 'Planta, riega y recoge dulces', 'Pflanzen, gießen und Süßes ernten', 'Сажайте, поливайте и собирайте сладости']},
     {id: 'shop', x: 690, y: 575,
-      name: ['Loja de Doces', 'Sweet Shop', 'Tienda de Dulces', 'Süßigkeitenladen', 'Кондитерская лавка'],
-      about: ['Dê a cada amigo o doce que ele quer', 'Give each friend the treat they wish for', 'Dale a cada amigo el dulce que quiere', 'Gib jedem Freund die Süßigkeit, die er sich wünscht', 'Угостите каждого друга тем, что он хочет']},
+      name: ['Doceria', 'Dessert Shop', 'Tienda de Postres', 'Dessertladen', 'Десертная лавка'],
+      about: ['Invente suas sobremesas e cuide da loja', 'Make your best desserts and run your shop', 'Inventa tus postres y lleva tu tienda', 'Erfinde Desserts und führ deinen Laden', 'Придумайте десерты и ведите свою лавку']},
     {id: 'catch', x: 950, y: 625,
       name: ['Chuva de Doces', 'Lolly Shower', 'Lluvia de Golosinas', 'Bonbonregen', 'Конфетный дождь'],
       about: ['Pegue os doces que caem das nuvens', 'Catch the sweets falling from the clouds', 'Atrapa los dulces que caen de las nubes', 'Fang die Bonbons, die aus den Wolken fallen', 'Ловите конфеты, падающие с облаков']},
@@ -93,7 +98,11 @@ var Candy = (function () {
     // The Star Stall (ADR 0057): where the stars from Daily chores are spent.
     {id: 'stall', x: 100, y: 430,
       name: ['Barraca das Estrelas', 'Star Stall', 'Puesto de Estrellas', 'Sternenstand', 'Звёздная лавка'],
-      about: ['Gaste as estrelas das suas tarefas', 'Spend the stars from your chores', 'Gasta las estrellas de tus tareas', 'Gib die Sterne von deinen Aufgaben aus', 'Потратьте звёзды за свои дела']}
+      about: ['Gaste as estrelas das suas tarefas', 'Spend the stars from your chores', 'Gasta las estrellas de tus tareas', 'Gib die Sterne von deinen Aufgaben aus', 'Потратьте звёзды за свои дела']},
+    // Visit (ADR 0110): someone else's world, a kind note left there, and your own mailbox.
+    {id: 'visit', x: 560, y: 475,
+      name: ['Visitar', 'Visit', 'Visitar', 'Besuchen', 'В гости'],
+      about: ['Visite o mundo de alguém e deixe um bilhete', 'Visit someone\'s world and leave a kind note', 'Visita el mundo de alguien y deja una nota', 'Besuch die Welt von jemandem und hinterlass einen Gruß', 'Загляните в чужой мир и оставьте записку']}
   ];
   var PATH = [[100, 450], [40, 520], [190, 560], [310, 640], [440, 610], [570, 560], [690, 575], [820, 645], [950, 625], [1070, 570],
     [1120, 450], [1060, 360], [960, 322], [860, 300]];
@@ -185,7 +194,6 @@ var Candy = (function () {
     {id: 'cupcake', name: ['Árvore de cupcake', 'Cupcake tree', 'Árbol de magdalenas', 'Cupcake-Baum', 'Дерево кексов']},
     {id: 'floss', name: ['Flor de algodão-doce', 'Candy floss flower', 'Flor de algodón de azúcar', 'Zuckerwatteblume', 'Цветок сахарной ваты']},
     {id: 'swirl', name: ['Espiral arco-íris', 'Rainbow swirl', 'Remolino arcoíris', 'Regenbogenwirbel', 'Радужная спираль']}];
-  var SHOP_HELP = ['◀ ▶ escolher um doce  ·  OK entregar  ·  Voltar mapa', '◀ ▶ pick a treat  ·  OK to give it  ·  Back to the map', '◀ ▶ elegir un dulce  ·  OK dar  ·  Atrás mapa', '◀ ▶ Süßigkeit wählen  ·  OK geben  ·  Zurück zur Karte', '◀ ▶ выбрать угощение  ·  OK отдать  ·  «Назад» на карту'];
   var WISH = ['Eu adoraria...', 'I\'d love...', 'Me encantaría...', 'Ich hätte so gern...', 'Мне бы...'];
   var EXACTLY = [['Era bem o que eu queria! Obrigado!', 'Exactly what I wished for! Thank you!', '¡Justo lo que quería! ¡Gracias!', 'Genau das hab ich mir gewünscht! Danke!', 'Именно то, что я хотел! Спасибо!'],
     ['Você é a melhor dona de loja!', 'You\'re the best shopkeeper ever!', '¡Eres la mejor tendera del mundo!', 'Du bist die beste Ladenbesitzerin!', 'Лучшая хозяйка лавки на свете!'],
@@ -219,6 +227,96 @@ var Candy = (function () {
       ['Asas de estrelas', 'Star wings', 'Alas de estrellas', 'Sternenflügel', 'Звёздные крылья']]},
     {id: 'pet', name: ['Amigo', 'Friend', 'Amigo', 'Freund', 'Друг']}];
 
+  // MARK: - The dessert shop's words (ADR 0110): the kitchen, the counter, a shop that grows
+
+  var SHOP_HELP = ['◀ ▶ escolher  ·  OK servir  ·  Voltar mapa', '◀ ▶ pick a dessert  ·  OK to serve it  ·  Back to the map', '◀ ▶ elegir  ·  OK servir  ·  Atrás mapa', '◀ ▶ wählen  ·  OK servieren  ·  Zurück zur Karte', '◀ ▶ выбрать  ·  OK подать  ·  «Назад» на карту'];
+  var SHOP_HELP_NEW = ['OK fazer uma sobremesa nova  ·  Voltar mapa', 'OK to make a new dessert  ·  Back to the map', 'OK hacer un postre nuevo  ·  Atrás mapa', 'OK neues Dessert machen  ·  Zurück zur Karte', 'OK сделать новый десерт  ·  «Назад» на карту'];
+  var SHOP_NAME = ['Doceria de {n}', '{n}\'s Dessert Shop', 'Postres de {n}', '{n}s Dessertladen', 'Десерты от {n}'];
+  var SHOP_PLAIN = ['A Doceria', 'The Dessert Shop', 'La Tienda de Postres', 'Der Dessertladen', 'Десертная лавка'];
+  var KITCHEN = ['Cozinha de Sobremesas', 'Dessert Kitchen', 'Cocina de Postres', 'Dessertküche', 'Десертная кухня'];
+  var DES_STEPS = [['Escolha a sobremesa', 'Pick your dessert', 'Elige tu postre', 'Wähl dein Dessert', 'Выберите десерт'],
+    ['Escolha o sabor', 'Pick the flavour', 'Elige el sabor', 'Wähl die Sorte', 'Выберите вкус'],
+    ['Coloque uma calda', 'Add a sauce', 'Pon una salsa', 'Gib eine Soße drauf', 'Добавьте соус'],
+    ['Decore do seu jeito', 'Decorate it your way', 'Decóralo a tu manera', 'Verzier es, wie du magst', 'Украсьте по-своему']];
+  var KITCHEN_HELP = [['◀ ▶ escolher  ·  OK próximo  ·  Voltar balcão', '◀ ▶ choose  ·  OK next  ·  Back to the counter', '◀ ▶ elegir  ·  OK siguiente  ·  Atrás mostrador', '◀ ▶ wählen  ·  OK weiter  ·  Zurück zur Theke', '◀ ▶ выбрать  ·  OK дальше  ·  «Назад» к прилавку'],
+    ['◀ ▶ escolher  ·  OK colocar  ·  Voltar balcão', '◀ ▶ choose  ·  OK to add it  ·  Back to the counter', '◀ ▶ elegir  ·  OK poner  ·  Atrás mostrador', '◀ ▶ wählen  ·  OK drauflegen  ·  Zurück zur Theke', '◀ ▶ выбрать  ·  OK положить  ·  «Назад» к прилавку']];
+  var DES_DONE = ['{n}: pronto!', 'Your {n} is ready!', '{n}: ¡listo!', '{n} ist fertig!', '{n}: готово!'];
+  var DES_PUT = ['OK pôr na vitrine', 'OK to put it in your shop', 'OK ponerlo en la vitrina', 'OK in die Vitrine stellen', 'OK поставить в витрину'];
+  var DES_FULL = ['Está cheio de coisas lindas! Escolha Pronto!', 'It\'s full of lovely things! Pick All done!', '¡Está lleno de cosas bonitas! ¡Elige Listo!', 'Es ist voll mit schönen Sachen! Wähl Fertig!', 'Тут уже полно красоты! Выберите «Готово»!'];
+  /** A dessert's name, from its flavour and what it is. */
+  var DES_NAME = ['{b} de {f}', '{f} {b}', '{b} de {f}', '{b} mit {f}', '{b}: {f}'];
+  var IN_CABINET = ['Está na vitrine! Os amigos vão adorar!', 'It\'s in your cabinet! Your friends will love it!', '¡Ya está en la vitrina! ¡A tus amigos les encantará!', 'Es steht in der Vitrine! Deine Freunde werden es lieben!', 'Уже в витрине! Друзьям понравится!'];
+  var FIRST_DESSERT = ['Vamos fazer sua primeira sobremesa!', 'Let\'s make your very first dessert!', '¡Hagamos tu primer postre!', 'Lass uns dein allererstes Dessert machen!', 'Давай сделаем твой первый десерт!'];
+  var NEW_DESSERT = ['Nova sobremesa', 'New dessert', 'Nuevo postre', 'Neues Dessert', 'Новый десерт'];
+  var LEVEL_UP = ['Sua loja cresceu: {n}!', 'Your shop just grew into a {n}!', '¡Tu tienda creció: {n}!', 'Dein Laden ist gewachsen: {n}!', 'Лавка выросла: {n}!'];
+  var NEW_THINGS = ['Novidades na cozinha: {n}', 'New in the kitchen: {n}', 'Nuevo en la cocina: {n}', 'Neu in der Küche: {n}', 'Новое на кухне: {n}'];
+  var NEXT_LEVEL = ['Mais {n} vendas e a loja cresce', '{n} more sales and your shop grows', '{n} ventas más y tu tienda crece', 'Noch {n} Verkäufe, dann wächst dein Laden', 'Ещё продаж до роста лавки: {n}'];
+  var TOP_LEVEL = ['A loja mais linda da Terra dos Doces!', 'The grandest shop in all of Candy Land!', '¡La tienda más bonita de la Tierra de los Dulces!', 'Der prächtigste Laden im ganzen Zuckerland!', 'Самая нарядная лавка в Сладкой стране!'];
+  var BEST_SELLER = ['Mais vendido', 'Best seller', 'El más vendido', 'Bestseller', 'Хит продаж'];
+  var SOLD = ['Vendidos', 'Sold', 'Vendidos', 'Verkauft', 'Продано'];
+  /** What a friend says about a dessert you made. */
+  var LOVE = [['Que sobremesa linda! Foi você que inventou?', 'What a beautiful dessert! Did you invent it?', '¡Qué postre tan bonito! ¿Lo inventaste tú?', 'Was für ein schönes Dessert! Hast du das erfunden?', 'Какой красивый десерт! Ты сама придумала?'],
+    ['Vou contar a todos os meus amigos sobre a sua loja!', 'I\'m telling all my friends about your shop!', '¡Les voy a contar a todos mis amigos de tu tienda!', 'Ich erzähle allen meinen Freunden von deinem Laden!', 'Расскажу всем друзьям про твою лавку!'],
+    ['A melhor sobremesa que eu já comi!', 'The best dessert I have ever had!', '¡El mejor postre que he probado!', 'Das beste Dessert, das ich je hatte!', 'Самый вкусный десерт на свете!']];
+  var LEVELS = [{at: 0, name: ['Barraquinha', 'Little stall', 'Puestecito', 'Kleiner Stand', 'Маленький ларёк']},
+    {at: 10, name: ['Lojinha aconchegante', 'Cosy shop', 'Tiendita acogedora', 'Gemütlicher Laden', 'Уютная лавка']},
+    {at: 30, name: ['Boutique de doces', 'Sweet boutique', 'Boutique dulce', 'Süße Boutique', 'Сладкий бутик']},
+    {at: 60, name: ['Grande confeitaria', 'Grand dessert parlour', 'Gran salón de postres', 'Großer Dessertsalon', 'Большая кондитерская']}];
+  /** What can be made: more of it as the shop grows (level), never less. */
+  var BASES = [
+    {id: 'cupcake', level: 0, name: ['Cupcake', 'Cupcake', 'Magdalena', 'Cupcake', 'Кекс']},
+    {id: 'cone', level: 0, name: ['Casquinha', 'Ice cream cone', 'Cucurucho', 'Eistüte', 'Рожок']},
+    {id: 'donut', level: 0, name: ['Rosquinha', 'Donut', 'Dónut', 'Donut', 'Пончик']},
+    {id: 'sundae', level: 1, name: ['Sundae', 'Sundae', 'Copa de helado', 'Eisbecher', 'Сандей']},
+    {id: 'slice', level: 2, name: ['Fatia de bolo', 'Cake slice', 'Trozo de tarta', 'Tortenstück', 'Кусочек торта']},
+    {id: 'shake', level: 3, name: ['Milk-shake', 'Milkshake', 'Batido', 'Milchshake', 'Молочный коктейль']}];
+  var SAUCES = [
+    {id: 'none', level: 0, colour: WHITE, name: ['Sem calda', 'No sauce', 'Sin salsa', 'Keine Soße', 'Без соуса']},
+    {id: 'choc', level: 0, colour: '#6B3A22', name: ['Calda de chocolate', 'Chocolate sauce', 'Salsa de chocolate', 'Schokosoße', 'Шоколадный соус']},
+    {id: 'berry', level: 0, colour: '#F2405D', name: ['Calda de morango', 'Strawberry sauce', 'Salsa de fresa', 'Erdbeersoße', 'Клубничный соус']},
+    {id: 'caramel', level: 1, colour: '#E0A040', name: ['Caramelo', 'Caramel', 'Caramelo', 'Karamell', 'Карамель']},
+    {id: 'rainbow', level: 2, colour: LILAC, name: ['Calda arco-íris', 'Rainbow drizzle', 'Sirope arcoíris', 'Regenbogensoße', 'Радужный соус']},
+    {id: 'gold', level: 3, colour: GOLD, name: ['Glitter dourado', 'Gold glitter', 'Purpurina dorada', 'Goldglitzer', 'Золотые блёстки']}];
+  /** Decorations that wait for a bigger shop; the rest are there from the start. */
+  var TOP_AT = {macaron: 1, lolly: 1, candle: 2, horn: 3};
+  /** The shop's own three, so the cabinet is never empty. */
+  var STARTERS = [{base: 'cupcake', flavour: 0, sauce: 0, tops: ['cherry'], sprinkles: true, starter: true},
+    {base: 'cone', flavour: 3, sauce: 1, tops: ['star'], sprinkles: false, starter: true},
+    {base: 'donut', flavour: 5, sauce: 2, tops: [], sprinkles: true, starter: true}];
+
+  // MARK: - Visiting each other's worlds, and kind notes left for next time (ADR 0110)
+
+  var VISIT = ['Visitar', 'Visit', 'Visitar', 'Besuchen', 'В гости'];
+  var VISIT_ABOUT = ['Visite o mundo de alguém e deixe um bilhete', 'Visit someone\'s world and leave a kind note', 'Visita el mundo de alguien y deja una nota', 'Besuch die Welt von jemandem und hinterlass einen Gruß', 'Загляните в чужой мир и оставьте записку'];
+  var VISIT_HELP = ['◀ ▶ escolher  ·  OK entrar  ·  Voltar mapa', '◀ ▶ pick  ·  OK to go in  ·  Back to the map', '◀ ▶ elegir  ·  OK entrar  ·  Atrás mapa', '◀ ▶ wählen  ·  OK hinein  ·  Zurück zur Karte', '◀ ▶ выбрать  ·  OK войти  ·  «Назад» на карту'];
+  var WHOSE_WORLD = ['De quem é o mundo que você vai visitar?', 'Whose world shall we visit?', '¿Qué mundo visitamos?', 'Wessen Welt besuchen wir?', 'К кому пойдём в гости?'];
+  var NOBODY_YET = ['Quando os outros brincarem na Terra dos Doces, você pode visitar o mundo deles aqui.', 'When the others play Candy Land too, you can visit their worlds here.', 'Cuando los demás jueguen a la Tierra de los Dulces, podrás visitar sus mundos aquí.', 'Wenn die anderen auch im Zuckerland spielen, kannst du hier ihre Welten besuchen.', 'Когда другие тоже поиграют в Сладкую страну, здесь можно будет к ним заглянуть.'];
+  var MY_MAIL = ['Minha caixa de correio', 'My mailbox', 'Mi buzón', 'Mein Briefkasten', 'Мой почтовый ящик'];
+  var NOTES_N = ['{n} bilhetes', '{n} notes', '{n} notas', '{n} Grüße', 'Записок: {n}'];
+  var NO_NOTES = ['Ainda não tem bilhetes. Eles chegam quando alguém visita!', 'No notes yet. They come when somebody visits!', 'Aún no hay notas. ¡Llegan cuando alguien te visita!', 'Noch keine Grüße. Sie kommen, wenn dich jemand besucht!', 'Записок пока нет. Они появятся, когда кто-то зайдёт в гости!'];
+  var WORLD_OF = ['O mundo de {n}', '{n}\'s world', 'El mundo de {n}', '{n}s Welt', 'Мир: {n}'];
+  var PICK_NOTE = ['Escolha um bilhete para deixar', 'Pick a kind note to leave', 'Elige una nota bonita', 'Wähl einen lieben Gruß', 'Выберите добрую записку'];
+  var PICK_STICKER = ['Agora um adesivo', 'Now a sticker', 'Ahora una pegatina', 'Jetzt ein Sticker', 'Теперь наклейку'];
+  var NOTE_HELP = ['◀ ▶ escolher  ·  OK próximo  ·  Voltar mapa', '◀ ▶ choose  ·  OK next  ·  Back to the map', '◀ ▶ elegir  ·  OK siguiente  ·  Atrás mapa', '◀ ▶ wählen  ·  OK weiter  ·  Zurück zur Karte', '◀ ▶ выбрать  ·  OK дальше  ·  «Назад» на карту'];
+  var NOTE_LEFT = ['Bilhete deixado para {n}! Que gentileza!', 'Note left for {n}! That was so kind!', '¡Nota dejada para {n}! ¡Qué amable!', 'Gruß für {n} hinterlassen! Wie lieb!', 'Записка для {n} оставлена! Как мило!'];
+  var NOTE_FROM = ['Você recebeu um bilhete de {n}!', 'You got a note from {n}!', '¡Tienes una nota de {n}!', 'Du hast einen Gruß von {n}!', 'Тебе записка от {n}!'];
+  var FROM_FAMILY = ['a família', 'the family', 'la familia', 'der Familie', 'семьи'];
+  var MAIL_HELP = ['OK próximo  ·  Voltar mapa', 'OK for the next one  ·  Back to the map', 'OK siguiente  ·  Atrás mapa', 'OK nächster  ·  Zurück zur Karte', 'OK следующая  ·  «Назад» на карту'];
+  var VISIT_DONE = ['OK voltar para o seu mundo', 'OK to go back to your world', 'OK volver a tu mundo', 'OK zurück in deine Welt', 'OK вернуться в свой мир'];
+  /** The kind notes a visitor can leave: picked, never typed, so they are always kind. */
+  var NOTES = [
+    ['Sua loja é a melhor!', 'Your shop is the best!', '¡Tu tienda es la mejor!', 'Dein Laden ist der beste!', 'Твоя лавка самая лучшая!'],
+    ['Adorei suas sobremesas!', 'I love your desserts!', '¡Me encantan tus postres!', 'Ich liebe deine Desserts!', 'Обожаю твои десерты!'],
+    ['Que visual lindo!', 'Your outfit is so pretty!', '¡Qué ropa tan bonita!', 'Dein Outfit ist so schön!', 'Какой красивый наряд!'],
+    ['Seu mundo é mágico!', 'Your world is magic!', '¡Tu mundo es mágico!', 'Deine Welt ist zauberhaft!', 'Твой мир волшебный!'],
+    ['Você é demais!', 'You\'re the best!', '¡Eres lo más!', 'Du bist super!', 'Ты лучше всех!'],
+    ['Vamos brincar juntos logo!', 'Let\'s play together soon!', '¡Juguemos juntos pronto!', 'Lass uns bald zusammen spielen!', 'Давай скоро поиграем вместе!'],
+    ['Eu te amo!', 'I love you!', '¡Te quiero!', 'Ich hab dich lieb!', 'Я тебя люблю!'],
+    ['Estou muito orgulhoso de você!', 'I\'m so proud of you!', '¡Estoy muy orgulloso de ti!', 'Ich bin so stolz auf dich!', 'Я так тобой горжусь!'],
+    ['Seus amigos são tão fofos!', 'Your friends are so cute!', '¡Tus amigos son monísimos!', 'Deine Freunde sind so süß!', 'Твои друзья такие милые!'],
+    ['Faz uma sobremesa para mim da próxima vez?', 'Will you make me a dessert next time?', '¿Me haces un postre la próxima vez?', 'Machst du mir nächstes Mal ein Dessert?', 'Сделаешь мне десерт в следующий раз?']];
+  var STICKERS = ['heart', 'star', 'rainbow', 'cupcake', 'lolly', 'unicorn'];
+
   // MARK: - The Star Stall's words and wares
 
   var STALL_HELP = ['◀ ▶ escolher  ·  OK comprar  ·  Voltar mapa', '◀ ▶ pick  ·  OK to buy  ·  Back to the map', '◀ ▶ elegir  ·  OK comprar  ·  Atrás mapa', '◀ ▶ wählen  ·  OK kaufen  ·  Zurück zur Karte', '◀ ▶ выбрать  ·  OK купить  ·  «Назад» на карту'];
@@ -243,24 +341,53 @@ var Candy = (function () {
       about: ['Para usar no Castelo das Fantasias', 'To wear at the Dress-up Castle', 'Para ponértelas en el Castillo', 'Zum Tragen im Verkleide-Schloss', 'Носить в Замке нарядов'],
       got: ['Asas de estrelas! Agora você brilha voando!', 'Star wings! Now you sparkle as you fly!', '¡Alas de estrellas! ¡Ahora brillas al volar!', 'Sternenflügel! Jetzt glitzerst du beim Fliegen!', 'Звёздные крылья! Теперь ты сверкаешь в полёте!']}];
 
-  // MARK: - Saved on this TV
+  // MARK: - Saved on this TV, one Candy Land for each person (ADR 0110)
 
   function fresh() {
     return {sparkles: 0, friends: 1, seen: 1, look: {skin: 1, hair: 0, hairCol: 0, outfit: 0, outCol: 0, head: 1, wings: 1, pet: 0},
-      garden: [], nextPlant: 0, cakes: 0, rides: 0, caught: 0, served: 0, picked: 0, starCrown: 0, starWings: 0};
+      garden: [], nextPlant: 0, cakes: 0, rides: 0, caught: 0, served: 0, picked: 0, starCrown: 0, starWings: 0,
+      desserts: [], sold: 0, made: 0, level: 0, notes: []};
   }
-  var save = fresh();
-  function load() {
-    var s = null;
-    try { s = JSON.parse(window.localStorage.getItem(KEY)); } catch (e) {}
-    var out = fresh();
-    if (s && typeof s === 'object') {
-      for (var k in out) if (out.hasOwnProperty(k) && typeof s[k] === typeof out[k] && k !== 'look') out[k] = s[k];
-      if (s.look && typeof s.look === 'object') for (var p in out.look) if (typeof s.look[p] === 'number') out.look[p] = s.look[p];
+  var save = fresh(), saveKey = KEY;
+  function read(k) { try { return JSON.parse(window.localStorage.getItem(k)); } catch (e) { return null; } }
+  function write(k, v) { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  /** Each person's own save; the whole family together has one too. Nobody picked: the TV's own, as before. */
+  function keyOf(p) {
+    var id = p && p.id !== undefined && p.id !== null ? String(p.id).replace(/[^A-Za-z0-9_-]/g, '') : '';
+    return id ? KEY + '.' + id : KEY;
+  }
+  function whoPlays() {
+    try { return (window.Scores && Scores.who()) || (window.Profiles && Profiles.current()) || null; } catch (e) { return null; }
+  }
+  /** A save as read, checked: anything unknown or the wrong shape goes back to how a new one starts. */
+  function tidy(s) {
+    var out = fresh(), i;
+    if (!s || typeof s !== 'object') return out;
+    for (var k in out) if (out.hasOwnProperty(k) && k !== 'look' && k !== 'desserts' && k !== 'notes' && typeof s[k] === typeof out[k]) out[k] = s[k];
+    if (s.look && typeof s.look === 'object') for (var p in out.look) if (typeof s.look[p] === 'number') out.look[p] = s.look[p];
+    if (!Array.isArray(out.garden)) out.garden = [];
+    if (Array.isArray(s.desserts)) for (i = 0; i < s.desserts.length && out.desserts.length < MAX_DESSERTS; i++) { var d = cleanDessert(s.desserts[i]); if (d) out.desserts.push(d); }
+    if (Array.isArray(s.notes)) for (i = 0; i < s.notes.length && out.notes.length < 12; i++) {
+      var n = s.notes[i];
+      if (n && typeof n === 'object') out.notes.push({from: typeof n.from === 'string' ? n.from.slice(0, 40) : '', note: whole(n.note, NOTES.length),
+        sticker: whole(n.sticker, STICKERS.length), at: typeof n.at === 'number' ? n.at : 0, seen: !!n.seen});
     }
+    if (typeof out.sold !== 'number' || out.sold < 0) out.sold = 0;
+    out.level = Math.max(out.level || 0, levelFor(out.sold));
     return out;
   }
-  function store() { try { window.localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
+  function load() {
+    var p = whoPlays();
+    saveKey = keyOf(p);
+    var s = read(saveKey);
+    // Candy Land used to be one for the whole TV: the first person to open it now takes it with them, so nothing is lost.
+    if (!s && saveKey !== KEY && !p.together && p.id !== 'together' && !read(KEY + '.claimed')) {
+      s = read(KEY);
+      if (s) write(KEY + '.claimed', saveKey);
+    }
+    return tidy(s);
+  }
+  function store() { write(saveKey, save); }
 
   /** How many friends the sparkles have brought so far. */
   function friendsFor(n) { var f = 0; for (var i = 0; i < FRIENDS.length; i++) if (n >= FRIENDS[i].at) f = i + 1; return f; }
@@ -302,6 +429,7 @@ var Candy = (function () {
       else if (kind === 'plop') tone(a, 420, 0, 0.14, 'sine', 0.1, 180);
       else if (kind === 'munch') { tone(a, 260, 0, 0.06, 'square', 0.03); tone(a, 220, 0.1, 0.06, 'square', 0.03); tone(a, 260, 0.2, 0.06, 'square', 0.03); }
       else if (kind === 'water') { for (i = 0; i < 5; i++) tone(a, 900 + Math.random() * 900, i * 0.07, 0.08, 'sine', 0.04, 500); }
+      else if (kind === 'till') { tone(a, 2637, 0, 0.06, 'square', 0.04); tone(a, 1319, 0.08, 0.3, 'triangle', 0.09); tone(a, 1760, 0.18, 0.45, 'triangle', 0.09); }
       else if (kind === 'friend') { n = [659, 784, 988, 1319, 1568, 1976]; for (i = 0; i < n.length; i++) tone(a, n[i], i * 0.09, 0.5, 'sine', 0.08); }
     } catch (e) {}
   }
@@ -411,7 +539,8 @@ var Candy = (function () {
     else if (id === 'ride') { ride = newRide(); scene = 'ride'; }
     else if (id === 'catch') { shower = newShower(); scene = 'catch'; }
     else if (id === 'garden') { garden = openGarden(); scene = 'garden'; }
-    else if (id === 'shop') { shop = newShop(); scene = 'shop'; }
+    else if (id === 'shop') { shop = newShop(); scene = 'shop'; if (!save.desserts.length) openKitchen(); }
+    else if (id === 'visit') openVisit();
     else if (id === 'dress') { dress = {row: 0, twirl: 0, changed: false}; scene = 'dress'; }
     else if (id === 'stall') { stall = openStall(); scene = 'stall'; }
   }
@@ -630,57 +759,253 @@ var Candy = (function () {
     }
   }
 
-  // MARK: - The Sweet Shop: eight friends come in, each wishing for a treat
+  // MARK: - The Dessert Shop (ADR 0110): make your best desserts, then serve them from your own counter
 
-  var DAY = 8;
-  function newShop() { var s = {served: 0, sel: 0, cust: null, gone: 0, flying: null, done: false, endT: 0}; nextCustomer(s); say(L(PLACES[2].about)); return s; }
+  var DAY = 6, MAX_DESSERTS = 12, DESSERT_TOPS = 5;
+  /** The shop's level from everything it has ever sold: it only grows. */
+  function levelFor(sold) { var l = 0; for (var i = 0; i < LEVELS.length; i++) if (sold >= LEVELS[i].at) l = i; return l; }
+  function shopLevel(sv) { return levelFor((sv || save).sold); }
+  /** Indexes of what this level has: bases or sauces. */
+  function unlocked(list, lv) { var out = []; for (var i = 0; i < list.length; i++) if (list[i].level <= lv) out.push(i); return out; }
+  function unlockedTops(lv) { var out = []; for (var i = 0; i < TOPPINGS.length; i++) if ((TOP_AT[TOPPINGS[i].id] || 0) <= lv) out.push(i); return out; }
+  /** What a new level brings, as names. */
+  function newThings(lv) {
+    var out = [], i;
+    for (i = 0; i < BASES.length; i++) if (BASES[i].level === lv) out.push(L(BASES[i].name));
+    for (i = 0; i < SAUCES.length; i++) if (SAUCES[i].level === lv) out.push(L(SAUCES[i].name));
+    for (i = 0; i < TOPPINGS.length; i++) if (TOP_AT[TOPPINGS[i].id] === lv) out.push(L(TOPPINGS[i].name));
+    return out.join(', ');
+  }
+  function baseIndex(id) { for (var i = 0; i < BASES.length; i++) if (BASES[i].id === id) return i; return -1; }
+  function dessertName(d) {
+    var b = BASES[Math.max(0, baseIndex(d.base))], f = L((ICINGS[d.flavour] || ICINGS[0]).name), lang = LANG[window.I18N ? I18N.lang : 'en'] || 1;
+    if (lang === 0 || lang === 2 || lang === 4) f = f.toLowerCase();
+    return L(DES_NAME).replace('{b}', L(b.name)).replace('{f}', f);
+  }
+  function whole(v, n) { return typeof v === 'number' && v >= 0 && v < n ? Math.floor(v) : 0; }
+  /** A dessert as saved, checked: anything unknown is left out. */
+  function cleanDessert(d) {
+    if (!d || typeof d !== 'object' || baseIndex(d.base) < 0) return null;
+    var tops = [], i, ids = {};
+    for (i = 0; i < TOPPINGS.length; i++) if (TOPPINGS[i].id !== 'sprinkles') ids[TOPPINGS[i].id] = true;
+    if (Array.isArray(d.tops)) for (i = 0; i < d.tops.length && tops.length < DESSERT_TOPS; i++) if (ids[d.tops[i]]) tops.push(d.tops[i]);
+    return {base: d.base, flavour: whole(d.flavour, ICINGS.length), sauce: whole(d.sauce, SAUCES.length), tops: tops, sprinkles: !!d.sprinkles,
+      sold: typeof d.sold === 'number' && d.sold > 0 ? Math.floor(d.sold) : 0};
+  }
+  /** The glass cabinet: the newest desserts made here (more room as the shop grows), and the shop's own while there are few. */
+  function cabinet(sv) {
+    sv = sv || save;
+    var room = 3 + shopLevel(sv), out = sv.desserts.slice(0, room);
+    for (var i = 0; out.length < 3 && i < STARTERS.length; i++) out.push(STARTERS[i]);
+    return out;
+  }
+  /** The dessert sold most, for its gold ribbon. */
+  function bestSeller(cab) { var best = null; for (var i = 0; i < cab.length; i++) if (!cab[i].starter && cab[i].sold > 0 && (!best || cab[i].sold > best.sold)) best = cab[i]; return best; }
+
+  function newShop() {
+    var s = {served: 0, sel: 0, cab: cabinet(), cust: null, gone: 0, flying: null, done: false, endT: 0, twirl: 0, till: 0, grew: 0};
+    nextCustomer(s); say(L(PLACES[2].about)); return s;
+  }
   function nextCustomer(s) {
-    var want = Math.floor(rnd() * TREATS.length), shelf = [want];
-    while (shelf.length < 5) { var t = Math.floor(rnd() * TREATS.length); if (shelf.indexOf(t) < 0) shelf.push(t); }
-    // Shuffle, so the wished-for treat isn't always first.
-    for (var i = shelf.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), x = shelf[i]; shelf[i] = shelf[j]; shelf[j] = x; }
-    s.cust = {friend: Math.floor(rnd() * FRIENDS.length), want: want, x: W + 120, state: 'in', t: 0, happy: 0};
-    s.shelf = shelf; s.sel = 0;
+    // Mostly a wish for one of your own; the shop's own sometimes.
+    var mine = [], i;
+    for (i = 0; i < s.cab.length; i++) if (!s.cab[i].starter) mine.push(s.cab[i]);
+    var want = mine.length && rnd() < 0.8 ? pickOf(mine) : pickOf(s.cab);
+    s.cust = {friend: Math.floor(rnd() * FRIENDS.length), want: want, x: W + 140, state: 'in', t: 0};
   }
   function shopKey(k) {
-    var s = shop;
+    var s = shop, n = s.cab.length + 1;
     if (s.done) { if (k === OK && s.endT > 1) { shop = newShop(); sound('pop'); } return; }
-    if (k === LEFT) { s.sel = (s.sel + 4) % 5; sound('pick'); }
-    else if (k === RIGHT) { s.sel = (s.sel + 1) % 5; sound('pick'); }
-    else if (k === OK && s.cust && s.cust.state === 'wait' && !s.flying) {
-      s.flying = {k: s.shelf[s.sel], t: 0, x0: 230 + s.sel * 140, y0: 600};
-      sound('whoosh');
+    if (k === LEFT) { s.sel = (s.sel + n - 1) % n; sound('pick'); }
+    else if (k === RIGHT) { s.sel = (s.sel + 1) % n; sound('pick'); }
+    else if (k === OK) {
+      if (s.sel === s.cab.length) { openKitchen(); return; }
+      if (s.cust && s.cust.state === 'wait' && !s.flying) { s.flying = {k: s.sel, t: 0, x0: tileX(s.sel), y0: 590}; sound('whoosh'); }
     }
   }
+  function tileX(i) { return 110 + i * 124; }
   function shopStep(dt) {
     var s = shop, cu = s.cust;
+    if (s.twirl > 0) s.twirl = Math.max(0, s.twirl - dt * 1.4);
+    if (s.till > 0) s.till = Math.max(0, s.till - dt * 1.2);
     if (s.done) { s.endT += dt; return; }
     if (cu) {
       cu.t += dt;
-      if (cu.state === 'in') { cu.x += (900 - cu.x) * Math.min(1, dt * 4); if (Math.abs(cu.x - 900) < 4) cu.state = 'wait'; }
-      else if (cu.state === 'happy') { if (cu.t > 1.8) { cu.state = 'out'; } }
-      else if (cu.state === 'out') { cu.x += dt * 520; if (cu.x > W + 150) { s.cust = null; s.gone = 0; } }
+      if (cu.state === 'in') { cu.x += (1140 - cu.x) * Math.min(1, dt * 4); if (Math.abs(cu.x - 1140) < 4) cu.state = 'wait'; }
+      else if (cu.state === 'happy') { if (cu.t > 1.9) cu.state = 'out'; }
+      else if (cu.state === 'out') {
+        cu.x += dt * 520;
+        if (cu.x > W + 160) {
+          s.cust = null; s.gone = 0;
+          // A bigger shop: a party, more room in the cabinet and new things in the kitchen.
+          if (s.grew) {
+            var lv = s.grew; s.grew = 0; s.cab = cabinet();
+            sound('yay'); confetti();
+            say(fill(LEVEL_UP, L(LEVELS[lv].name)) + ' ' + fill(NEW_THINGS, newThings(lv)));
+          }
+        }
+      }
     } else {
       s.gone += dt;
       if (s.served >= DAY) {
         s.done = true; s.endT = 0; point();
         give(5, 640, 300); sound('yay'); confetti();
         say(fill(SHOP_DONE, s.served));
-      } else if (s.gone > 0.5) nextCustomer(s);
+      } else if (s.gone > 0.6 && !s.grew) nextCustomer(s);
     }
     if (s.flying) {
       var f = s.flying;
       f.t += dt * 2.2;
       if (f.t >= 1) {
-        var right = f.k === cu.want;
-        s.flying = null; s.served++; save.served++;
-        cu.state = 'happy'; cu.t = 0; cu.got = f.k;
-        give(right ? 2 : 1, 900, 280);
-        burst(900, 360, right ? 30 : 18, 260, 2);
-        sound(right ? 'chime' : 'pop');
-        say(L(right ? pickOf(EXACTLY) : KIND[0]));
+        var d = s.cab[f.k], right = d === cu.want, before = shopLevel();
+        s.flying = null; s.served++; save.served++; save.sold++;
+        if (!d.starter) d.sold++;
+        cu.state = 'happy'; cu.t = 0; cu.got = d;
+        s.till = 1; s.twirl = 1;
+        give(right ? 2 : 1, cu.x - 60, 300);
+        burst(cu.x - 40, 420, right ? 30 : 18, 260, 2);
+        sound('till');
+        say(L(right ? (d.starter ? pickOf(EXACTLY) : pickOf(LOVE)) : KIND[0]));
+        if (shopLevel() > before) { s.grew = shopLevel(); save.level = s.grew; }
+        store();
       }
     }
+  }
+
+  // MARK: - The Dessert Kitchen: pick a dessert, its flavour, a sauce, then decorate it
+
+  var kitchen = null;
+  function openKitchen() {
+    var lv = shopLevel(), bases = unlocked(BASES, lv);
+    kitchen = {step: 0, lv: lv, bases: bases, sauces: unlocked(SAUCES, lv), tops: unlockedTops(lv), bi: 0, si: 0, sel: 0, pops: [], done: false, t: 0,
+      d: {base: BASES[bases[0]].id, flavour: 0, sauce: 0, tops: [], sprinkles: false, sold: 0}};
+    scene = 'kitchen'; sound('chime');
+    say(save.desserts.length ? L(DES_STEPS[0]) : L(FIRST_DESSERT));
+  }
+  function kitchenKey(k) {
+    var m = kitchen, d = m.d, dir = k === LEFT ? -1 : k === RIGHT ? 1 : 0;
+    if (m.done) { if (k === OK) putInShop(); return; }
+    if (m.step === 0) {
+      if (dir) { m.bi = (m.bi + dir + m.bases.length) % m.bases.length; d.base = BASES[m.bases[m.bi]].id; sound('pick'); }
+      else if (k === OK) { m.step = 1; sound('pop'); say(L(DES_STEPS[1])); }
+    } else if (m.step === 1) {
+      if (dir) { d.flavour = (d.flavour + dir + ICINGS.length) % ICINGS.length; sound('pick'); }
+      else if (k === OK) { m.step = 2; sound('pop'); say(L(DES_STEPS[2])); }
+    } else if (m.step === 2) {
+      if (dir) { m.si = (m.si + dir + m.sauces.length) % m.sauces.length; d.sauce = m.sauces[m.si]; sound('pick'); }
+      else if (k === OK) { m.step = 3; m.sel = 0; sound('pop'); say(L(DES_STEPS[3])); if (d.sauce) give(1, W / 2 + 120, 400); }
+    } else {
+      var n = m.tops.length + 1;
+      if (dir) { m.sel = (m.sel + dir + n) % n; sound('pick'); }
+      else if (k === OK) {
+        if (m.sel === m.tops.length) { finishDessert(); return; }
+        var top = TOPPINGS[m.tops[m.sel]];
+        if (top.id === 'sprinkles') {
+          if (!d.sprinkles) { d.sprinkles = true; give(1, W / 2 + 120, 420); }
+          sound('twinkle'); burst(W / 2 + 120, 440, 30, 300, 0);
+          if (rnd() < 0.5) cheer();
+          return;
+        }
+        if (d.tops.length >= DESSERT_TOPS) { say(L(DES_FULL)); sound('pick'); m.sel = m.tops.length; return; }
+        d.tops.push(top.id); m.pops.push(0);
+        sound('pop'); burst(W / 2 + 120, 400, 14, 200);
+        give(1, W / 2 + 120, 380);
+        if (d.tops.length % 2 === 1) cheer();
+        if (d.tops.length >= DESSERT_TOPS) m.sel = m.tops.length;
+      }
+    }
+  }
+  function finishDessert() {
+    kitchen.done = true; kitchen.t = 0;
+    save.made++;
+    point();
+    give(5, W / 2 + 120, 300);
+    sound('yay'); confetti();
+    say(fill(DES_DONE, dessertName(kitchen.d)));
+  }
+  /** Into the glass cabinet, newest first, then back to the counter with it picked. */
+  function putInShop() {
+    var d = cleanDessert(kitchen.d);
+    kitchen = null;
+    if (d) { save.desserts.unshift(d); if (save.desserts.length > MAX_DESSERTS) save.desserts.length = MAX_DESSERTS; store(); }
+    if (!shop) shop = newShop();
+    shop.cab = cabinet(); shop.sel = 0;
+    if (shop.cust && shop.cab.indexOf(shop.cust.want) < 0) shop.cust.want = shop.cab[0];
+    scene = 'shop'; sound('pop');
+    say(L(IN_CABINET));
+  }
+
+  // MARK: - Visit: someone else's world, and a kind note left there for next time
+
+  var visit = null, mail = null;
+  /** Everyone else on this TV who has played Candy Land, with their saves (read, never changed but for a note). */
+  function others() {
+    var out = [], all = window.Scores && Scores.people ? Scores.people() : [], me = window.Scores && Scores.who();
+    for (var i = 0; i < all.length; i++) {
+      var p = all[i];
+      if (me && p.id === me.id) continue;
+      var k = keyOf(p), sv = read(k);
+      if (sv && typeof sv === 'object') out.push({person: p, key: k, save: tidy(sv)});
+    }
+    return out;
+  }
+  function openVisit() {
+    visit = {step: 'pick', list: others(), at: 0, note: 0, sticker: 0, t: 0};
+    scene = 'visit';
+    say(visit.list.length ? L(WHOSE_WORLD) : L(NOBODY_YET));
+  }
+  function visitKey(k) {
+    var v = visit, dir = k === LEFT ? -1 : k === RIGHT ? 1 : 0;
+    if (v.step === 'pick') {
+      // The first choice is your own mailbox.
+      var n = v.list.length + 1;
+      if (dir) { v.at = (v.at + dir + n) % n; sound('pick'); say(v.at ? fill(WORLD_OF, v.list[v.at - 1].person.name) : L(MY_MAIL), false); }
+      else if (k === OK) {
+        if (!v.at) { openMail(false); return; }
+        v.host = v.list[v.at - 1]; v.step = 'note'; v.t = 0; v.cab = cabinet(v.host.save);
+        sound('chime'); say(fill(WORLD_OF, v.host.person.name) + '! ' + L(PICK_NOTE));
+      }
+    } else if (v.step === 'note') {
+      if (dir) { v.note = (v.note + dir + NOTES.length) % NOTES.length; sound('pick'); }
+      else if (k === OK) { v.step = 'sticker'; sound('pop'); say(L(PICK_STICKER)); }
+    } else if (v.step === 'sticker') {
+      if (dir) { v.sticker = (v.sticker + dir + STICKERS.length) % STICKERS.length; sound('pick'); }
+      else if (k === OK) leaveNote();
+    } else if (k === OK) { visit = null; toMap(); }
+  }
+  /** The note goes into their save, for when they next come to Candy Land. */
+  function leaveNote() {
+    var v = visit, me = window.Scores && Scores.who(), sv = read(v.host.key);
+    if (!sv || typeof sv !== 'object') sv = {};
+    var notes = Array.isArray(sv.notes) ? sv.notes : [];
+    notes.unshift({from: me ? me.name : '', note: v.note, sticker: v.sticker, at: Date.now(), seen: false});
+    sv.notes = notes.slice(0, 12);
+    write(v.host.key, sv);
+    v.step = 'sent'; v.t = 0;
+    give(3, 640, 300); point();
+    sound('yay'); confetti();
+    say(fill(NOTE_LEFT, v.host.person.name));
+  }
+  /** Notes waiting for you: shown one by one, said out loud, then kept in your mailbox. */
+  function openMail(fresh) {
+    var list = [];
+    for (var i = 0; i < save.notes.length; i++) if (!fresh || !save.notes[i].seen) list.push(save.notes[i]);
+    if (!list.length) { if (!fresh) say(L(NO_NOTES)); return false; }
+    mail = {list: list, at: 0, t: 0};
+    scene = 'mail';
+    readNote();
+    return true;
+  }
+  function readNote() {
+    var n = mail.list[mail.at];
+    n.seen = true; store();
+    sound('friend'); burst(640, 300, 30, 280, 2);
+    say(fill(NOTE_FROM, n.from || L(FROM_FAMILY)) + ' ' + L(NOTES[n.note] || NOTES[0]));
+  }
+  function mailKey(k) {
+    if (k !== OK) return;
+    if (mail.at < mail.list.length - 1) { mail.at++; mail.t = 0; readNote(); }
+    else { mail = null; toMap(); }
   }
 
   // MARK: - The Star Stall: stars from Daily chores (chores.js) buy things here
@@ -788,6 +1113,9 @@ var Candy = (function () {
     if (scene === 'ride') rideStep(dt);
     else if (scene === 'catch') catchStep(dt);
     else if (scene === 'shop') shopStep(dt);
+    else if (scene === 'kitchen') { kitchen.t += dt; for (var pk = 0; pk < kitchen.pops.length; pk++) kitchen.pops[pk] += dt; }
+    else if (scene === 'visit') visit.t += dt;
+    else if (scene === 'mail') mail.t += dt;
     else if (scene === 'bakery') { bake.t += dt; for (var j = 0; j < bake.tops.length; j++) bake.tops[j].t += dt; }
     else if (scene === 'garden') { if (garden.can > 0) garden.can -= dt; if (garden.pick) { garden.pick.t += dt; if (garden.pick.t > 1) garden.pick = null; } }
     else if (scene === 'dress') { if (dress.twirl > 0) dress.twirl = Math.max(0, dress.twirl - dt * 1.4); }
@@ -805,14 +1133,25 @@ var Candy = (function () {
     else if (scene === 'catch') catchKey(k);
     else if (scene === 'garden') gardenKey(k);
     else if (scene === 'shop') shopKey(k);
+    else if (scene === 'kitchen') kitchenKey(k);
+    else if (scene === 'visit') visitKey(k);
+    else if (scene === 'mail') mailKey(k);
     else if (scene === 'dress') dressKey(k);
     else if (scene === 'stall') stallKey(k);
     return true;
   }
   /** Back: up one level. A place goes to the map; the map says false, so the screen closes back to Games. */
   function back() {
-    if (scene === 'map') return false;
+    if (scene === 'map') { store(); return false; }
     sound('step');
+    // The kitchen goes back to the counter, with a finished dessert put in the cabinet.
+    if (scene === 'kitchen') {
+      if (kitchen.done) putInShop();
+      else { kitchen = null; if (!shop) shop = newShop(); scene = 'shop'; }
+      return true;
+    }
+    if (scene === 'mail') { for (var mi = 0; mi < mail.list.length; mi++) mail.list[mi].seen = true; mail = null; }
+    visit = null;
     store();
     toMap();
     return true;
@@ -1001,8 +1340,8 @@ var Candy = (function () {
   // MARK: - The player, dressed up
 
   /** The player, feet at (x, y), about 220 pixels tall at s = 1. twirl 0 to 1 spins once. */
-  function player(x, y, s, t, twirl, dir) {
-    var lk = save.look, skin = PARTS[0].colours[lk.skin] || PARTS[0].colours[1], hair = PARTS[2].colours[lk.hairCol] || PARTS[2].colours[0],
+  function player(x, y, s, t, twirl, dir, apron, look) {
+    var lk = look || save.look, skin = PARTS[0].colours[lk.skin] || PARTS[0].colours[1], hair = PARTS[2].colours[lk.hairCol] || PARTS[2].colours[0],
       cloth = PARTS[4].colours[lk.outCol] || PARTS[4].colours[0], bob = Math.sin(t * 3) * 2, i;
     var sx = twirl ? Math.cos(twirl * TAU) : 1;
     c.save(); c.translate(x, y); c.scale(s * (dir || 1) * (Math.abs(sx) < 0.08 ? 0.08 : sx), s);
@@ -1059,6 +1398,14 @@ var Candy = (function () {
         for (i = 0; i < 14; i++) { var a = Math.PI + i * Math.PI / 13; poly([0, -84 + bob, Math.cos(a) * 64, -66 + Math.sin(a) * -6 + (i % 2) * 8, Math.cos(a + 0.2) * 64, -66 + (i % 2 ? 0 : 8)], i % 2 ? cloth : 'rgba(255,255,255,0.7)'); }
         oval(0, -72, 62, 14, cloth); oval(0, -76, 56, 8, 'rgba(255,255,255,0.4)');
       }
+    }
+    // The shop apron, with a heart on it.
+    if (apron) {
+      line(-18, -122 + bob, -10, -134 + bob, 3, WHITE); line(18, -122 + bob, 10, -134 + bob, 3, WHITE);
+      box(-20, -122 + bob, 40, 36, 10, WHITE);
+      poly([-24, -90 + bob, 24, -90 + bob, 32, -24, -32, -24], WHITE);
+      heart(0, -104 + bob, 9, HOT);
+      box(-14, -64, 28, 18, 6, '#FFE1F0');
     }
     // Arms.
     var wave = Math.sin(t * 2.5) * 0.15;
@@ -1234,7 +1581,7 @@ var Candy = (function () {
     // The rainbow bridge over the river.
     c.save(); c.translate(1008, 352); c.rotate(-0.42); rainbow(0, 30, 54, 7, 1); c.restore();
     // Trees and canes.
-    var trees = [[250, 700, PINK], [300, 470, LILAC], [560, 480, MINT], [770, 470, LEMON], [1230, 640, PINK], [600, 700, PEACH]];
+    var trees = [[250, 700, PINK], [300, 470, LILAC], [470, 470, MINT], [770, 470, LEMON], [1230, 640, PINK], [600, 700, PEACH]];
     for (i = 0; i < trees.length; i++) lollyTree(trees[i][0], trees[i][1], 0.7, trees[i][2]);
     // The friends who have come.
     for (i = 1; i < save.friends; i++) critter(i, FRIEND_SPOTS[i][0], FRIEND_SPOTS[i][1], 0.55, t + i, (Math.floor(t / 3) + i) % 4 === 0);
@@ -1300,6 +1647,9 @@ var Candy = (function () {
       castle(0, 6, 0.6);
     } else if (p.id === 'stall') {
       stallHut(0, 0, 0.62, t);
+    } else if (p.id === 'visit') {
+      var waiting = false; for (var nn = 0; nn < save.notes.length; nn++) if (!save.notes[nn].seen) waiting = true;
+      mailbox(0, 10, 0.75, t, waiting);
     }
     c.restore();
   }
@@ -1557,60 +1907,346 @@ var Candy = (function () {
     c.restore();
   }
 
-  function drawShop() {
-    var s = shop, t = clock, i;
-    sky('#FFF1F7', '#FFE3EF');
-    // Shelves of jars on the back wall.
-    for (i = 0; i < 3; i++) {
-      box(60, 196 + i * 104, 600, 12, 6, '#E9B892');
-      for (var j = 0; j < 6; j++) {
-        var jx = 90 + j * 95, jy = 146 + i * 104;
-        box(jx, jy, 60, 50, 12, 'rgba(255,255,255,0.65)');
-        for (var q = 0; q < 4; q++) disc(jx + 14 + (q % 2) * 30, jy + 18 + Math.floor(q / 2) * 18, 9, BURST[(i * 6 + j + q) % 8]);
-        box(jx + 6, jy - 6, 48, 10, 5, [HOT, LILAC, MINT][i]);
+  // MARK: - Desserts from the kitchen
+
+  /** Where each dessert's decorations sit, its sauce (y, half width) and where sprinkles fall (x0, y0, x1, y1). */
+  var DES_AT = {
+    cupcake: {slots: [[0, -136], [-28, -106], [28, -106], [-42, -78], [42, -78]], sauce: [-82, 46], spr: [-44, -124, 44, -64]},
+    cone: {slots: [[0, -168], [-24, -146], [24, -146], [-44, -108], [44, -108]], sauce: [-132, 30], spr: [-46, -158, 46, -82]},
+    donut: {slots: [[-36, -94], [0, -110], [36, -94], [-52, -60], [52, -60]], sauce: [-70, 56], spr: [-60, -100, 60, -40]},
+    sundae: {slots: [[0, -172], [-34, -126], [34, -126], [-54, -98], [54, -98]], sauce: [-114, 48], spr: [-50, -150, 50, -84]},
+    slice: {slots: [[-50, -96], [-22, -102], [6, -108], [34, -114], [60, -120]], sauce: [-88, 66], spr: [-64, -112, 64, -84]},
+    shake: {slots: [[0, -186], [-24, -172], [24, -172], [-34, -152], [34, -152]], sauce: [-138, 30], spr: [-34, -190, 34, -150]}};
+  var RAINBOW_COLS = ['#FF6F91', '#FFB33C', '#FFE58A', '#8FE3CF', '#8FC8FF', '#C9A7FF'];
+
+  function clipPoly(pts) { c.beginPath(); c.moveTo(pts[0], pts[1]); for (var i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]); c.closePath(); c.clip(); }
+  /** A sauce poured on: a wavy line with drips. */
+  function sauceOn(sc, y, w, t, slope) {
+    if (sc.id === 'none') return;
+    var cols = sc.id === 'rainbow' ? RAINBOW_COLS : [sc.colour], i, x;
+    for (var band = 0; band < cols.length; band++) {
+      c.strokeStyle = cols[band]; c.lineWidth = sc.id === 'rainbow' ? 4 : 9; c.lineCap = 'round'; c.beginPath();
+      for (x = -w; x <= w; x += 6) {
+        var yy = y + (slope ? -(x + w) * slope : 0) + Math.sin(x * 0.16) * 4 + (sc.id === 'rainbow' ? (band - 2.5) * 4 : 0);
+        if (x === -w) c.moveTo(x, yy); else c.lineTo(x, yy);
+      }
+      c.stroke();
+    }
+    for (i = 0; i < 5; i++) {
+      var dx = -w * 0.8 + i * w * 0.4, base = y + (slope ? -(dx + w) * slope : 0), len = 10 + (i * 37) % 18, col = cols[i % cols.length];
+      box(dx - 4, base, 8, len, 4, col); disc(dx, base + len, 5, col);
+    }
+    if (sc.id === 'gold') for (i = 0; i < 4; i++) sparkle(-w + (i * 2 + 1) * w / 4, y - 10 + Math.sin(t * 5 + i) * 4, 5 + Math.sin(t * 7 + i * 2) * 2, WHITE);
+  }
+  /** A dessert, bottom centre at (x, y), about 170 pixels tall at s = 1. pops: how long each decoration has been on (for its pop). */
+  function dessert(d, x, y, s, t, pops) {
+    var at = DES_AT[d.base] || DES_AT.cupcake, f = (ICINGS[d.flavour] || ICINGS[0]).colour, sc = SAUCES[d.sauce] || SAUCES[0], i, shine = 'rgba(255,255,255,0.4)';
+    c.save(); c.translate(x, y); c.scale(s, s);
+    oval(0, 0, 62, 9, 'rgba(74,45,92,0.12)');
+    if (d.base === 'cupcake') {
+      poly([-38, 0, 38, 0, 50, -58, -50, -58], '#BDE6FF');
+      for (i = -3; i <= 3; i++) line(i * 13, -56, i * 10, -2, 3, 'rgba(255,255,255,0.7)');
+      oval(0, -66, 56, 18, f); oval(0, -86, 46, 18, f); oval(0, -104, 34, 16, f); disc(0, -118, 13, f);
+      oval(-16, -92, 14, 5, shine);
+    } else if (d.base === 'cone') {
+      poly([-36, -76, 36, -76, 0, 0], '#E8B26A');
+      c.save(); clipPoly([-36, -76, 36, -76, 0, 0]);
+      for (i = -4; i <= 4; i++) { line(i * 16 - 30, -80, i * 16 + 30, 0, 2.5, '#C98D45'); line(i * 16 + 30, -80, i * 16 - 30, 0, 2.5, '#C98D45'); }
+      c.restore();
+      disc(-22, -92, 30, f); disc(22, -92, 30, f); disc(0, -128, 32, f);
+      oval(-10, -140, 12, 5, shine); oval(-30, -100, 8, 4, shine);
+    } else if (d.base === 'donut') {
+      c.lineWidth = 40; c.strokeStyle = '#E6A86B'; c.beginPath(); c.arc(0, -58, 42, 0, TAU); c.stroke();
+      c.lineWidth = 30; c.strokeStyle = f; c.beginPath(); c.arc(0, -62, 42, 0, TAU); c.stroke();
+      c.lineWidth = 6; c.strokeStyle = shine; c.beginPath(); c.arc(0, -62, 46, Math.PI * 1.1, Math.PI * 1.45); c.stroke();
+    } else if (d.base === 'sundae') {
+      disc(-28, -96, 28, f); disc(28, -96, 28, f); disc(0, -118, 30, f);
+      disc(-12, -142, 14, WHITE); disc(12, -142, 14, WHITE); disc(0, -154, 14, WHITE);
+      poly([-64, -84, 64, -84, 40, -30, -40, -30], 'rgba(255,255,255,0.62)');
+      c.strokeStyle = 'rgba(255,255,255,0.95)'; c.lineWidth = 3; c.beginPath(); c.moveTo(-64, -84); c.lineTo(-40, -30); c.lineTo(40, -30); c.lineTo(64, -84); c.stroke();
+      disc(-24, -66, 12, f); disc(8, -60, 14, f); disc(30, -68, 10, f);
+      box(-7, -32, 14, 26, 5, 'rgba(255,255,255,0.85)'); oval(0, -5, 36, 8, 'rgba(255,255,255,0.9)');
+    } else if (d.base === 'slice') {
+      var wedge = [-72, 0, 72, 0, 72, -106, -72, -76];
+      poly(wedge, '#F7D9B5');
+      c.save(); clipPoly(wedge); box(-80, -32, 160, 12, 0, f); box(-80, -62, 160, 12, 0, f); c.restore();
+      line(-72, -80, 72, -110, 16, f);
+      box(64, -110, 10, 106, 4, 'rgba(255,255,255,0.3)');
+    } else if (d.base === 'shake') {
+      box(-38, -150, 76, 150, 14, 'rgba(255,255,255,0.6)');
+      box(-32, -138, 64, 132, 10, f);
+      box(-26, -130, 8, 112, 4, shine);
+      line(10, -160, 34, -228, 8, PINK);
+      for (i = 0; i < 4; i++) line(13 + i * 6, -168 - i * 16, 17 + i * 6, -176 - i * 16, 8, WHITE);
+      disc(-22, -150, 18, WHITE); disc(0, -162, 22, WHITE); disc(22, -150, 18, WHITE);
+    }
+    sauceOn(sc, at.sauce[0], at.sauce[1], t, d.base === 'slice' ? 30 / 144 : 0);
+    if (d.sprinkles) {
+      var sp = [LEMON, MINT, SKY, HOT, LILAC, WHITE], z = at.spr;
+      for (i = 0; i < 28; i++) {
+        var px = z[0] + ((i * 37) % 100) / 100 * (z[2] - z[0]), py = z[1] + ((i * 53) % 100) / 100 * (z[3] - z[1]);
+        if (d.base === 'donut' && Math.abs(Math.sqrt(px * px + (py + 62) * (py + 62)) - 42) > 13) continue;
+        line(px, py, px + 4, py + 3, 3, sp[i % 6]);
       }
     }
-    // The awning.
-    for (i = 0; i < 17; i++) { box(i * 80, 0, 80, 70, 0, i % 2 ? WHITE : PINK); disc(i * 80 + 40, 70, 40, i % 2 ? WHITE : PINK); }
+    for (i = 0; i < d.tops.length && i < at.slots.length; i++) {
+      var pop = pops && pops[i] !== undefined ? Math.min(1, pops[i] * 5) : 1, sz = pop < 1 ? pop * 1.25 : 1;
+      treat(d.tops[i], at.slots[i][0], at.slots[i][1] - (1 - pop) * 60, 0.45 * sz);
+    }
+    c.restore();
+  }
+
+  // MARK: - The Dessert Kitchen and the shop counter
+
+  function drawKitchen() {
+    var m = kitchen, t = clock, i, j, cx = W / 2 + 120;
+    sky('#FFF0F7', '#F3EAFF');
+    for (i = 0; i < 16; i++) for (j = 0; j < 9; j++) if ((i + j) % 2) box(i * 80, j * 70, 80, 70, 0, 'rgba(201,167,255,0.12)');
+    for (i = 0; i < 14; i++) poly([i * 96, 0, i * 96 + 96, 0, i * 96 + 48, 44], BURST[i % 6]);
+    // The bench, a plate and the dessert on it.
+    box(0, 624, W, 96, 0, '#F5D3B5'); box(0, 614, W, 16, 6, WHITE);
+    oval(cx, 626, 150, 18, WHITE); oval(cx, 622, 128, 12, '#F4EEFF');
+    dessert(m.d, cx, 620, 1.45, t, m.pops);
+    player(220, 690, 0.8, t, m.done ? Math.min(1, m.t) : 0, 1, true);
+    if (save.look.pet >= 0 && save.look.pet < save.friends) critter(save.look.pet, 380, 690, 0.6, t, m.done);
+    text(L(KITCHEN), 40, 110, 30, WHITE, 'left', '800', HOT);
+    if (!m.done) {
+      text(L(DES_STEPS[m.step]), W / 2, 130, 34, INK, 'center', '800', WHITE);
+      var names = [], cols = [];
+      if (m.step === 0) { for (i = 0; i < m.bases.length; i++) names.push(L(BASES[m.bases[i]].name)); chooser(names, m.bi, W / 2, 200); }
+      else if (m.step === 1) { for (i = 0; i < ICINGS.length; i++) { names.push(L(ICINGS[i].name)); cols.push(ICINGS[i].colour); } chooser(names, m.d.flavour, W / 2, 200, cols); }
+      else if (m.step === 2) { for (i = 0; i < m.sauces.length; i++) { names.push(L(SAUCES[m.sauces[i]].name)); cols.push(SAUCES[m.sauces[i]].colour); } chooser(names, m.si, W / 2, 200, cols); }
+      else decorTray(m.tops, m.sel, t);
+    }
+    particles();
+    if (m.done) card(fill(DES_DONE, dessertName(m.d)), L(pickOfFixed(CHEERS, save.made)), L(DES_PUT));
+    banner();
+    if (!m.done) help(L(KITCHEN_HELP[m.step === 3 ? 1 : 0]));
+  }
+  /** The decorations to pick from, and All done at the end. */
+  function decorTray(list, sel, t) {
+    var n = list.length + 1, gap = 112, x0 = W / 2 - (n - 1) * gap / 2, y = 222;
+    box(x0 - 70, y - 54, (n - 1) * gap + 140, 108, 30, 'rgba(255,255,255,0.88)');
+    for (var i = 0; i < n; i++) {
+      var x = x0 + i * gap, on = i === sel, bob = on ? Math.sin(t * 6) * 4 : 0;
+      if (on) { box(x - 48, y - 48, 96, 96, 24, '#FFE1F0'); c.strokeStyle = HOT; c.lineWidth = 4; rr(x - 48, y - 48, 96, 96, 24); c.stroke(); }
+      if (i === list.length) { star(x, y - 8 + bob, 26, GOLD); text(L(ALL_DONE), x, y + 34, 15, INK, 'center', '800'); }
+      else if (TOPPINGS[list[i]].id === 'sprinkles') {
+        var sp = [LEMON, MINT, SKY, HOT, LILAC];
+        for (var k = 0; k < 12; k++) line(x - 22 + (k * 13) % 44, y - 26 + (k * 7) % 30 + bob, x - 18 + (k * 13) % 44, y - 23 + (k * 7) % 30 + bob, 3, sp[k % 5]);
+      } else treat(TOPPINGS[list[i]].id, x, y - 8 + bob, 0.65);
+    }
+    text(sel === list.length ? L(ALL_DONE) : L(TOPPINGS[list[sel]].name), x0 + sel * gap, y + 76, 22, INK, 'center', '800', WHITE);
+  }
+  /** The shop's name on its sign: the person's own where there is one. */
+  function shopName(name) { return name ? fill(SHOP_NAME, name) : L(SHOP_PLAIN); }
+  function ownName() { var p = whoPlays(); return p && p.name && !p.together ? p.name : ''; }
+  /** A string of fairy lights that twinkle, for a shop at level 2 and up. */
+  function fairyLights(y, t) {
+    c.strokeStyle = 'rgba(74,45,92,0.35)'; c.lineWidth = 2; c.beginPath();
+    for (var x = 0; x <= W; x += 20) { var yy = y + Math.sin(x / W * Math.PI * 4) * 14; if (x) c.lineTo(x, yy); else c.moveTo(x, yy); }
+    c.stroke();
+    for (x = 30; x < W; x += 60) { var by = y + Math.sin(x / W * Math.PI * 4) * 14 + 8, on = Math.sin(t * 3 + x) > -0.3; disc(x, by, on ? 8 : 6, on ? BURST[(x / 60 | 0) % 6] : 'rgba(255,255,255,0.6)'); if (on) disc(x, by, 14, 'rgba(255,255,255,0.18)'); }
+  }
+  /** The chalkboard menu: what's in the cabinet today. */
+  function menuBoard(x, y, cab) {
+    box(x - 8, y - 8, 316, 236, 18, '#C98D5E'); box(x, y, 300, 220, 12, '#3E3350');
+    text('♥ Menu ♥', x + 150, y + 30, 24, WHITE, 'center', '800');
+    for (var i = 0; i < cab.length && i < 6; i++) {
+      var nm = dessertName(cab[i]);
+      while (nm.length > 4 && width(nm, 17, '700') > 260) nm = nm.slice(0, -2);
+      if (nm !== dessertName(cab[i])) nm += '…';
+      text(nm, x + 20, y + 66 + i * 28, 17, i % 2 ? '#FFE58A' : '#FFD6EC', 'left', '700');
+    }
+  }
+  /** The till on the counter: how many sold today, and a drawer that pops out at each sale. */
+  function till(x, y, served, pop) {
+    box(x - 60, y - 70, 120, 70, 14, VIOLET);
+    box(x - 46, y - 108, 92, 40, 10, '#3E3350');
+    text(served + ' / ' + DAY, x, y - 88, 22, MINT, 'center', '800');
+    for (var i = 0; i < 6; i++) disc(x - 36 + (i % 3) * 36, y - 50 + Math.floor(i / 3) * 22, 7, i === 5 ? HOT : 'rgba(255,255,255,0.8)');
+    var out = Math.sin(Math.min(1, pop) * Math.PI) * 18;
+    box(x - 56, y - 8 + out, 112, 18, 6, '#5A2FC0');
+    if (out > 2) { disc(x - 20, y - 4 + out, 6, GOLD); disc(x, y - 6 + out, 6, LEMON); disc(x + 20, y - 4 + out, 6, GOLD); }
+  }
+  /** The whole shop with its owner behind the counter: yours, or the one you're visiting. */
+  function counterScene(sv, name, cab, sel, twirl, tillPop, served, t, flyingAt) {
+    var lv = shopLevel(sv), i, j, n = cab.length + (sv === save ? 1 : 0), best = bestSeller(cab);
+    sky(lv >= 3 ? '#FFF4E0' : '#FFF1F7', lv >= 2 ? '#F1E6FF' : '#FFE3EF');
+    c.fillStyle = lv >= 3 ? 'rgba(255,201,60,0.14)' : 'rgba(255,143,200,0.12)';
+    for (i = 0; i < 16; i += 2) c.fillRect(i * 80, 0, 80, 470);
+    // Shelves of jars behind, on the right; a menu board from the Cosy shop up.
+    for (i = 0; i < 2; i++) {
+      box(880, 300 + i * 92, 380, 10, 5, '#E9B892');
+      for (j = 0; j < 4; j++) {
+        var jx = 900 + j * 92, jy = 250 + i * 92;
+        box(jx, jy, 56, 48, 12, 'rgba(255,255,255,0.65)');
+        for (var q = 0; q < 4; q++) disc(jx + 14 + (q % 2) * 28, jy + 16 + Math.floor(q / 2) * 18, 8, BURST[(i * 4 + j + q) % 8]);
+        box(jx + 6, jy - 6, 44, 10, 5, [HOT, LILAC][i]);
+      }
+    }
+    if (lv >= 1) menuBoard(50, 200, cab);
+    else for (i = 0; i < 7; i++) poly([60 + i * 50, 200, 110 + i * 50, 200, 85 + i * 50, 236], BURST[i % 6]);
+    // The awning, gold and violet once it's grand.
+    for (i = 0; i < 17; i++) { var col = i % 2 ? WHITE : lv >= 3 ? VIOLET : PINK; box(i * 80, 0, 80, 70, 0, col); disc(i * 80 + 40, 70, 40, col); }
+    if (lv >= 2) fairyLights(126, t);
+    // The sign with the shop's name.
+    var title = shopName(name), sw = width(title, 30, '800') + 80;
+    box(640 - sw / 2, 112, sw, 56, 28, lv >= 3 ? GOLD : WHITE);
+    c.strokeStyle = lv >= 3 ? '#E8A33D' : HOT; c.lineWidth = 4; rr(640 - sw / 2, 112, sw, 56, 28); c.stroke();
+    text(title, 640, 141, 30, lv >= 3 ? INK : HOT, 'center', '800');
+    sparkle(640 - sw / 2 + 26, 140, 9, lv >= 3 ? WHITE : GOLD); sparkle(640 + sw / 2 - 26, 140, 9, lv >= 3 ? WHITE : GOLD);
+    // The shop's owner, in an apron, behind the counter.
+    player(640, 560, 1.5, t, twirl, 1, true, sv.look);
+    // The counter.
+    box(0, 470, W, 250, 0, lv >= 3 ? '#F5C0DC' : '#FFC2DE');
+    for (i = 0; i < 16; i++) box(i * 80 + 10, 500, 30, 220, 15, 'rgba(255,255,255,0.32)');
+    box(0, 456, W, 26, 10, lv >= 3 ? '#FFF4E0' : WHITE);
+    if (lv >= 3) { c.save(); c.translate(470, 458); c.scale(0.42, 0.42); cake(0, 0, 2, '#FFD6EC', true, t); c.restore(); sparkle(470, 340 + Math.sin(t * 3) * 6, 10, GOLD); }
+    if (sv.look.pet >= 0 && sv.look.pet < sv.friends) critter(sv.look.pet, 800, 458, 0.6, t, twirl > 0);
+    // The glass cabinet in the front of the counter, and New dessert at the end of it.
+    var x0 = tileX(0);
+    box(x0 - 70, 500, (n - 1) * 124 + 140, 160, 24, 'rgba(255,255,255,0.55)');
+    box(x0 - 70, 642, (n - 1) * 124 + 140, 10, 5, 'rgba(255,255,255,0.8)');
+    for (i = 0; i < n; i++) {
+      var x = tileX(i), on = i === sel, bob = on ? Math.sin(t * 6) * 4 : 0;
+      if (on) { box(x - 58, 506, 116, 144, 22, '#FFE1F0'); c.strokeStyle = HOT; c.lineWidth = 4; rr(x - 58, 506, 116, 144, 22); c.stroke(); }
+      if (i < cab.length) {
+        if (i !== flyingAt) dessert(cab[i], x, 640 + bob, 0.62, t);
+        if (cab[i] === best) { box(x - 50, 512, 100, 22, 11, GOLD); text(L(BEST_SELLER), x, 523, 13, INK, 'center', '800'); }
+      } else {
+        disc(x, 570 + bob, 32, HOT); text('+', x, 568 + bob, 44, WHITE, 'center', '800');
+        text(L(NEW_DESSERT), x, 625, 15, INK, 'center', '800');
+      }
+    }
+    // The picked dessert's name, on the edge of the counter.
+    if (sel >= 0 && sel < cab.length) {
+      var nm = dessertName(cab[sel]), nw = width(nm, 20, '800') + 40, nx = Math.max(nw / 2 + 10, Math.min(W - nw / 2 - 10, tileX(sel)));
+      box(nx - nw / 2, 470, nw, 32, 16, 'rgba(74,45,92,0.75)'); text(nm, nx, 486, 20, WHITE, 'center', '800');
+    }
+    if (served !== null) till(1160, 456, served, tillPop);
+    // How far to the next bigger shop.
+    var next = lv + 1 < LEVELS.length ? LEVELS[lv + 1].at - sv.sold : 0, pill = next > 0 ? fill(NEXT_LEVEL, next) : L(TOP_LEVEL);
+    var pw = width(pill, 16, '700') + 36;
+    box(640 - pw / 2, 176, pw, 26, 13, 'rgba(255,255,255,0.85)');
+    text(pill, 640, 189, 16, INK, 'center', '700');
+    text(L(LEVELS[lv].name), 40, 110, 22, WHITE, 'left', '800', lv >= 3 ? '#E8A33D' : HOT);
+  }
+  function drawShop() {
+    var s = shop, t = clock, cu = s.cust, i;
+    counterScene(save, ownName(), s.cab, s.sel, s.twirl, s.till, s.served, t, s.flying ? s.flying.k : -1);
     // The friend at the counter, with their wish.
-    var cu = s.cust;
     if (cu) {
-      critter(cu.friend, cu.x, 520, 1.6, t, cu.state === 'happy');
-      if (cu.state === 'wait' || (cu.state === 'in' && cu.x < 980)) {
-        disc(cu.x - 120, 310, 12, WHITE); disc(cu.x - 150, 280, 18, WHITE);
-        box(cu.x - 300, 150, 220, 130, 50, WHITE);
-        text(L(WISH), cu.x - 190, 180, 20, INK, 'center', '700');
-        treat(TREATS[cu.want].id, cu.x - 190, 236, 1.05);
+      critter(cu.friend, cu.x, 712, 1.5, t, cu.state === 'happy');
+      if (cu.state === 'wait' || (cu.state === 'in' && cu.x < 1000 + 240)) {
+        disc(cu.x - 120, 420, 10, WHITE); disc(cu.x - 150, 392, 16, WHITE);
+        box(cu.x - 350, 168, 260, 210, 50, WHITE);
+        text(L(WISH), cu.x - 220, 198, 20, INK, 'center', '700');
+        dessert(cu.want, cu.x - 220, 340, 0.62, t);
+        var wn = dessertName(cu.want);
+        text(wn, cu.x - 220, 362, width(wn, 15, '700') > 240 ? 12 : 15, '#8A6A9C', 'center', '700');
       }
       if (cu.state === 'happy') {
-        treat(TREATS[cu.got].id, cu.x - 60, 420, 0.7);
-        for (i = 0; i < 3; i++) heart(cu.x - 40 + i * 40, 260 - (cu.t * 60 + i * 20) % 80, 14, HOT);
+        dessert(cu.got, cu.x - 90, 640, 0.5, t);
+        for (i = 0; i < 3; i++) heart(cu.x - 40 + i * 40, 520 - (cu.t * 60 + i * 20) % 80, 14, HOT);
       }
     }
-    // The counter, with the treats on it.
-    box(0, 520, W, 200, 0, '#FFC2DE');
-    for (i = 0; i < 16; i++) box(i * 80 + 10, 540, 30, 180, 15, 'rgba(255,255,255,0.4)');
-    box(0, 510, W, 26, 10, '#FF9ECB');
-    box(150, 548, 720, 120, 30, 'rgba(255,255,255,0.85)');
-    for (i = 0; i < 5; i++) {
-      var x = 230 + i * 140, on = i === s.sel, b = on ? Math.sin(t * 6) * 5 : 0;
-      if (on) { box(x - 58, 556, 116, 104, 24, '#FFE1F0'); c.strokeStyle = HOT; c.lineWidth = 4; rr(x - 58, 556, 116, 104, 24); c.stroke(); }
-      if (!(s.flying && s.flying.k === s.shelf[i] && i === s.sel)) treat(TREATS[s.shelf[i]].id, x, 596 + b, 0.9);
-      text(L(TREATS[s.shelf[i]].name), x, 644, 15, INK, 'center', '800');
-    }
-    if (s.flying) {
+    if (s.flying && cu) {
       var f = s.flying, k = f.t;
-      treat(TREATS[f.k].id, f.x0 + (cu.x - 60 - f.x0) * k, f.y0 + (420 - f.y0) * k - Math.sin(k * Math.PI) * 180, 0.9, k * TAU);
+      c.save(); c.translate(f.x0 + (cu.x - 90 - f.x0) * k, f.y0 + (600 - f.y0) * k - Math.sin(k * Math.PI) * 200); c.rotate(Math.sin(k * Math.PI) * 0.4);
+      dessert(s.cab[f.k], 0, 40, 0.62, t); c.restore();
     }
-    player(1060, 700, 0.5, t, 0, -1);
-    // Happy friends so far.
-    for (i = 0; i < DAY; i++) heart(960 + i * 34, 600, 13, i < s.served ? HOT : 'rgba(255,95,162,0.25)');
-    text(L(PLACES[2].name), 40, 110, 30, WHITE, 'left', '800', HOT);
     jar(1220, 78);
     particles();
     if (s.done && s.endT > 1) card(fill(SHOP_DONE, s.served), L(pickOfFixed(CHEERS, save.served)), L(SHOP_AGAIN));
     banner();
-    if (!s.done) help(L(SHOP_HELP));
+    if (!s.done) help(L(s.sel === s.cab.length ? SHOP_HELP_NEW : SHOP_HELP));
+  }
+
+  // MARK: - Visiting, and the mailbox
+
+  /** The mailbox on the map: a heart flag when a note is waiting. */
+  function mailbox(x, y, s, t, waiting) {
+    c.save(); c.translate(x, y); c.scale(s, s);
+    box(-6, -70, 12, 74, 5, LILAC);
+    box(-44, -120, 88, 56, 26, VIOLET); box(-44, -96, 88, 32, 8, VIOLET);
+    oval(0, -92, 30, 10, '#5A2FC0');
+    line(44, -118, 44, -150, 4, INK);
+    if (waiting) { heart(56, -146 + Math.sin(t * 4) * 3, 12, HOT); sparkle(-30, -134, 8, GOLD); }
+    else poly([44, -150, 64, -144, 44, -138], LEMON);
+    c.restore();
+  }
+  /** A note: a card with the words, the sticker, and who it's from. */
+  function noteCard(n, x, y, t) {
+    c.save(); c.translate(x, y); c.rotate(-0.03);
+    box(-300, -150, 600, 300, 36, '#FFFDF6');
+    c.strokeStyle = PINK; c.lineWidth = 6; rr(-300, -150, 600, 300, 36); c.stroke();
+    for (var i = 0; i < 5; i++) line(-250, -70 + i * 44, 250, -70 + i * 44, 2, 'rgba(201,167,255,0.35)');
+    var lines = wrap(L(NOTES[n.note] || NOTES[0]), 36, 460);
+    for (i = 0; i < lines.length; i++) text(lines[i], 0, -60 + i * 46, 36, INK, 'center', '800');
+    if (n.from !== undefined) text('♥ ' + (n.from || L(FROM_FAMILY)), 200, 112, 26, HOT, 'right', '800');
+    stickerArt(STICKERS[n.sticker] || 'heart', -230, -120, 0.9, t);
+    c.restore();
+  }
+  function stickerArt(id, x, y, s, t) {
+    if (id === 'rainbow') { c.save(); c.translate(x, y + 20); c.scale(s, s); rainbow(0, 0, 44, 7, 1); c.restore(); }
+    else if (id === 'unicorn') unicorn(x, y + 34, 0.4 * s, t);
+    else treat(id, x, y, 1.1 * s);
+  }
+  function drawVisit() {
+    var v = visit, t = clock, i;
+    if (v.step === 'pick') {
+      drawMap(true);
+      c.fillStyle = 'rgba(120,60,130,0.4)'; c.fillRect(0, 0, W, H);
+      box(W / 2 - 420, 130, 840, 440, 50, 'rgba(255,255,255,0.97)');
+      c.strokeStyle = PINK; c.lineWidth = 8; rr(W / 2 - 420, 130, 840, 440, 50); c.stroke();
+      text(L(WHOSE_WORLD), W / 2, 190, 32, INK, 'center', '800');
+      var n = v.list.length + 1, gap = Math.min(190, 720 / n), x0 = W / 2 - (n - 1) * gap / 2;
+      for (i = 0; i < n; i++) {
+        var x = x0 + i * gap, on = i === v.at;
+        if (on) { box(x - 84, 236, 168, 270, 30, '#FFE1F0'); c.strokeStyle = HOT; c.lineWidth = 4; rr(x - 84, 236, 168, 270, 30); c.stroke(); }
+        if (!i) {
+          var unseen = 0; for (var u = 0; u < save.notes.length; u++) if (!save.notes[u].seen) unseen++;
+          mailbox(x, 440, 1, t, unseen > 0);
+          text(L(MY_MAIL), x, 470, 16, INK, 'center', '800');
+          text(fill(NOTES_N, save.notes.length), x, 494, 15, '#8A6A9C', 'center', '700');
+        } else {
+          var h = v.list[i - 1];
+          player(x, 440, 0.7, t + i, 0, 1, false, h.save.look);
+          text(h.person.name, x, 470, 20, INK, 'center', '800');
+          text(L(LEVELS[shopLevel(h.save)].name), x, 494, 14, '#8A6A9C', 'center', '700');
+        }
+      }
+      if (!v.list.length) { var ls = wrap(L(NOBODY_YET), 20, 340); for (i = 0; i < ls.length; i++) text(ls[i], W / 2 + 160, 330 + i * 30, 20, '#8A6A9C', 'center', '700'); }
+      banner(); help(L(VISIT_HELP));
+      return;
+    }
+    // In their shop: the visitor stands at the front of the counter.
+    var h2 = v.host;
+    counterScene(h2.save, h2.person.name, v.cab, -1, v.step === 'sent' ? Math.min(1, v.t) : 0, 0, null, t, -1);
+    player(1130, 716, 0.95, t, 0, -1);
+    if (v.step === 'note' || v.step === 'sticker') {
+      c.save(); c.translate(330, 352); c.scale(0.8, 0.8); noteCard({note: v.note, sticker: v.sticker}, 0, 0, t); c.restore();
+      var what = v.step === 'note' ? L(PICK_NOTE) : L(PICK_STICKER), ww = width(what, 24, '800') + 120;
+      box(330 - ww / 2, 196, ww, 44, 22, WHITE);
+      text('◀  ' + what + '  ▶', 330, 218, 24, HOT, 'center', '800');
+      help(L(NOTE_HELP));
+    } else {
+      particles();
+      card(fill(NOTE_LEFT, h2.person.name), L(pickOfFixed(CHEERS, save.sparkles)), L(VISIT_DONE));
+    }
+    banner();
+  }
+  function drawMail() {
+    var m = mail, t = clock;
+    drawMap(true);
+    c.fillStyle = 'rgba(120,60,130,0.4)'; c.fillRect(0, 0, W, H);
+    var n = m.list[m.at];
+    text(fill(NOTE_FROM, n.from || L(FROM_FAMILY)), W / 2, 130, 34, WHITE, 'center', '800', HOT);
+    noteCard(n, W / 2, 370, t);
+    text((m.at + 1) + ' / ' + m.list.length, W / 2, 560, 22, WHITE, 'center', '800');
+    particles();
+    help(L(MAIL_HELP));
   }
 
   /** The Star Stall's hut: a striped awning, a counter and a big star on top. */
@@ -1726,6 +2362,9 @@ var Candy = (function () {
     else if (scene === 'catch') drawCatch();
     else if (scene === 'garden') drawGarden();
     else if (scene === 'shop') drawShop();
+    else if (scene === 'kitchen') drawKitchen();
+    else if (scene === 'visit') drawVisit();
+    else if (scene === 'mail') drawMail();
     else if (scene === 'dress') drawDress();
     else if (scene === 'stall') drawStall();
   }
@@ -1750,12 +2389,14 @@ var Candy = (function () {
   function begin(start) {
     save = load();
     seed = (Date.now() % 100000) + 7;
-    scene = 'map'; here = 0; walk = null; parts = []; floats = []; pending = 0; newFriend = -1; clock = 0;
+    scene = 'map'; here = 0; walk = null; shop = null; kitchen = null; visit = null; mail = null; parts = []; floats = []; pending = 0; newFriend = -1; clock = 0;
     // Friends earned on another visit (or a newer list) are counted again, quietly.
     save.friends = Math.max(save.friends, friendsFor(save.sparkles));
     say(fill(HELLO[Math.floor(rnd() * HELLO.length)], playerName()));
     // From Daily chores' Spend in Candy Land: straight to the Star Stall.
     if (start === 'stall') { here = 6; enter('stall'); }
+    // Kind notes left since last time, straight away.
+    else if (openMail(true)) here = 7;
   }
 
   /** start: 'stall' opens at the Star Stall. after() runs once the game has closed. */
@@ -1789,14 +2430,18 @@ var Candy = (function () {
 
   return {open: open, rules: {WARES: WARES, PLACES: PLACES, FRIENDS: FRIENDS, TREATS: TREATS, TOPPINGS: TOPPINGS, ICINGS: ICINGS, SHAPES: SHAPES,
     PARTS: PARTS, PLANTS: PLANTS, CHEERS: CHEERS, KIND: KIND, HELLO: HELLO, EXACTLY: EXACTLY, LOOKS_GOOD: LOOKS_GOOD,
+    BASES: BASES, SAUCES: SAUCES, LEVELS: LEVELS, LOVE: LOVE, NOTES: NOTES, DES_STEPS: DES_STEPS, KITCHEN_HELP: KITCHEN_HELP, STARTERS: STARTERS,
     words: function () {
       return [TITLE, SPARKLES, JAR, JAR_FULL, MAP_HELP, SUPERSTAR, BACK_MAP, NEW_FRIEND, CARRY_ON, FRIEND_TIP, ALL_DONE, CAKE_DONE, CAKE_AGAIN,
         CAKE_FULL, STALL_HELP, STALL_HELP_WHO, WHOSE, STARS_N, YOURS, NO_STARS, NEED_MORE, PLANT_FIRST, RIDE_HELP, RIDE_DONE, RAINBOW, CASTLE_NEAR, GOT, AGAIN, CATCH_HELP, CATCH_DONE, GOLD_STAR, GARDEN_HELP, PLANT_HERE,
-        WATER_ME, GROWING, READY, PLANTED, WATERED, PATIENT, GREW, SHOP_HELP, WISH, SHOP_DONE, SHOP_AGAIN, DRESS_HELP, NOTHING]
+        WATER_ME, GROWING, READY, PLANTED, WATERED, PATIENT, GREW, SHOP_HELP, WISH, SHOP_DONE, SHOP_AGAIN, DRESS_HELP, NOTHING,
+        SHOP_HELP_NEW, SHOP_NAME, SHOP_PLAIN, KITCHEN, DES_DONE, DES_PUT, DES_FULL, DES_NAME, IN_CABINET, FIRST_DESSERT, NEW_DESSERT, LEVEL_UP,
+        NEW_THINGS, NEXT_LEVEL, TOP_LEVEL, BEST_SELLER, SOLD, VISIT, VISIT_ABOUT, VISIT_HELP, WHOSE_WORLD, NOBODY_YET, MY_MAIL, NOTES_N, NO_NOTES,
+        WORLD_OF, PICK_NOTE, PICK_STICKER, NOTE_HELP, NOTE_LEFT, NOTE_FROM, FROM_FAMILY, MAIL_HELP, VISIT_DONE]
         .concat(CAKE_STEPS, CAKE_HELP);
     },
-    friendsFor: friendsFor,
+    friendsFor: friendsFor, levelFor: levelFor, dessertName: dessertName, cabinet: cabinet, keyOf: keyOf,
     // For the tests and a preview in a browser: play without a screen, draw on a stand-in canvas.
     begin: begin, press: press, back: back, step: step, render: render, useContext: function (ctx) { c = ctx; },
-    state: function () { return {scene: scene, here: here, save: save, bake: bake, ride: ride, shower: shower, garden: garden, shop: shop, dress: dress, stall: stall, walking: !!walk}; }}};
+    state: function () { return {scene: scene, here: here, save: save, bake: bake, ride: ride, shower: shower, garden: garden, shop: shop, dress: dress, stall: stall, kitchen: kitchen, visit: visit, mail: mail, key: saveKey, walking: !!walk}; }}};
 })();
