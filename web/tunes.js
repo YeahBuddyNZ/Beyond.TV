@@ -51,6 +51,12 @@ var Tunes = (function () {
   var MAKER_KEPT = ['Sua música está guardada. Cante no Palco das Estrelas!', 'Your song is kept. Sing it on the Star Stage!', 'Tu canción está guardada. ¡Cántala en el Escenario!', 'Dein Lied ist gespeichert. Sing es auf der Sternenbühne!', 'Песня сохранена. Спойте её на Звёздной сцене!'];
   var STAGE_HELP = ['OK pose  ·  ◀ ▶ roupa  ·  ▲ ▼ luzes  ·  Voltar mapa', 'OK to pose  ·  ◀ ▶ outfit  ·  ▲ ▼ lights  ·  Back to the map', 'OK pose  ·  ◀ ▶ ropa  ·  ▲ ▼ luces  ·  Atrás mapa', 'OK Pose  ·  ◀ ▶ Outfit  ·  ▲ ▼ Licht  ·  Zurück zur Karte', 'OK поза  ·  ◀ ▶ наряд  ·  ▲ ▼ свет  ·  «Назад» на карту'];
   var STAGE_HI = ['A plateia ama você!', 'The crowd loves you!', '¡El público te adora!', 'Das Publikum liebt dich!', 'Зал вас обожает!'];
+
+  // What to do in each place, said out loud as you go in (ADR 0115).
+  var POND_TALK = ['Escolha uma música com as setas e aperte OK. Depois pule até o nenúfar que brilha e aperte OK para tocar a nota.', 'Pick a song with the arrows and press OK. Then hop to the glowing lily pad and press OK to play the note.', 'Elige una canción con las flechas y pulsa OK. Luego salta al nenúfar que brilla y pulsa OK para tocar la nota.', 'Wähl mit den Pfeilen ein Lied und drück OK. Dann hüpf zum leuchtenden Seerosenblatt und drück OK, um den Ton zu spielen.', 'Выбери песню стрелками и нажми OK. Потом прыгай на светящийся лист и нажимай OK, чтобы сыграть ноту.'];
+  var DRUM_TALK = ['Toque quando a batida chegar na linha: seta esquerda para bum, OK para palma, seta direita para tss!', 'Play each beat as it reaches the line: left arrow for boom, OK for clap, right arrow for tss!', 'Toca cada golpe cuando llegue a la línea: flecha izquierda para bum, OK para palmada, ¡flecha derecha para chss!', 'Spiel jeden Schlag, wenn er die Linie erreicht: Pfeil links für Bumm, OK für Klatsch, Pfeil rechts für Tss!', 'Играй, когда удар доходит до линии: стрелка влево бум, OK хлопок, стрелка вправо тсс!'];
+  var MAKER_TALK = ['Faça a sua música! Use as setas para mover e o OK para pôr ou tirar uma nota. Ela fica guardada para a próxima vez.', 'Make your own song! Use the arrows to move and OK to add or take off a note. It\'s kept for next time.', '¡Haz tu propia canción! Usa las flechas para moverte y OK para poner o quitar una nota. Se guarda para la próxima vez.', 'Mach dein eigenes Lied! Mit den Pfeilen bewegen, mit OK einen Ton setzen oder wegnehmen. Es bleibt fürs nächste Mal gespeichert.', 'Сочини свою песню! Стрелки двигают, OK ставит или убирает ноту. Она сохранится на следующий раз.'];
+  var STAGE_TALK = ['Aperte OK para fazer uma pose. As setas para os lados trocam a roupa, e para cima e para baixo trocam as luzes.', 'Press OK to strike a pose. Left and right change your outfit, up and down change the lights.', 'Pulsa OK para posar. Izquierda y derecha cambian la ropa, arriba y abajo cambian las luces.', 'Drück OK für eine Pose. Links und rechts wechseln das Outfit, hoch und runter die Lichter.', 'Нажми OK, чтобы встать в позу. Влево и вправо меняют наряд, вверх и вниз меняют свет.'];
   var STAGE_EMPTY = ['Faça uma música no Criador de Músicas e ela toca aqui.', 'Make a song in the Song Maker and it plays here.', 'Haz una canción en el Creador de Canciones y sonará aquí.', 'Mach ein Lied im Liedermacher, dann spielt es hier.', 'Сочините песню в «Песенной мастерской», и она зазвучит здесь.'];
   var STAGE_OF = ['Palco de {n}', '{n}\'s Star Stage', 'Escenario de {n}', '{n}s Sternenbühne', 'Звёздная сцена: {n}'];
 
@@ -503,6 +509,8 @@ var Tunes = (function () {
 
   // MARK: - The world itself
 
+  PLACES[0].talk = POND_TALK; PLACES[1].talk = DRUM_TALK; PLACES[2].talk = MAKER_TALK;
+  PLACES[3].talk = function (w) { return w.L(STAGE_HI) + ' ' + w.L(STAGE_TALK); };
   PLACES[0].open = POND.open; PLACES[0].key = POND.key; PLACES[0].step = POND.step; PLACES[0].draw = POND.draw;
   PLACES[1].open = DRUMS.open; PLACES[1].key = DRUMS.key; PLACES[1].step = DRUMS.step; PLACES[1].draw = DRUMS.draw;
   PLACES[2].open = MAKER.open; PLACES[2].key = MAKER.key; PLACES[2].step = MAKER.step; PLACES[2].draw = MAKER.draw; PLACES[2].back = MAKER.back;
@@ -532,7 +540,7 @@ var Tunes = (function () {
   var rules = world.rules;
   rules.SONGS = SONGS; rules.FRIENDS = FRIENDS; rules.NOTES = NOTES; rules.PITCH = PITCH; rules.PENTA = PENTA; rules.GROOVE = GROOVE;
   rules.words = function () {
-    var out = [TITLE, COIN, POND_PICK, POND_PICK_HELP, POND_HELP, POND_SONG_HELP, FREE, SONG_DONE, POND_AGAIN, PLAYED_N, DRUM_HELP, ON_BEAT,
+    var out = [POND_TALK, DRUM_TALK, MAKER_TALK, STAGE_TALK, TITLE, COIN, POND_PICK, POND_PICK_HELP, POND_HELP, POND_SONG_HELP, FREE, SONG_DONE, POND_AGAIN, PLAYED_N, DRUM_HELP, ON_BEAT,
       DRUM_DONE, DRUM_AGAIN, MAKER_HELP, MAKER_KEPT, STAGE_HELP, STAGE_HI, STAGE_EMPTY, STAGE_OF].concat(HELLO, CHEERS, NOTES, SOUND_NAMES, LANES);
     for (var i = 0; i < SONGS.length; i++) out.push(SONGS[i].name);
     for (i = 0; i < FRIENDS.length; i++) out.push(FRIENDS[i].kind);

@@ -83,6 +83,12 @@ GAMES.forEach(function (g) {
   check(id + ' has stickers', def.stickers.length >= 4);
   check(id + ' friends come in order', def.friends.every(function (f, i) { return !i || f.at > def.friends[i - 1].at; }) && def.friends[0].at === 0);
   check(id + ' has a How to play guide', !!Guides && Guides.has(id));
+  // Every place says what to do out loud as you go in (ADR 0115).
+  R.PLACES.forEach(function (p) {
+    if (p.kit) return;
+    var t = typeof p.talk === 'function' ? p.talk({s: {}, L: function (x) { return x[1]; }}) : p.talk;
+    check(id + ' ' + p.id + ' says what to do', typeof t === 'string' ? t.length > 10 : five(t) && noDash(t));
+  });
 
   // Every place, played with random presses for a long while, with Back now and then; coins never go down.
   who = people[0];
@@ -168,6 +174,37 @@ C.press(OK);
 check('Candy Land travels', C.state().travelling === GAMES[0].id);
 C.back();
 check('Back from the gate goes to the map', C.state().scene === 'map');
+
+// The Dino World, for a child who can't read yet (ADR 0115): it says each place and what to do, then says it again
+// when nothing is pressed for a while.
+(function () {
+  var D = sandbox.Dinos;
+  if (!D) return;
+  var R = D.rules;
+  check('Dino World is for children who can\'t read', R.def.young === true);
+  check('Brick and Music World are not', (!sandbox.Bricks || !sandbox.Bricks.rules.def.young) && (!sandbox.Tunes || !sandbox.Tunes.rules.def.young));
+  who = people[0]; store = {};
+  R.begin();
+  while (R.state().scene !== 'map') R.back();
+  R.press(RIGHT);
+  for (var i = 0; i < 30; i++) R.step(0.03);
+  var said = R.state().said, p = R.PLACES[R.state().here];
+  check('arriving says the place, what it is and which button', said.indexOf(p.name[1]) >= 0 && said.indexOf(p.about[1]) >= 0 && said.indexOf('middle button') >= 0);
+  walkTo(R, 0); R.press(OK);
+  check('going in says what to do', R.state().scene === 'dig' && R.state().said.indexOf('arrows') >= 0);
+  for (i = 0; i < 100; i++) R.step(0.05);
+  check("the help fades", R.state().said === "");
+  for (i = 0; i < 90; i++) R.step(0.05);
+  check('quiet for a while: it says what to do again', R.state().said.indexOf('arrows') >= 0);
+  // Five empty digs: a bone sparkles.
+  var s = R.state().place, misses = 0;
+  for (i = 0; i < s.cells.length && misses < 5; i++) {
+    if (s.cells[i].bone) continue;
+    s.cx = i % 10; s.cy = Math.floor(i / 10); R.press(OK); misses++;
+  }
+  check('after five empty digs, a bone sparkles', s.hint >= 0 && s.cells[s.hint].bone && !s.cells[s.hint].dug);
+  R.render();
+})();
 
 console.log(passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

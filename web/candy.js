@@ -536,6 +536,14 @@ var Candy = (function () {
     sound('step');
   }
 
+  // What to do in each place, said out loud as you go in (ADR 0115).
+  var TALK = {
+    ride: ['Use as setas para cima e para baixo para voar. Aperte OK para um giro de brilho!', 'Use the up and down arrows to fly. Press OK for a sparkle twirl!', 'Usa las flechas arriba y abajo para volar. ¡Pulsa OK para un giro brillante!', 'Mit den Pfeilen hoch und runter fliegst du. Drück OK für eine Glitzerdrehung!', 'Стрелки вверх и вниз, чтобы лететь. Нажми OK для сверкающего кружения!'],
+    catch: ['Mova a cesta com as setas e pegue os doces que caem!', 'Move your basket with the arrows and catch the falling sweets!', '¡Mueve la cesta con las flechas y atrapa los dulces que caen!', 'Beweg den Korb mit den Pfeilen und fang die fallenden Bonbons!', 'Двигай корзинку стрелками и лови падающие конфеты!'],
+    garden: ['Escolha um lugar com as setas. Aperte OK para plantar, regar e colher os doces!', 'Pick a spot with the arrows. Press OK to plant, water and pick your sweet treats!', 'Elige un sitio con las flechas. ¡Pulsa OK para plantar, regar y recoger tus dulces!', 'Wähl mit den Pfeilen einen Platz. Drück OK zum Pflanzen, Gießen und Ernten!', 'Выбери место стрелками. Нажимай OK, чтобы сажать, поливать и собирать сладости!'],
+    shop: ['Os clientes estão chegando! Escolha a sobremesa que eles querem com as setas e aperte OK para servir.', 'Customers are coming! Pick the dessert they want with the arrows and press OK to serve it.', '¡Llegan clientes! Elige el postre que quieren con las flechas y pulsa OK para servirlo.', 'Kunden kommen! Wähl mit den Pfeilen das Dessert, das sie möchten, und drück OK zum Servieren.', 'Идут покупатели! Выбери стрелками десерт, который они хотят, и нажми OK, чтобы подать.'],
+    dress: ['Use as setas para cima e para baixo para escolher, e para os lados para trocar. Aperte OK para girar!', 'Use up and down to choose, and left and right to change. Press OK to twirl!', 'Usa arriba y abajo para elegir, e izquierda y derecha para cambiar. ¡Pulsa OK para girar!', 'Mit hoch und runter wählst du, mit links und rechts wechselst du. Drück OK zum Drehen!', 'Вверх и вниз выбирают, влево и вправо меняют. Нажми OK, чтобы покружиться!'],
+    stall: ['Escolha algo com as setas e aperte OK para comprar com as estrelas das suas tarefas.', 'Pick something with the arrows and press OK to buy it with the stars from your chores.', 'Elige algo con las flechas y pulsa OK para comprarlo con las estrellas de tus tareas.', 'Wähl mit den Pfeilen etwas aus und drück OK, um es mit den Sternen von deinen Aufgaben zu kaufen.', 'Выбери что-нибудь стрелками и нажми OK, чтобы купить за звёзды за свои дела.']};
   function enter(id) {
     sound('chime');
     burst(PLACES[here].x, PLACES[here].y - 40, 24, 260);
@@ -547,6 +555,7 @@ var Candy = (function () {
     else if (id === 'visit') openVisit();
     else if (id === 'dress') { dress = {row: 0, twirl: 0, changed: false}; scene = 'dress'; }
     else if (id === 'stall') { stall = openStall(); scene = 'stall'; }
+    if (TALK[id] && scene === id) say(L(TALK[id]));
     else if (id === 'gate' && window.WorldKit) { gate = WorldKit.openGate('candy'); scene = 'gate'; say(L(WorldKit.words.gatePick)); }
   }
 
@@ -1113,7 +1122,7 @@ var Candy = (function () {
     for (i = floats.length - 1; i >= 0; i--) { floats[i].t += dt; if (floats[i].t > 1.2) floats.splice(i, 1); }
     if (walk) {
       walk.t += dt / 0.55;
-      if (walk.t >= 1) { here = walk.to; walk = null; say(L(PLACES[here].name) + '!', false); }
+      if (walk.t >= 1) { here = walk.to; walk = null; say(L(PLACES[here].name) + '! ' + L(PLACES[here].about) + '.'); }
     }
     if (scene === 'ride') rideStep(dt);
     else if (scene === 'catch') catchStep(dt);
@@ -2455,7 +2464,7 @@ var Candy = (function () {
         SHOP_HELP_NEW, SHOP_NAME, SHOP_PLAIN, KITCHEN, DES_DONE, DES_PUT, DES_FULL, DES_NAME, IN_CABINET, FIRST_DESSERT, NEW_DESSERT, LEVEL_UP,
         NEW_THINGS, NEXT_LEVEL, TOP_LEVEL, BEST_SELLER, SOLD, VISIT, VISIT_ABOUT, VISIT_HELP, WHOSE_WORLD, NOBODY_YET, MY_MAIL, NOTES_N, NO_NOTES,
         WORLD_OF, PICK_NOTE, PICK_STICKER, NOTE_HELP, NOTE_LEFT, NOTE_FROM, FROM_FAMILY, MAIL_HELP, VISIT_DONE]
-        .concat(CAKE_STEPS, CAKE_HELP);
+        .concat(CAKE_STEPS, CAKE_HELP, [TALK.ride, TALK.catch, TALK.garden, TALK.shop, TALK.dress, TALK.stall]);
     },
     friendsFor: friendsFor, levelFor: levelFor, dessertName: dessertName, cabinet: cabinet, keyOf: keyOf,
     // For the tests and a preview in a browser: play without a screen, draw on a stand-in canvas.
