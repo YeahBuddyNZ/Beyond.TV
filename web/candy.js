@@ -15,7 +15,7 @@
  * different treat is a lovely surprise, and every step earns sparkles and a few warm words. Sparkles fill a jar, and
  * each full jar brings a new friend to Candy Land. Played with the arrows and OK; Back goes up one level (a place to
  * the map, the map to Games). Saved on this TV only, one save per person (btv.candy.<id>; the first person to play keeps the
- * old shared btv.candy). Linked to Beyond Family, notes and a copy to visit reach the house's other TVs (link.js, ADR 0116); nothing else is sent. Google TV runs this same file in
+ * old shared btv.candy). Linked to Beyond Family, notes and a copy to visit reach the house's other TVs (link.js, ADR 0117); nothing else is sent. Google TV runs this same file in
  * TableActivity's WebView (start "candy"). The words are the game's own, in all five languages, like guides.js.
  * Plain ES5: one canvas, plain shapes, nothing to download, no emoji font needed.
  */
@@ -391,7 +391,7 @@ var Candy = (function () {
     }
     return tidy(s);
   }
-  // The house's other TVs (link.js, ADR 0116): their notes for everybody here, and their saves for visits.
+  // The house's other TVs (link.js, ADR 0117): their notes for everybody here, and their saves for visits.
   var house = null;
   function store() { write(saveKey, save); if (window.Link) Link.saveUp('candy', whoPlays(), save); }
   /** Brings the notes left on the other TVs into everybody's saves here, and pops up any new ones for the player. */

@@ -167,7 +167,7 @@ public class GamesActivity extends Activity {
                         {"tunes", Ui.tr("O Mundo da Música da Talia", "Talia's Music World", "El Mundo de la Música de Talia"), (Runnable) () -> TableActivity.open(a, "tunes")},
                         // Milo's Dino and Spider World (web/dinos.js, ADR 0114), in the same WebView.
                         {"dinos", Ui.tr("O Mundo dos Dinossauros e Aranhas do Milo", "Milo's Dino and Spider World", "El Mundo de Dinos y Arañas de Milo"), (Runnable) () -> TableActivity.open(a, "dinos")},
-                        // Four in a row (web/fourrow.js, ADR 0116), also against another TV in the house, in the same WebView.
+                        // Four in a row (web/fourrow.js, ADR 0117), also against another TV in the house, in the same WebView.
                         {"fourrow", Ui.tr("Quatro em linha", "Four in a row", "Cuatro en raya"), (Runnable) () -> TableActivity.open(a, "fourrow")},
                         {"arcade", Ui.tr("Fliperama", "Arcade", "Arcade"), (Runnable) () -> TableActivity.open(a, "arcade")},
                         {"table", Ui.tr("Jogos de tabuleiro e cartas", "Board and card games", "Juegos de mesa y cartas"), (Runnable) () -> TableActivity.open(a)},

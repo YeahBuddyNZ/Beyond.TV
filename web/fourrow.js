@@ -1,5 +1,5 @@
 /*
- * Four in a row (ADR 0116): drop your discs in turn and get four in a line, across, up or slanting. Three ways to play,
+ * Four in a row (ADR 0117): drop your discs in turn and get four in a line, across, up or slanting. Three ways to play,
  * each one big picture to pick: against Kea the robot, two of you here passing the remote, or against another TV in
  * the house (the kids in different rooms), through Beyond Family (link.js). Made for children who can't read yet:
  * everything is said out loud, the players are colours, and the only buttons are the arrows and OK.

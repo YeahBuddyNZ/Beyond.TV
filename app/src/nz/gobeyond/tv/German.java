@@ -415,6 +415,11 @@ final class German {
             case "Untick anyone who's out, then press Go!": return "Nimm raus, wer nicht mitmacht, dann drück Los!";
             case "Nobody home? The TV turns itself off at ": return "Niemand da? Der Fernseher geht um ";
             case " unless someone presses a button.": return " von selbst aus, wenn keiner eine Taste drückt.";
+            case "Visitor code": return "Besuchercode";
+            case "Visitors scan this, or go to beyondfamily.app/tidy and type the code, then hide ducks and prizes for the kids.": return "Besucher scannen das oder gehen auf beyondfamily.app/tidy und tippen den Code ein, dann verstecken sie Enten und Preise für die Kinder.";
+            case "The code lasts 10 minutes.": return "Der Code gilt 10 Minuten.";
+            case "Visitors are switched off. A grown-up can turn them on in Beyond™ Family, under Rewards.": return "Besucher sind ausgeschaltet. Ein Erwachsener kann sie in Beyond™ Family unter Belohnungen einschalten.";
+            case "Couldn't get a code just now. Try again in a minute.": return "Gerade gab es keinen Code. Versuch es gleich noch mal.";
             case "Who's tidying?": return "Wer räumt auf?";
             case "Ready, set, go! When you're done, press OK on your face.": return "Auf die Plätze, fertig, los! Wer fertig ist, drückt OK auf sein Gesicht.";
             case "1st": return "1.";

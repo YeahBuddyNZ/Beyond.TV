@@ -8,7 +8,7 @@
  *    note is waiting for you.
  *  - One save per person per world, kept on this TV: btv.<world>.<person id>, the same shape for notes as Candy
  *    Land ({from, note, sticker, at, seen, ref}, twelve kept). On a TV linked to Beyond Family, notes and a copy of
- *    each save (for visits) also go to the house's other TVs through link.js (ADR 0116); nothing else is sent.
+ *    each save (for visits) also go to the house's other TVs through link.js (ADR 0117); nothing else is sent.
  *  - Everything is kind: no losing, no game over. Coins (studs, sparkles, gems) only go up, and each full jar brings a
  *    new friend.
  * A world file describes itself (its places, words, friends and drawing) and WorldKit.make runs it. Plain ES5: one
@@ -439,7 +439,7 @@ var WorldKit = (function () {
     var save = fresh(), saveKey = KEY, api = null, travelling = null, afterFn = null;
     function keyOf(p) { return keyFor(def.id, p); }
     function load() { saveKey = keyOf(whoPlays()); return tidy(read(saveKey)); }
-    // The house's other TVs (link.js, ADR 0116): their notes for everybody here, and their saves for visits.
+    // The house's other TVs (link.js, ADR 0117): their notes for everybody here, and their saves for visits.
     var house = null;
     function store() { write(saveKey, save); if (window.Link) Link.saveUp(def.id, whoPlays(), save); }
     /** Brings the notes left on the other TVs into everybody's saves here, and pops up any new ones for the player. */
