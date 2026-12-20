@@ -48,7 +48,7 @@ var Tidy = (function () {
     // The minutes from Beyond Family no longer set an end: the clock counts up.
     var everyone = racing(), out = {}, picking = everyone.length > 1, people = everyone;
     var started = Date.now(), timer = 0, over = false, order = [];
-    var clock, title, sub, close, firstFace, api;
+    var clock, title, sub, close, firstFace, api, visitorNode;
 
     function tick() {
       if (over || picking) return;
@@ -70,6 +70,27 @@ var Tidy = (function () {
       api.focusNode(firstFace);
       Chime.play();
       tick();
+    }
+
+    function visitorCode() {
+      Family.tidyInvite(function (err, res) {
+        if (open !== api || !visitorNode) return;
+        visitorNode.style.display = '';
+        if (err || !res || !res.code) {
+          visitorNode.textContent = err && err.off ? tr('As visitas estão desligadas. Um adulto pode ligar no Beyond™ Family, em Recompensas.',
+            'Visitors are switched off. A grown-up can turn them on in Beyond™ Family, under Rewards.',
+            'Las visitas están apagadas. Un adulto puede activarlas en Beyond™ Family, en Premios.')
+            : tr('Não deu para pegar um código agora. Tente de novo daqui a pouco.', "Couldn't get a code just now. Try again in a minute.",
+              'No se pudo obtener un código ahora. Inténtalo en un minuto.');
+          return;
+        }
+        visitorNode.textContent = '';
+        UI.el('div', 'code', visitorNode, res.code.slice(0, 4) + ' ' + res.code.slice(4));
+        UI.el('div', '', visitorNode, tr('As visitas vão a beyondfamily.app/tidy no celular e digitam este código, e escondem patos e prêmios para as crianças.',
+          'Visitors go to beyondfamily.app/tidy on their phone and type this code, then hide ducks and prizes for the kids.',
+          'Las visitas van a beyondfamily.app/tidy en el móvil y escriben este código, y esconden patos y premios para los niños.') + ' ' +
+          tr('O código vale por 10 minutos.', 'The code lasts 10 minutes.', 'El código dura 10 minutos.'));
+      });
     }
 
     function done(p, node, place) {
@@ -129,6 +150,12 @@ var Tidy = (function () {
         if (picking) {
           a.add(UI.button(buttons, tr('Vai!', 'Go!', '¡Ya!'), null, 'primary'), go);
           if (window.Guides) Guides.button(a, buttons, 'tidy');
+          // A visitor (Auntie Rach) joins the tidy-up hunt from her phone with a code. TidyActivity also shows a QR.
+          if (window.Family && Family.linked() && Family.tidyInvite) {
+            a.add(UI.button(buttons, tr('Código de visita', 'Visitor code', 'Código de visita')), visitorCode);
+            visitorNode = UI.el('div', 'bt-sub visitor', box, ' ');
+            visitorNode.style.display = 'none';
+          }
         } else {
           close = UI.button(buttons, tr('Fechar', 'Close', 'Cerrar'), null, 'close');
           a.add(close, function () { a.close(); });

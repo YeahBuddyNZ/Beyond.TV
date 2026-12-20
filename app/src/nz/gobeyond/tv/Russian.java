@@ -412,6 +412,11 @@ final class Russian {
             case "Untick anyone who's out, then press Go!": return "Уберите тех, кто не участвует, и нажмите «Вперёд!»";
             case "Nobody home? The TV turns itself off at ": return "Никого нет дома? Телевизор выключится сам в ";
             case " unless someone presses a button.": return ", если никто не нажмёт кнопку.";
+            case "Visitor code": return "Код для гостя";
+            case "Visitors scan this, or go to beyondfamily.app/tidy and type the code, then hide ducks and prizes for the kids.": return "Гости сканируют это или открывают beyondfamily.app/tidy и вводят код, а потом прячут уток и призы для детей.";
+            case "The code lasts 10 minutes.": return "Код действует 10 минут.";
+            case "Visitors are switched off. A grown-up can turn them on in Beyond™ Family, under Rewards.": return "Гости выключены. Взрослый может включить их в Beyond™ Family, в разделе «Награды».";
+            case "Couldn't get a code just now. Try again in a minute.": return "Сейчас не получилось получить код. Попробуйте через минуту.";
             case "Who's tidying?": return "Кто убирает?";
             case "Ready, set, go! When you're done, press OK on your face.": return "На старт, внимание, марш! Кто закончил, нажмите OK на своём лице.";
             case "1st": return "1-й";

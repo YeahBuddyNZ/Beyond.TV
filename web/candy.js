@@ -1615,7 +1615,7 @@ var Candy = (function () {
       dir = b.x < a.x ? -1 : 1;
     } else { px = PLACES[here].x; py = PLACES[here].y + 46; }
     if (save.look.pet >= 0 && save.look.pet < save.friends) critter(save.look.pet, px - 70 * dir, py, 0.45, t, !!walk);
-    // Came through the Rainbow Gate from another world: you stay as you were there (ADR 0116).
+    // Came through the Rainbow Gate from another world: you stay as you were there (ADR 0117).
     if (!guest || !window.WorldKit || !WorldKit.character(c, guest, px, py, 0.42, t, dir, !!walk)) player(px, py, 0.42, t, 0, dir);
     // The info card: the title, then where you are.
     var pl = PLACES[walk ? walk.to : here];
@@ -1670,7 +1670,7 @@ var Candy = (function () {
     } else if (p.id === 'gate') {
       WorldKit.gateOn(c, 0, 4, 0.8, t);
     } else if (p.id === 'visit') {
-      // Made to be seen (ADR 0116): bigger, on a glowing spot, and a bouncing envelope with how many notes wait.
+      // Made to be seen (ADR 0117): bigger, on a glowing spot, and a bouncing envelope with how many notes wait.
       var waiting = 0; for (var nn = 0; nn < save.notes.length; nn++) if (!save.notes[nn].seen) waiting++;
       var pulse = (Math.sin(t * 3) + 1) / 2;
       oval(0, 22, 70 + pulse * 6, 20 + pulse * 2, waiting ? 'rgba(255,90,140,0.35)' : 'rgba(255,255,255,0.45)');
@@ -2482,7 +2482,7 @@ var Candy = (function () {
         .concat(CAKE_STEPS, CAKE_HELP, [TALK.ride, TALK.catch, TALK.garden, TALK.shop, TALK.dress, TALK.stall]);
     },
     friendsFor: friendsFor, levelFor: levelFor, dessertName: dessertName, cabinet: cabinet, keyOf: keyOf,
-    /** How a person looks here, drawn on ctx (another world draws them like this when they visit, ADR 0116). */
+    /** How a person looks here, drawn on ctx (another world draws them like this when they visit, ADR 0117). */
     drawLook: function (ctx, x, y, s, t, dir, moving, sv) { var keep = c; c = ctx; try { player(x, y, s, t, 0, dir, false, tidy(sv).look); } finally { c = keep; } },
     guest: function () { return guest; },
     // For the tests and a preview in a browser: play without a screen, draw on a stand-in canvas.

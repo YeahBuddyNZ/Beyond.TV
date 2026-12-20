@@ -60,7 +60,7 @@ var Dinos = (function () {
   var GOLD_EGG = ['Um ovo dourado! Nasceu um bebê dino!', 'A golden egg! A baby dino has hatched!', '¡Un huevo dorado! ¡Ha nacido un dino bebé!', 'Ein goldenes Ei! Ein Dino-Baby ist geschlüpft!', 'Золотое яйцо! Вылупился динозаврик!'];
   var LEVEL_UP = ['Subiu de nível! Nível {n}!', 'Level up! Level {n}!', '¡Subes de nivel! ¡Nivel {n}!', 'Nächstes Level! Level {n}!', 'Новый уровень! Уровень {n}!'];
 
-  // MARK: - Levels, and the volcano that wakes once the other four games are played (ADR 0116)
+  // MARK: - Levels, and the volcano that wakes once the other four games are played (ADR 0117)
 
   /** A game's level from how many times it has been finished: 1 to 5, up one every two goes. */
   function level(n) { return Math.min(5, 1 + Math.floor((n || 0) / 2)); }
@@ -609,7 +609,7 @@ var Dinos = (function () {
     else { w.title(w.L(PLACES[3].name)); stars(level(sv.hatched), 1050, 40, 11); w.banner(); w.keys([{k: 'lr', pic: function (x, y) { egg(x, y + 4, 18, '#4CA8FF', 0); }}, {k: 'ok', pic: warmPic}, {k: 'back'}]); }
   }
 
-  // MARK: - Volcano Catch (wakes once the other four games are played, ADR 0116)
+  // MARK: - Volcano Catch (wakes once the other four games are played, ADR 0117)
 
   // Five lanes: left and right move the basket one lane, and the volcano throws each gem into a lane.
   var VTIME = 40, LANES = 5, CATCH_Y = 600, CRATER = [640, 190];

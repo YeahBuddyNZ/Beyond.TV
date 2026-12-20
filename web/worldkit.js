@@ -197,7 +197,7 @@ var WorldKit = (function () {
     c.restore();
   }
   /**
-   * The mailbox on a map, made to be seen (ADR 0116): bigger, on a glowing spot, and when notes are waiting a bouncing
+   * The mailbox on a map, made to be seen (ADR 0117): bigger, on a glowing spot, and when notes are waiting a bouncing
    * envelope with how many, and a red flag up.
    */
   function bigMailbox(x, y, t, n, col) {
@@ -414,7 +414,7 @@ var WorldKit = (function () {
     return true;
   }
   /**
-   * Draws the player as they look in world id (their own world, when they came through the Rainbow Gate, ADR 0116),
+   * Draws the player as they look in world id (their own world, when they came through the Rainbow Gate, ADR 0117),
    * feet at (x, y). False if that world can't draw them.
    */
   function character(id, x, y, s, t, dir, moving) {
