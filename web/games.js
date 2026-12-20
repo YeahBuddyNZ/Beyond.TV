@@ -1,6 +1,6 @@
 /*
  * Games, from the remote (ADR 0021, the pictures and groups ADR 0047): every game and family activity starts here on the TV, no phone needed. Karaoke,
- * board and card games against the robots (table.js), silly party games (laughs.js), Milo's Remote Control Land (rcland.js, ADR 0046), London's Candy Land (candy.js, ADR 0053), Leo's Brick World (bricks.js on worldkit.js, ADRs 0111 and 0112), Talia's Music World (tunes.js, ADR 0113), Milo's Dino and Spider World (dinos.js, ADR 0114), school lunches (lunch.js), a party, the light show (lights.js), quiz night, the dinner
+ * board and card games against the robots (table.js), silly party games (laughs.js), Milo's Remote Control Land (rcland.js, ADR 0046), London's Candy Land (candy.js, ADR 0053), Leo's Brick World (bricks.js on worldkit.js, ADRs 0111 and 0112), Talia's Music World (tunes.js, ADR 0113), Milo's Dino and Spider World (dinos.js, ADR 0114), Four in a row, also between two TVs (fourrow.js, ADR 0118), school lunches (lunch.js), a party, the light show (lights.js), quiz night, the dinner
  * question, the tidy-up race, Daily chores and the family scoreboard (chores.js, scores.js, ADR 0057), bedtime (calm sounds, then the TV turns off), and How to play, a guide to every one (guides.js). Quiz night and the dinner question need Beyond Family, because
  * everyone answers on their phones. The last game played leads Keep watching on the home screen, and Continue opens it
  * again (ADR 0058). Same as GamesActivity.java. Plain ES5.
@@ -25,6 +25,8 @@ var Games = (function () {
         ['bricks', tr('O Mundo dos Blocos do Leo', 'Leo\'s Brick World', 'El Mundo de Bloques de Leo'), solo(function () { Bricks.open(); })],
         ['tunes', tr('O Mundo da Música da Talia', 'Talia\'s Music World', 'El Mundo de la Música de Talia'), solo(function () { Tunes.open(); })],
         ['dinos', tr('O Mundo dos Dinossauros e Aranhas do Milo', 'Milo\'s Dino and Spider World', 'El Mundo de Dinos y Arañas de Milo'), solo(function () { Dinos.open(); })],
+        // Four in a row (fourrow.js, ADR 0118): against Kea, two of you here, or against another TV in the house.
+        ['fourrow', tr('Quatro em linha', 'Four in a row', 'Cuatro en raya'), solo(function () { FourRow.open(); })],
         ['arcade', tr('Fliperama', 'Arcade', 'Arcade'), solo(function () { Arcade.open(); })],
         ['table', tr('Jogos de tabuleiro e cartas', 'Board and card games', 'Juegos de mesa y cartas'), function () { Table.open(); }],
         ['silly', tr('Jogos bobos', 'Silly games', 'Juegos locos'), function () { Laughs.open(); }],

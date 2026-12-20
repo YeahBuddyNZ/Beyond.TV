@@ -312,6 +312,7 @@ final class German {
             case "Silly games": return "Lustige Spiele";
             case "Light show": return "Lichtshow";
             case "Arcade": return "Spielhalle";
+            case "Four in a row": return "Vier gewinnt";
             case "Let's play": return "Los, spielen!";
             case "Party time": return "Partyzeit";
             case "Round the house": return "Rund ums Haus";

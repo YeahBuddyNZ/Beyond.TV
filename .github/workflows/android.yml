@@ -80,6 +80,8 @@ jobs:
           node tests/week.test.js
           node tests/setup.test.js
           node tests/pads.test.js
+          node tests/link.test.js
+          node tests/fourrow.test.js
           node tests/lightshape.test.js
           TZ=Pacific/Auckland node tests/xmas.test.js
           TZ=America/New_York node tests/xmas.test.js

@@ -6,8 +6,9 @@
  *    sticker, picked from a list, never typed), the mailbox (notes left for you, read out loud), and the Rainbow
  *    Gate, which walks you into any of the other worlds, as the same player, with a little sign on a world where a
  *    note is waiting for you.
- *  - One save per person per world, kept on this TV only: btv.<world>.<person id>, the same shape for notes as Candy
- *    Land ({from, note, sticker, at, seen}, twelve kept). Nothing is sent anywhere.
+ *  - One save per person per world, kept on this TV: btv.<world>.<person id>, the same shape for notes as Candy
+ *    Land ({from, note, sticker, at, seen, ref}, twelve kept). On a TV linked to Beyond Family, notes and a copy of
+ *    each save (for visits) also go to the house's other TVs through link.js (ADR 0118); nothing else is sent.
  *  - Everything is kind: no losing, no game over. Coins (studs, sparkles, gems) only go up, and each full jar brings a
  *    new friend.
  * A world file describes itself (its places, words, friends and drawing) and WorldKit.make runs it. Plain ES5: one
@@ -465,7 +466,7 @@ var WorldKit = (function () {
       if (Array.isArray(s.notes)) for (var i = 0; i < s.notes.length && out.notes.length < 12; i++) {
         var n = s.notes[i];
         if (n && typeof n === 'object') out.notes.push({from: typeof n.from === 'string' ? n.from.slice(0, 40) : '', note: whole(n.note, def.notes.length),
-          sticker: whole(n.sticker, def.stickers.length), at: typeof n.at === 'number' ? n.at : 0, seen: !!n.seen});
+          sticker: whole(n.sticker, def.stickers.length), at: typeof n.at === 'number' ? n.at : 0, seen: !!n.seen, ref: typeof n.ref === 'string' ? n.ref.slice(0, 32) : undefined});
       }
       if (def.tidy) def.tidy(out, s);
       return out;
@@ -474,7 +475,24 @@ var WorldKit = (function () {
     var save = fresh(), saveKey = KEY, api = null, travelling = null, afterFn = null, guest = null;
     function keyOf(p) { return keyFor(def.id, p); }
     function load() { saveKey = keyOf(whoPlays()); return tidy(read(saveKey)); }
-    function store() { write(saveKey, save); }
+    // The house's other TVs (link.js, ADR 0118): their notes for everybody here, and their saves for visits.
+    var house = null;
+    function store() { write(saveKey, save); if (window.Link) Link.saveUp(def.id, whoPlays(), save); }
+    /** Brings the notes left on the other TVs into everybody's saves here, and pops up any new ones for the player. */
+    function hearHouse(h) {
+      house = h;
+      var me = whoPlays(), all = window.Scores && Scores.people ? Scores.people() : [], fresh = 0;
+      for (var i = 0; i < all.length; i++) {
+        var id = Link.member(all[i]);
+        if (!id) continue;
+        var k = keyOf(all[i]), mine = k === saveKey, sv = mine ? save : read(k);
+        var got = Link.mergeNotes(sv && sv.notes, h.notes, id, 12);
+        if (!got.changed) continue;
+        if (mine) { save.notes = got.notes; write(saveKey, save); fresh = got.fresh; }
+        else { if (!sv || typeof sv !== 'object') continue; sv.notes = got.notes; write(k, sv); }
+      }
+      if (fresh && live && scene === 'map' && !walk && me) openMail(true);
+    }
 
     function friendsFor(n) { var f = 0; for (var i = 0; i < def.friends.length; i++) if (n >= def.friends[i].at) f = i + 1; return f; }
     function nextFriendAt() { return save.friends < def.friends.length ? def.friends[save.friends].at : 0; }
@@ -588,8 +606,10 @@ var WorldKit = (function () {
       for (var i = 0; i < all.length; i++) {
         var p = all[i];
         if (me && p.id === me.id) continue;
-        var k = keyOf(p), sv = read(k);
-        if (sv && typeof sv === 'object') out.push({person: p, key: k, save: tidy(sv)});
+        // Their world as the house last saw it (they may play on another TV), else as it is on this one.
+        var k = keyOf(p), sv = read(k), there = window.Link ? Link.saveOf(house, p) : null;
+        if (there && typeof there === 'object') out.push({person: p, key: k, save: tidy(there)});
+        else if (sv && typeof sv === 'object') out.push({person: p, key: k, save: tidy(sv)});
       }
       return out;
     }
@@ -621,9 +641,12 @@ var WorldKit = (function () {
       var v = visit, me = whoPlays(), sv = read(v.host.key);
       if (!sv || typeof sv !== 'object') sv = {};
       var notes = Array.isArray(sv.notes) ? sv.notes : [];
-      notes.unshift({from: me && !me.together ? me.name : '', note: v.note, sticker: v.sticker, at: Date.now(), seen: false});
+      var ref = window.Link ? Link.ref() : undefined;
+      notes.unshift({from: me && !me.together ? me.name : '', note: v.note, sticker: v.sticker, at: Date.now(), seen: false, ref: ref});
       sv.notes = notes.slice(0, 12);
       write(v.host.key, sv);
+      // And to the house's other TVs, so it's there whichever TV they play on next.
+      if (window.Link) Link.sendNote(def.id, v.host.person, me, v.note, v.sticker, ref);
       v.step = 'sent'; v.t = 0;
       give(3, 640, 300); point();
       sound('yay'); confetti();
@@ -641,6 +664,7 @@ var WorldKit = (function () {
     function readNote() {
       var n = mail.list[mail.at];
       n.seen = true; store();
+      if (n.ref && window.Link) Link.seen(n.ref);
       sound('friend'); burst(640, 300, 30, 280, 2);
       say(fill(WORDS.noteFrom, n.from || L(WORDS.fromFamily)) + ' ' + L(def.notes[n.note] || def.notes[0]));
     }
@@ -909,6 +933,8 @@ var WorldKit = (function () {
     function begin(start, as) {
       guest = as && as !== def.id && worldOf(as) ? as : null;
       save = load();
+      house = null;
+      if (window.Link) Link.world(def.id, hearHouse);
       seed = (Date.now() % 100000) + 7;
       scene = 'map'; here = 0; walk = null; visit = null; mail = null; gate = null; parts = []; floats = []; pending = 0; newFriend = -1; clock = 0; w.s = null;
       save.friends = Math.max(save.friends, friendsFor(save.coins));

@@ -184,6 +184,11 @@ public class TableActivity extends Activity {
         if (web != null) web.evaluateJavascript("window.Wall && Wall.answer(" + n + ", " + ok + "); window.Morning && Morning.answer && Morning.answer(" + n + ", " + ok + ")", null);
     }
 
+    /** Beyond Family's answer to link.js's call n (ADR 0118). The JSON goes in as a string literal, never as code. */
+    private void linkAnswer(int n, int status, String json) {
+        if (web != null) web.evaluateJavascript("window.Link && Link.answer(" + n + ", " + status + ", " + JSONObject.quote(json) + ")", null);
+    }
+
     /** What the page asks of the TV. Runs on the WebView's own thread. */
     private final class Bridge {
         @JavascriptInterface public String people() {
@@ -208,6 +213,40 @@ public class TableActivity extends Activity {
 
         /** The family wall and everyone's to-dos (web/wall.js, ADR 0067): {wall, todos}. */
         @JavascriptInterface public String wall() { return Family.wallJson(); }
+
+        /** Linked to a household, so notes and games can reach the house's other TVs (web/link.js, ADR 0118). */
+        @JavascriptInterface public boolean familyLinked() { return Family.linked(TableActivity.this); }
+
+        /**
+         * One call to Beyond Family as this TV, for web/link.js: only the kids' worlds and the two-TV games, nothing
+         * else. The answer comes back as Link.answer(n, status, json), on the main thread.
+         */
+        @JavascriptInterface public void family(int n, String method, String path, String body) {
+            final boolean get = "GET".equals(method);
+            if (!(get || "POST".equals(method)) || path == null || !path.matches("/tv/(worlds|play)(/[A-Za-z0-9_-]+)*(\\?[A-Za-z0-9=&_-]*)?")) {
+                runOnUiThread(() -> linkAnswer(n, 400, "{}"));
+                return;
+            }
+            final android.content.Context app = getApplicationContext();
+            new Thread(() -> {
+                int status;
+                String json;
+                try {
+                    JSONObject in = get || body == null || body.isEmpty() ? null : new JSONObject(body);
+                    json = Family.call(app, method, path, in, 20_000).toString();
+                    status = 200;
+                } catch (Family.Fail f) {
+                    status = f.status;
+                    json = "{}";
+                } catch (Throwable t) {
+                    status = 0;
+                    json = "{}";
+                }
+                final int s = status;
+                final String j = json;
+                runOnUiThread(() -> linkAnswer(n, s, j));
+            }, "beyond-link").start();
+        }
 
         /** Ticks a to-do in Beyond Family; the answer comes back as Wall.answer(n, ok). */
         @JavascriptInterface public void tick(int n, String id, String member, boolean on) {

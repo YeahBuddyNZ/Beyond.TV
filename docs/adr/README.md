@@ -125,3 +125,4 @@ Each file is one decision: what we chose, why, and what it rules out. Short, pla
 | [0115](0115-worlds-that-talk.md) | The kids' worlds say each place and what to do; the Dino World works without reading (button pictures, voice always on, help again when quiet) |
 | [0116](0116-tidy-visitor-code.md) | A visitor code (and on Google TV a QR) on the tidy-up race, so visiting family join the tidy-up hunt from their phone |
 | [0117](0117-volcano-levels-and-your-own-character.md) | The Dino World's volcano wakes once its four games are played, levels for every Dino World game, a mailbox that stands out, and your own character in another world |
+| [0118](0118-notes-and-games-between-tvs.md) | Kind notes and save copies reach the house's other TVs through Beyond™ Family; Four in a row plays between two TVs |
