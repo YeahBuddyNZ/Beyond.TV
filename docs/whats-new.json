@@ -2,6 +2,15 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "dino-volcano",
+      "date": "2026-12-21",
+      "en": ["A volcano and levels in Dino World", "Wake the volcano, catch its gems, and keep your own look in every world"],
+      "pt": ["Um vulcão e níveis no Mundo dos Dinos", "Acorde o vulcão, pegue as gemas e fique com a sua cara em todo mundo"],
+      "es": ["Un volcán y niveles en el mundo de dinos", "Despierta el volcán, atrapa sus gemas y sé tú mismo en cada mundo"],
+      "de": ["Ein Vulkan und Level in der Dinowelt", "Weck den Vulkan, fang seine Edelsteine und bleib in jeder Welt du selbst"],
+      "ru": ["Вулкан и уровни в мире динозавров", "Разбуди вулкан, лови самоцветы и оставайся собой в любом мире"]
+    },
+    {
       "id": "tidy-visitors",
       "date": "2026-12-20",
       "en": ["Visitors join the tidy-up hunt", "Press Visitor code on the tidy-up race and Nana can hide ducks and prizes from her phone"],

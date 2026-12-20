@@ -196,6 +196,25 @@ var WorldKit = (function () {
     else box(30, -62, 6, 26, 3, '#C9C2D9');
     c.restore();
   }
+  /**
+   * The mailbox on a map, made to be seen (ADR 0117): bigger, on a glowing spot, and when notes are waiting a bouncing
+   * envelope with how many, and a red flag up.
+   */
+  function bigMailbox(x, y, t, n, col) {
+    var pulse = (Math.sin(t * 3) + 1) / 2;
+    oval(x, y + 12, 70 + pulse * 6, 20 + pulse * 2, n ? 'rgba(255,90,140,0.35)' : 'rgba(255,255,255,0.45)');
+    mailbox(x, y + 10, 1.1, t, n > 0, col);
+    if (!n) return;
+    var ey = y - 150 - Math.abs(Math.sin(t * 3)) * 16;
+    c.save(); c.translate(x, ey); c.rotate(Math.sin(t * 2) * 0.12);
+    box(-34, -22, 68, 44, 8, WHITE); frame(-34, -22, 68, 44, 8, '#FF5A8C', 4);
+    line(-30, -18, 0, 4, 4, '#FF5A8C'); line(30, -18, 0, 4, 4, '#FF5A8C');
+    heart(0, 8, 8, '#FF5A8C');
+    c.restore();
+    disc(x + 36, ey - 24, 17, '#FF3B5C'); ring(x + 36, ey - 24, 17, WHITE, 3);
+    text(String(Math.min(9, n)), x + 36, ey - 23, 20, WHITE, 'center', '800');
+    for (var i = 0; i < 3; i++) { var a = t * 2 + i * TAU / 3; sparkle(x + Math.cos(a) * 60, ey + Math.sin(a) * 30, 7, GOLD); }
+  }
   /** The Rainbow Gate on a world's map. */
   function gateArt(x, y, s, t) {
     c.save(); c.translate(x, y); c.scale(s, s);
@@ -205,7 +224,7 @@ var WorldKit = (function () {
   }
 
   var D = {rr: rr, box: box, frame: frame, disc: disc, ring: ring, oval: oval, poly: poly, line: line, text: text, width: width, wrap: wrap,
-    star: star, heart: heart, sparkle: sparkle, sky: sky, face: face, arch: arch, mailbox: mailbox, gateArt: gateArt,
+    star: star, heart: heart, sparkle: sparkle, sky: sky, face: face, arch: arch, mailbox: mailbox, bigMailbox: bigMailbox, gateArt: gateArt,
     ctx: function () { return c; }};
 
   // MARK: - Sounds, made on the TV
@@ -388,12 +407,29 @@ var WorldKit = (function () {
    * Travel from one world to another: the new one opens on top as the same player, then the old one closes without
    * running its after(), which passes to the new one, so Back from there still lands where the first was opened from.
    */
-  function travel(toId, after) {
+  function travel(toId, after, as) {
     var w = worldOf(toId), G = w && w.game();
     if (!G || !G.open) return false;
-    G.open(null, after);
+    G.open(null, after, as);
     return true;
   }
+  /**
+   * Draws the player as they look in world id (their own world, when they came through the Rainbow Gate, ADR 0117),
+   * feet at (x, y). False if that world can't draw them.
+   */
+  function character(id, x, y, s, t, dir, moving) {
+    var wd = worldOf(id), G = wd && wd.game(), R = G && G.rules;
+    if (!R) return false;
+    try {
+      var sv = read(keyFor(id, whoPlays()));
+      if (R.drawLook) { R.drawLook(c, x, y, s, t, dir, moving, sv); return true; }
+      if (!R.def || !R.def.drawPlayer) return false;
+      var look = R.tidy ? R.tidy(sv) : sv || {};
+      R.def.drawPlayer({D: D, clock: t, save: look, L: L, W: W, H: H, TAU: TAU}, x, y, s, t, dir, moving, look);
+      return true;
+    } catch (e) { return false; }
+  }
+  function characterOn(ctx, id, x, y, s, t, dir, moving) { var keep = c; c = ctx; var ok = character(id, x, y, s, t, dir, moving); c = keep; return ok; }
 
   // MARK: - Making a world
 
@@ -435,7 +471,7 @@ var WorldKit = (function () {
       return out;
     }
 
-    var save = fresh(), saveKey = KEY, api = null, travelling = null, afterFn = null;
+    var save = fresh(), saveKey = KEY, api = null, travelling = null, afterFn = null, guest = null;
     function keyOf(p) { return keyFor(def.id, p); }
     function load() { saveKey = keyOf(whoPlays()); return tidy(read(saveKey)); }
     function store() { write(saveKey, save); }
@@ -460,7 +496,7 @@ var WorldKit = (function () {
     }
     /** Said when a young player has pressed nothing for a while: what to do next. */
     function nudge() {
-      if (scene === 'map' && !walk) { var p = PLACES[here]; say(L(p.name) + '! ' + L(p.about) + '. ' + L(WORDS.pressGo)); }
+      if (scene === 'map' && !walk) { var p = PLACES[here]; say(L(p.name) + '! ' + (p.locked && p.locked(w) ? talkOf({talk: p.lockedTalk}) : L(p.about) + '. ' + L(WORDS.pressGo))); }
       else if (scene === 'gate' && gate.list.length) say(L(gate.list[gate.at].world.name) + '. ' + L(WORDS.pressGoWorld));
       else if (scene === 'friend' || scene === 'mail') say(L(WORDS.pressNext));
       else { var pl = placeOf(scene); if (pl && w.s) { var t = talkOf(pl); if (t) say(t); } }
@@ -536,6 +572,7 @@ var WorldKit = (function () {
       sound('step');
     }
     function enter(p) {
+      if (p.locked && p.locked(w)) { sound('plop'); say(talkOf({talk: p.lockedTalk})); return; }
       sound('chime');
       burst(p.x, p.y - 40, 24, 260);
       if (p.id === 'visit') openVisit();
@@ -633,7 +670,8 @@ var WorldKit = (function () {
         if (walk.t >= 1) {
           here = walk.to; walk = null;
           var at = PLACES[here];
-          say(L(at.name) + '! ' + L(at.about) + '.' + (YOUNG ? ' ' + L(WORDS.pressGo) : ''));
+          if (at.locked && at.locked(w)) say(L(at.name) + '! ' + talkOf({talk: at.lockedTalk}));
+          else say(L(at.name) + '! ' + L(at.about) + '.' + (YOUNG ? ' ' + L(WORDS.pressGo) : ''));
         }
       }
       if (scene === 'visit') visit.t += dt;
@@ -653,7 +691,7 @@ var WorldKit = (function () {
         if (to) {
           store(); sound('whoosh'); say(fill(WORDS.offTo, L(worldOf(to).name)));
           travelling = to;
-          if (api && api.close) api.close(); else { var go = travelling; travelling = null; self.travel(go, afterFn); }
+          if (api && api.close) api.close(); else { var go = travelling; travelling = null; self.travel(go, afterFn, guest || def.id); }
         }
       } else { var pl = placeOf(scene); if (pl && pl.key && w.s) pl.key(w, k); }
       return true;
@@ -749,13 +787,13 @@ var WorldKit = (function () {
           for (var k = 0; k < 6; k++) { var a = t * 1.6 + k * TAU / 6; sparkle(p.x + Math.cos(a) * 92, p.y - 30 + Math.sin(a) * 40, 9, k % 2 ? ACCENT : GOLD); }
         }
         c.save(); c.translate(p.x, p.y); c.scale(s, s);
-        if (p.id === 'visit') { var waiting = false; for (var nn = 0; nn < save.notes.length; nn++) if (!save.notes[nn].seen) waiting = true; mailbox(0, 10, 0.75, t, waiting, ACCENT); }
+        if (p.id === 'visit') { var waiting = 0; for (var nn = 0; nn < save.notes.length; nn++) if (!save.notes[nn].seen) waiting++; c.restore(); bigMailbox(p.x, p.y, t, waiting, ACCENT); continue; }
         else if (p.id === 'gate') gateArt(0, 4, 0.8, t);
         else def.drawPlace(w, p.id, t);
         c.restore();
       }
       var at = playerAt();
-      def.drawPlayer(w, at.x, at.y, 0.42, t, at.dir, at.moving);
+      if (!guest || !character(guest, at.x, at.y, 0.42, t, at.dir, at.moving)) def.drawPlayer(w, at.x, at.y, 0.42, t, at.dir, at.moving);
       var pl = PLACES[walk ? walk.to : here];
       box(20, 18, 420, 112, 26, 'rgba(255,255,255,0.9)');
       var dc = ['#3FA796', '#E8A33D', '#D85A30', '#378ADD'];
@@ -868,7 +906,8 @@ var WorldKit = (function () {
       if (ctxOwn) { c = ctxOwn; render(); }
       raf(loop);
     }
-    function begin(start) {
+    function begin(start, as) {
+      guest = as && as !== def.id && worldOf(as) ? as : null;
       save = load();
       seed = (Date.now() % 100000) + 7;
       scene = 'map'; here = 0; walk = null; visit = null; mail = null; gate = null; parts = []; floats = []; pending = 0; newFriend = -1; clock = 0; w.s = null;
@@ -878,8 +917,8 @@ var WorldKit = (function () {
       if (start && placeOf(start)) { for (var i = 0; i < PLACES.length; i++) if (PLACES[i].id === start) here = i; enter(PLACES[here]); }
       else if (openMail(true)) here = PLACES.length - 2;
     }
-    function open(start, after) {
-      begin(start);
+    function open(start, after, as) {
+      begin(start, as);
       last = 0; travelling = null; afterFn = after;
       api = UI.open({
         cls: 'bt-world ' + (def.cls || ''),
@@ -894,7 +933,7 @@ var WorldKit = (function () {
         closed: function () {
           store(); live = false; ctxOwn = null; canvas = null; api = null;
           var go = travelling; travelling = null;
-          if (go && self.travel(go, after)) return;
+          if (go && self.travel(go, after, guest || def.id)) return;
           hush();
           if (typeof after === 'function') after();
         }
@@ -907,13 +946,14 @@ var WorldKit = (function () {
     return {open: open, rules: {def: def, PLACES: PLACES, WORDS: WORDS, CHEERS: CHEER, KIND: KIND, keyOf: keyOf, tidy: tidy, friendsFor: friendsFor,
       begin: begin, press: press, back: back, step: step, render: function () { render(); },
       useContext: function (ctx) { c = ctx; ctxOwn = null; },
-      state: function () { return {scene: scene, here: here, save: save, key: saveKey, walking: !!walk, place: w.s, visit: visit, mail: mail, gate: gate, travelling: travelling, said: msg ? msg.text : ''}; }}};
+      state: function () { return {scene: scene, here: here, save: save, key: saveKey, walking: !!walk, place: w.s, visit: visit, mail: mail, gate: gate, travelling: travelling, said: msg ? msg.text : '', guest: guest}; }}};
   }
 
   /** The Rainbow Gate's picture on another world's map (Candy Land), drawn on ctx. */
   function gateOn(ctx, x, y, s, t) { var keep = c; c = ctx; gateArt(x, y, s, t); c = keep; }
 
   var self = {make: make, gateOn: gateOn, worlds: WORLDS, worldOf: worldOf, keyFor: keyFor, unseen: unseen, words: WORDS, cheers: CHEERS, kind: KIND,
-    openGate: openGate, gateKey: gateKey, drawGate: drawGate, travel: travel, draw: D, sound: sound, note: note};
+    openGate: openGate, gateKey: gateKey, drawGate: drawGate, travel: travel, draw: D, sound: sound, note: note,
+    character: characterOn};
   return self;
 })();

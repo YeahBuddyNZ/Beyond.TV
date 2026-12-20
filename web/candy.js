@@ -1615,7 +1615,8 @@ var Candy = (function () {
       dir = b.x < a.x ? -1 : 1;
     } else { px = PLACES[here].x; py = PLACES[here].y + 46; }
     if (save.look.pet >= 0 && save.look.pet < save.friends) critter(save.look.pet, px - 70 * dir, py, 0.45, t, !!walk);
-    player(px, py, 0.42, t, 0, dir);
+    // Came through the Rainbow Gate from another world: you stay as you were there (ADR 0117).
+    if (!guest || !window.WorldKit || !WorldKit.character(c, guest, px, py, 0.42, t, dir, !!walk)) player(px, py, 0.42, t, 0, dir);
     // The info card: the title, then where you are.
     var pl = PLACES[walk ? walk.to : here];
     box(20, 18, 400, 112, 26, 'rgba(255,255,255,0.88)');
@@ -1669,8 +1670,20 @@ var Candy = (function () {
     } else if (p.id === 'gate') {
       WorldKit.gateOn(c, 0, 4, 0.8, t);
     } else if (p.id === 'visit') {
-      var waiting = false; for (var nn = 0; nn < save.notes.length; nn++) if (!save.notes[nn].seen) waiting = true;
-      mailbox(0, 10, 0.75, t, waiting);
+      // Made to be seen (ADR 0117): bigger, on a glowing spot, and a bouncing envelope with how many notes wait.
+      var waiting = 0; for (var nn = 0; nn < save.notes.length; nn++) if (!save.notes[nn].seen) waiting++;
+      var pulse = (Math.sin(t * 3) + 1) / 2;
+      oval(0, 22, 70 + pulse * 6, 20 + pulse * 2, waiting ? 'rgba(255,90,140,0.35)' : 'rgba(255,255,255,0.45)');
+      mailbox(0, 10, 1.05, t, waiting > 0);
+      if (waiting) {
+        var ey = -160 - Math.abs(Math.sin(t * 3)) * 16;
+        c.save(); c.translate(0, ey); c.rotate(Math.sin(t * 2) * 0.12);
+        box(-34, -22, 68, 44, 8, WHITE); c.strokeStyle = HOT; c.lineWidth = 4; rr(-34, -22, 68, 44, 8); c.stroke();
+        line(-30, -18, 0, 4, 4, HOT); line(30, -18, 0, 4, 4, HOT); heart(0, 8, 8, HOT);
+        c.restore();
+        disc(36, ey - 24, 17, WHITE); disc(36, ey - 24, 14, '#FF3B5C');
+        text(String(Math.min(9, waiting)), 36, ey - 23, 20, WHITE, 'center', '800');
+      }
     }
     c.restore();
   }
@@ -2408,7 +2421,9 @@ var Candy = (function () {
   }
 
   /** Fresh state for a visit: the map, and a hello. */
-  function begin(start) {
+  var guest = null;
+  function begin(start, as) {
+    guest = as && as !== 'candy' && window.WorldKit && WorldKit.worldOf(as) ? as : null;
     save = load();
     seed = (Date.now() % 100000) + 7;
     scene = 'map'; here = 0; walk = null; shop = null; kitchen = null; visit = null; mail = null; gate = null; travelling = null; parts = []; floats = []; pending = 0; newFriend = -1; clock = 0;
@@ -2422,8 +2437,8 @@ var Candy = (function () {
   }
 
   /** start: 'stall' opens at the Star Stall. after() runs once the game has closed. */
-  function open(start, after) {
-    begin(start);
+  function open(start, after, as) {
+    begin(start, as);
     last = 0;
     screenApi = UI.open({
       cls: 'bt-candy',
@@ -2444,7 +2459,7 @@ var Candy = (function () {
         live = false; c = null; canvas = null; screenApi = null;
         // Through the Rainbow Gate: the other world opens instead, and gets after() for when it closes.
         var go = travelling; travelling = null;
-        if (go && window.WorldKit && WorldKit.travel(go, after)) return;
+        if (go && window.WorldKit && WorldKit.travel(go, after, guest || 'candy')) return;
         hush();
         if (typeof after === 'function') after();
       }
@@ -2467,6 +2482,9 @@ var Candy = (function () {
         .concat(CAKE_STEPS, CAKE_HELP, [TALK.ride, TALK.catch, TALK.garden, TALK.shop, TALK.dress, TALK.stall]);
     },
     friendsFor: friendsFor, levelFor: levelFor, dessertName: dessertName, cabinet: cabinet, keyOf: keyOf,
+    /** How a person looks here, drawn on ctx (another world draws them like this when they visit, ADR 0117). */
+    drawLook: function (ctx, x, y, s, t, dir, moving, sv) { var keep = c; c = ctx; try { player(x, y, s, t, 0, dir, false, tidy(sv).look); } finally { c = keep; } },
+    guest: function () { return guest; },
     // For the tests and a preview in a browser: play without a screen, draw on a stand-in canvas.
     begin: begin, press: press, back: back, step: step, render: render, useContext: function (ctx) { c = ctx; },
     state: function () { return {gate: gate, travelling: travelling, scene: scene, here: here, save: save, bake: bake, ride: ride, shower: shower, garden: garden, shop: shop, dress: dress, stall: stall, kitchen: kitchen, visit: visit, mail: mail, key: saveKey, walking: !!walk}; }}};
