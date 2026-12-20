@@ -54,7 +54,11 @@ public class TidyActivity extends Activity {
     /** Waiting for anybody to press a button, else the TV turns off. */
     private boolean waiting;
     private LinearLayout faces;
-    private Button close, go, how;
+    private Button close, go, how, visitor;
+    /** The visitor code panel: a QR for a visiting grown-up's phone (Beyond Family's /tidy/CODE, ADR 0096). */
+    private LinearLayout visitorBox;
+    private FrameLayout qrHolder;
+    private TextView visitorCode, visitorNote;
     private ToneGenerator tone;
     private final List<Racer> racers = new ArrayList<>();
     private final List<Racer> order = new ArrayList<>();
@@ -120,6 +124,31 @@ public class TidyActivity extends Activity {
         LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(-2, Math.round(84 * k));
         hp.topMargin = Math.round(24 * k);
         column.addView(how, hp);
+
+        // A visitor (Auntie Rach) joins the tidy-up hunt from her phone: a code and a QR, only once the TV is linked.
+        visitor = FeedbackActivity.button(this, Ui.tr("Código de visita", "Visitor code", "Código de visita"), k, false);
+        visitor.setOnClickListener(v -> visitorCode());
+        visitor.setVisibility(Family.linked(this) ? View.VISIBLE : View.GONE);
+        LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(-2, Math.round(84 * k));
+        vp.topMargin = Math.round(24 * k);
+        column.addView(visitor, vp);
+        visitorBox = new LinearLayout(this);
+        visitorBox.setGravity(Gravity.CENTER_VERTICAL);
+        visitorBox.setVisibility(View.GONE);
+        qrHolder = new FrameLayout(this);
+        visitorBox.addView(qrHolder, new LinearLayout.LayoutParams(Math.round(300 * k), Math.round(300 * k)));
+        LinearLayout words = new LinearLayout(this);
+        words.setOrientation(LinearLayout.VERTICAL);
+        visitorCode = FeedbackActivity.text(this, "", Ui.displaySemibold, 64 * k, 0xFFFFFFFF);
+        words.addView(visitorCode);
+        visitorNote = FeedbackActivity.text(this, "", Ui.regular, 28 * k, 0xCCFFFFFF);
+        words.addView(visitorNote);
+        LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(Math.round(900 * k), -2);
+        wp.leftMargin = Math.round(40 * k);
+        visitorBox.addView(words, wp);
+        LinearLayout.LayoutParams xp = new LinearLayout.LayoutParams(-2, -2);
+        xp.topMargin = Math.round(30 * k);
+        column.addView(visitorBox, xp);
 
         close = FeedbackActivity.button(this, Ui.tr("Fechar", "Close", "Cerrar"), k, false);
         close.setOnClickListener(v -> finish());
@@ -188,10 +217,54 @@ public class TidyActivity extends Activity {
         clock.setAlpha(1f);
         go.setVisibility(View.GONE);
         how.setVisibility(View.GONE);
+        visitor.setVisibility(View.GONE);
+        visitorBox.setVisibility(View.GONE);
         racers.get(0).face.requestFocus();
         started = SystemClock.uptimeMillis();
         Chime.play();
         tick.run();
+    }
+
+    /**
+     * Asks Beyond Family for a visitor code (POST /tv/tidy/invite, 10 minutes) and shows it with a QR. Off in Beyond
+     * Family (403) says where a grown-up turns visitors on. The visitor gets a 4 hour pass and sees only the tidy list.
+     */
+    private void visitorCode() {
+        final Context app = getApplicationContext();
+        visitor.setEnabled(false);
+        new Thread(() -> {
+            String code = null, url = null, note;
+            try {
+                org.json.JSONObject out = Family.call(app, "POST", "/tv/tidy/invite", new org.json.JSONObject(), 15_000);
+                code = out.optString("code", null);
+                url = out.optString("url", null);
+                note = Ui.tr("As visitas leem este código, ou vão a beyondfamily.app/tidy e digitam o código, e escondem patos e prêmios para as crianças.",
+                        "Visitors scan this, or go to beyondfamily.app/tidy and type the code, then hide ducks and prizes for the kids.",
+                        "Las visitas escanean esto, o van a beyondfamily.app/tidy y escriben el código, y esconden patos y premios para los niños.")
+                        + " " + Ui.tr("O código vale por 10 minutos.", "The code lasts 10 minutes.", "El código dura 10 minutos.");
+            } catch (Family.Fail f) {
+                note = f.status == 403 ? Ui.tr("As visitas estão desligadas. Um adulto pode ligar no Beyond™ Family, em Recompensas.",
+                        "Visitors are switched off. A grown-up can turn them on in Beyond™ Family, under Rewards.",
+                        "Las visitas están apagadas. Un adulto puede activarlas en Beyond™ Family, en Premios.")
+                        : Ui.tr("Não deu para pegar um código agora. Tente de novo daqui a pouco.", "Couldn't get a code just now. Try again in a minute.",
+                        "No se pudo obtener un código ahora. Inténtalo en un minuto.");
+            } catch (Throwable t) {
+                note = Ui.tr("Não deu para pegar um código agora. Tente de novo daqui a pouco.", "Couldn't get a code just now. Try again in a minute.",
+                        "No se pudo obtener un código ahora. Inténtalo en un minuto.");
+            }
+            final String c = code, u = url, n = note;
+            handler.post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                visitor.setEnabled(true);
+                qrHolder.removeAllViews();
+                qrHolder.setVisibility(u != null && !u.isEmpty() ? View.VISIBLE : View.GONE);
+                if (u != null && !u.isEmpty()) qrHolder.addView(new PhotosActivity.QrView(this, Qr.encode(u)), new FrameLayout.LayoutParams(-1, -1));
+                visitorCode.setText(c == null ? "" : c.length() == 8 ? c.substring(0, 4) + " " + c.substring(4) : c);
+                visitorCode.setVisibility(c == null ? View.GONE : View.VISIBLE);
+                visitorNote.setText(n);
+                visitorBox.setVisibility(View.VISIBLE);
+            });
+        }, "beyond-tidy-visitor").start();
     }
 
     /** Nobody came to the alarm: the TV goes back to sleep, as the sleep timer does (Sleep.offNow). */
@@ -328,6 +401,8 @@ public class TidyActivity extends Activity {
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         Chime.play();
         clock.setText("🎉");
+        visitor.setVisibility(View.GONE);
+        visitorBox.setVisibility(View.GONE);
         title.setText(Ui.tr("Tudo arrumado!", "All tidy!", "¡Todo ordenado!"));
         sub.setText(racers.size() > 1 ? Ui.tr("Mais rápido: ", "Fastest tonight: ", "El más rápido: ") + order.get(0).person.name
                 : Ui.tr("Muito bem!", "Well done!", "¡Muy bien!"));

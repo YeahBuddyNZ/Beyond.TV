@@ -1022,8 +1022,20 @@ var Family = (function () {
 
   if (listening()) start();
 
+  /**
+   * A visitor code for the tidy-up hunt (POST /tv/tidy/invite, ADR 0096 in Beyond Family): done(err, {code, url, minutes}).
+   * err.off when visitors are switched off in Beyond Family.
+   */
+  function tidyInvite(done) {
+    call('POST', '/tv/tidy/invite', {}, function (err, res) {
+      if (err && err.status === 403) err.off = true;
+      done(err, res);
+    });
+  }
+
   return {
     request: request,
+    tidyInvite: tidyInvite,
     linked: linked,
     listening: listening,
     homeName: function () { return state.home ? state.home.name : ''; },
