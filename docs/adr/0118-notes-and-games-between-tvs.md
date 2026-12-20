@@ -1,4 +1,4 @@
-# 0117. Kind notes reach the other TVs in the house, and two TVs can play Four in a row
+# 0118. Kind notes reach the other TVs in the house, and two TVs can play Four in a row
 
 Date: 20/12/2026. Status: accepted. Builds on ADR 0111 and ADR 0115.
 

@@ -1,4 +1,4 @@
-// Four in a row (web/fourrow.js, ADR 0117) without a screen: the rules, Kea the robot, two of you on one TV, and two
+// Four in a row (web/fourrow.js, ADR 0118) without a screen: the rules, Kea the robot, two of you on one TV, and two
 // TVs playing each other through a stand-in Beyond Family that keeps games the way server/tvWorlds.ts does.
 // node tests/fourrow.test.js
 'use strict';

@@ -184,7 +184,7 @@ public class TableActivity extends Activity {
         if (web != null) web.evaluateJavascript("window.Wall && Wall.answer(" + n + ", " + ok + "); window.Morning && Morning.answer && Morning.answer(" + n + ", " + ok + ")", null);
     }
 
-    /** Beyond Family's answer to link.js's call n (ADR 0117). The JSON goes in as a string literal, never as code. */
+    /** Beyond Family's answer to link.js's call n (ADR 0118). The JSON goes in as a string literal, never as code. */
     private void linkAnswer(int n, int status, String json) {
         if (web != null) web.evaluateJavascript("window.Link && Link.answer(" + n + ", " + status + ", " + JSONObject.quote(json) + ")", null);
     }
@@ -214,7 +214,7 @@ public class TableActivity extends Activity {
         /** The family wall and everyone's to-dos (web/wall.js, ADR 0067): {wall, todos}. */
         @JavascriptInterface public String wall() { return Family.wallJson(); }
 
-        /** Linked to a household, so notes and games can reach the house's other TVs (web/link.js, ADR 0117). */
+        /** Linked to a household, so notes and games can reach the house's other TVs (web/link.js, ADR 0118). */
         @JavascriptInterface public boolean familyLinked() { return Family.linked(TableActivity.this); }
 
         /**

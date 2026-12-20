@@ -51,6 +51,33 @@ var Dinos = (function () {
   var NEST_TALK = ['Escolha um ovo com as setas. Aperte o botão do meio para aquecer!', 'Pick an egg with the arrows. Press the middle button to keep it warm!', 'Elige un huevo con las flechas. ¡Pulsa el botón del medio para calentarlo!', 'Wähl ein Ei mit den Pfeilen. Drück die mittlere Taste, um es zu wärmen!', 'Выбери яйцо стрелками. Нажми среднюю кнопку, чтобы согреть его!'];
   var LOOK_HERE = ['Olha! Tem um osso brilhando. Cave ali!', 'Look! A bone is sparkling. Dig there!', '¡Mira! Hay un hueso brillando. ¡Cava ahí!', 'Schau! Da glitzert ein Knochen. Grab dort!', 'Смотри! Там блестит косточка. Копай там!'];
   var AGAIN = ['Aperte o botão do meio para jogar de novo!', 'Press the middle button to play again!', '¡Pulsa el botón del medio para jugar otra vez!', 'Drück die mittlere Taste, um nochmal zu spielen!', 'Нажми среднюю кнопку, чтобы сыграть ещё!'];
+  var VOLCANO_NAME = ['Vulcão', 'Volcano', 'Volcán', 'Vulkan', 'Вулкан'];
+  var VOLCANO_ABOUT = ['Pegue as gemas que o vulcão joga', 'Catch the gems the volcano throws', 'Atrapa las gemas que lanza el volcán', 'Fang die Edelsteine, die der Vulkan wirft', 'Лови самоцветы, которые бросает вулкан'];
+  var VOLCANO_LOCKED = ['O vulcão está dormindo. Jogue os outros quatro jogos para acordá-lo!', 'The volcano is asleep. Play the other four games to wake it up!', 'El volcán está dormido. ¡Juega a los otros cuatro juegos para despertarlo!', 'Der Vulkan schläft. Spiel die anderen vier Spiele, um ihn zu wecken!', 'Вулкан спит. Сыграй в другие четыре игры, чтобы его разбудить!'];
+  var VOLCANO_OPEN = ['O vulcão acordou! Vá até ele!', 'The volcano has woken up! Go and see!', '¡El volcán se ha despertado! ¡Ve a verlo!', 'Der Vulkan ist aufgewacht! Geh hin!', 'Вулкан проснулся! Иди посмотри!'];
+  var VOLCANO_TALK = ['Use as setas para os lados para mover a cesta. Pegue as gemas e os ovos que o vulcão joga!', 'Use left and right to move your basket. Catch the gems and eggs the volcano throws!', 'Usa izquierda y derecha para mover la cesta. ¡Atrapa las gemas y los huevos que lanza el volcán!', 'Mit links und rechts bewegst du den Korb. Fang die Edelsteine und Eier, die der Vulkan wirft!', 'Влево и вправо двигают корзинку. Лови самоцветы и яйца, которые бросает вулкан!'];
+  var VOLCANO_DONE = ['Você pegou {n} gemas!', 'You caught {n} gems!', '¡Atrapaste {n} gemas!', 'Du hast {n} Edelsteine gefangen!', 'Поймано самоцветов: {n}!'];
+  var GOLD_EGG = ['Um ovo dourado! Nasceu um bebê dino!', 'A golden egg! A baby dino has hatched!', '¡Un huevo dorado! ¡Ha nacido un dino bebé!', 'Ein goldenes Ei! Ein Dino-Baby ist geschlüpft!', 'Золотое яйцо! Вылупился динозаврик!'];
+  var LEVEL_UP = ['Subiu de nível! Nível {n}!', 'Level up! Level {n}!', '¡Subes de nivel! ¡Nivel {n}!', 'Nächstes Level! Level {n}!', 'Новый уровень! Уровень {n}!'];
+
+  // MARK: - Levels, and the volcano that wakes once the other four games are played (ADR 0117)
+
+  /** A game's level from how many times it has been finished: 1 to 5, up one every two goes. */
+  function level(n) { return Math.min(5, 1 + Math.floor((n || 0) / 2)); }
+  function volcanoAwake(sv) { return sv.digs > 0 && sv.dashes > 0 && sv.webs > 0 && sv.hatched > 0; }
+  /**
+   * Called when a game is finished, with how many times it had been finished before: the words to add for a new
+   * level, and for the volcano waking up the first time it can.
+   */
+  function after(w, before) {
+    var out = '';
+    if (level(before + 1) > level(before)) { out += ' ' + w.fill(LEVEL_UP, level(before + 1)); w.sound('friend'); }
+    if (!w.save.volcanoSeen && volcanoAwake(w.save)) { w.save.volcanoSeen = true; w.store(); out += ' ' + w.L(VOLCANO_OPEN); w.sound('roar'); }
+    return out;
+  }
+  /** A game's level as stars, at (x, y). */
+  function stars(n, x, y, r) { for (var i = 0; i < 5; i++) D().star(x + i * r * 2.3, y, r, i < n ? GOLD : 'rgba(255,255,255,0.35)'); }
+
   /** A place's spoken help: what to do, or how to go again once it's done. */
   function talk(line) { return function (w) { return w.s && w.s.done ? AGAIN : line; }; }
 
@@ -62,7 +89,9 @@ var Dinos = (function () {
     {id: 'web', x: 790, y: 620, name: ['Tecelã de Teias', 'Web Weaver', 'Tejedora de Telarañas', 'Netzweber', 'Плетёт паутинку'],
       about: ['Ajude a aranha a tecer uma teia', 'Help the spider spin a web', 'Ayuda a la araña a tejer su tela', 'Hilf der Spinne, ein Netz zu spinnen', 'Помогите паучку сплести паутинку']},
     {id: 'nest', x: 1060, y: 520, name: ['Ninho dos Dinos', 'Dino Nest', 'Nido de Dinos', 'Dino-Nest', 'Гнездо динозавров'],
-      about: ['Aqueça os ovos até nascerem', 'Keep the eggs warm until they hatch', 'Calienta los huevos hasta que nazcan', 'Wärm die Eier, bis sie schlüpfen', 'Согревайте яйца, пока не вылупятся']}
+      about: ['Aqueça os ovos até nascerem', 'Keep the eggs warm until they hatch', 'Calienta los huevos hasta que nazcan', 'Wärm die Eier, bis sie schlüpfen', 'Согревайте яйца, пока не вылупятся']},
+    {id: 'volcano', x: 700, y: 285, name: VOLCANO_NAME, about: VOLCANO_ABOUT, lockedTalk: VOLCANO_LOCKED,
+      locked: function (w) { return !volcanoAwake(w.save); }}
   ];
 
   var KINDS = ['rex', 'trike', 'stego', 'longneck', 'ptero'];
@@ -208,6 +237,11 @@ var Dinos = (function () {
     // A friendly volcano puffing little clouds.
     d.poly([440, 340, 600, 150, 680, 150, 840, 340], '#8A6A52'); d.poly([600, 150, 680, 150, 660, 180, 620, 180], '#FF7A3C');
     for (i = 0; i < 4; i++) { var ph = (t * 0.25 + i * 0.25) % 1; c.save(); c.globalAlpha = 1 - ph; d.disc(640 + Math.sin(i) * 20, 140 - ph * 120, 20 + ph * 30, WHITE); c.restore(); }
+    // Once it's awake, lava runs down the sides and gems pop out of the top.
+    if (volcanoAwake(w.save)) {
+      for (i = 0; i < 3; i++) d.line(615 + i * 25, 175, 560 + i * 60 + Math.sin(t + i) * 6, 300 + i * 10, 10, 'rgba(255,122,60,0.85)');
+      for (i = 0; i < 3; i++) { var gp = (t * 0.6 + i / 3) % 1; gem(640 + (i - 1) * 80 * gp, 150 - Math.sin(gp * Math.PI) * 90, 10, GEMS[i]); }
+    }
     d.oval(160, 350, 300, 80, '#5FB35A'); d.oval(1120, 350, 340, 90, '#5FB35A');
     d.box(0, 330, w.W, w.H - 330, 0, '#7CC96A');
     // A dirt trail with footprints.
@@ -215,7 +249,7 @@ var Dinos = (function () {
     c.strokeStyle = '#C9A66B'; c.lineWidth = 56; c.beginPath(); c.moveTo(PATH[0][0], PATH[0][1]); for (i = 1; i < PATH.length; i++) c.lineTo(PATH[i][0], PATH[i][1]); c.stroke();
     for (i = 0; i < PATH.length - 1; i++) { var mx = (PATH[i][0] + PATH[i + 1][0]) / 2, my = (PATH[i][1] + PATH[i + 1][1]) / 2; d.oval(mx - 10, my, 8, 10, '#A8875A'); d.oval(mx + 12, my - 6, 8, 10, '#A8875A'); }
     // Ferns and palm trees.
-    var trees = [[90, 450], [330, 470], [580, 700], [1230, 640], [700, 430], [1200, 420]];
+    var trees = [[90, 450], [240, 440], [580, 700], [1230, 640], [640, 470], [1200, 420]];
     for (i = 0; i < trees.length; i++) {
       var tx = trees[i][0], ty = trees[i][1], sway = Math.sin(t + i) * 4;
       d.line(tx, ty, tx + sway, ty - 80, 10, '#8A6A52');
@@ -232,6 +266,25 @@ var Dinos = (function () {
       for (var r = 20; r <= 60; r += 20) D().ring(0, -70, r, WHITE, 2);
       spider(0, -50 + Math.sin(t * 2) * 6, 0.4, '#9E7BFF', t);
     } else if (id === 'nest') { d.oval(0, -14, 70, 24, '#A8875A'); egg(-22, -18, 18, '#4CA8FF', Math.sin(t * 5) * 0.1); egg(20, -18, 18, '#FF6FB5', -Math.sin(t * 5) * 0.1); }
+    else if (id === 'volcano') {
+      var sv = w.save, c = d.ctx();
+      if (volcanoAwake(sv)) {
+        d.oval(0, -20, 80, 30, 'rgba(255,122,60,0.5)');
+        for (var g = 0; g < 4; g++) { var ga = t * 2 + g * 1.57; gem(Math.cos(ga) * 50, -40 + Math.sin(ga) * 18, 14, GEMS[g]); }
+        d.sparkle(0, -70, 12 + Math.sin(t * 6) * 4, GOLD);
+      } else {
+        // Asleep: a padlock, and the four games as pictures, bright once each is played.
+        d.box(-26, -52, 52, 40, 10, GOLD); d.ring(0, -52, 16, GOLD, 7); d.disc(0, -34, 6, INK);
+        var done = [sv.digs > 0, sv.dashes > 0, sv.webs > 0, sv.hatched > 0];
+        d.box(-96, -4, 192, 44, 22, 'rgba(255,255,255,0.85)');
+        for (var n = 0; n < 4; n++) {
+          var px = -66 + n * 44; c.save(); c.globalAlpha = done[n] ? 1 : 0.3;
+          if (n === 0) bone(px, 18, 14, 0); else if (n === 1) dino('rex', px, 34, 0.2, COLOURS.rex, 0, 1);
+          else if (n === 2) webPic(px, 18, 1); else egg(px, 18, 13, '#FF6FB5', 0);
+          c.restore();
+        }
+      }
+    }
   }
 
   // MARK: - Little pictures for the button help (pictures, not words)
@@ -250,7 +303,7 @@ var Dinos = (function () {
     var kind = KINDS[w.save.digs % KINDS.length], cells = [], i, bones = BONES[kind];
     for (i = 0; i < DC * DR; i++) cells.push({dug: false, bone: false, gem: false});
     for (i = 0; i < bones.length; i++) cells[bones[i][1] * DC + bones[i][0]].bone = true;
-    for (var g = 0; g < 3; g++) { var at = Math.floor(w.rnd() * cells.length); if (!cells[at].bone) cells[at].gem = true; }
+    for (var g = 0; g < 2 + level(w.save.digs); g++) { var at = Math.floor(w.rnd() * cells.length); if (!cells[at].bone) cells[at].gem = true; }
     return {kind: kind, cells: cells, cx: 5, cy: 3, left: bones.length, done: false, t: 0, woke: 0, miss: 0, hint: -1};
   }
   /** After a few empty digs, one bone still in the ground sparkles: never stuck digging nothing. */
@@ -296,9 +349,9 @@ var Dinos = (function () {
     var s = w.s;
     s.done = true;
     w.save.dinos[s.kind] = (w.save.dinos[s.kind] || 0) + 1;
-    w.save.digs++;
+    var more = after(w, w.save.digs++);
     w.give(10, 640, 300); w.point(); w.sound('roar'); w.confetti();
-    w.say(w.fill(WOKE, w.L(DINO_NAMES[s.kind])) + ' ' + w.L(TO_NEST) + ' ' + w.L(AGAIN));
+    w.say(w.fill(WOKE, w.L(DINO_NAMES[s.kind])) + ' ' + w.L(TO_NEST) + more + ' ' + w.L(AGAIN));
   }
   function drawDig(w) {
     w0 = w;
@@ -325,7 +378,7 @@ var Dinos = (function () {
     }
     // The bones as pictures: found ones bright, the ones still to find pale.
     if (!s.done) { var all = BONES[s.kind].length, got = all - s.left, bw = 50, bx = 640 - (all - 1) * bw / 2; d.box(bx - 40, 88, (all - 1) * bw + 80, 48, 24, '#6E5038'); for (i = 0; i < all; i++) { var cc = d.ctx(); cc.save(); cc.globalAlpha = i < got ? 1 : 0.35; bone(bx + i * bw, 112, 17, 0); cc.restore(); } }
-    w.title(w.L(PLACES[0].name));
+    w.title(w.L(PLACES[0].name)); stars(level(w.save.digs), 1050, 40, 11);
     w.jar(1220, 78);
     w.particles();
     if (s.done && s.woke > 1.2) w.card(w.fill(WOKE, w.L(DINO_NAMES[s.kind])), w.L(TO_NEST), '');
@@ -337,10 +390,10 @@ var Dinos = (function () {
 
   var DASH_TIME = 40, GROUND = 580, RUN_X = 260, SPEED = 380;
   var DASH = {
-    open: function (w) { w.s = newDash(); w.sound('chime'); },
+    open: function (w) { w.s = newDash(w); w.sound('chime'); },
     key: function (w, k) {
       var s = w.s;
-      if (s.done) { if (k === w.OK) { w.s = newDash(); w.sound('pop'); w.say(w.L(DASH_TALK)); } return; }
+      if (s.done) { if (k === w.OK) { w.s = newDash(w); w.sound('pop'); w.say(w.L(DASH_TALK)); } return; }
       if ((k === w.OK || k === w.UP) && s.y >= 0) { s.vy = -980; s.y = -1; w.sound('whoosh'); }
     },
     step: function (w, dt) {
@@ -349,13 +402,13 @@ var Dinos = (function () {
       if (s.done) return;
       if (s.y < 0) { s.vy += 2600 * dt; s.y += s.vy * dt; if (s.y >= 0) { s.y = 0; s.vy = 0; w.sound('stomp'); } }
       s.slow = Math.max(0, s.slow - dt);
-      var sp = SPEED * (s.slow ? 0.5 : 1);
+      var sp = SPEED * (1 + 0.1 * (s.lvl - 1)) * (s.slow ? 0.5 : 1);
       s.scroll += sp * dt;
       s.spawn -= dt;
       if (s.spawn <= 0 && s.t < DASH_TIME - 2) {
         var kind = w.rnd() < 0.55 ? 'log' : 'gem';
         s.things.push({x: 1340, kind: kind, y: kind === 'gem' ? -(90 + w.rnd() * 140) : 0, col: GEMS[Math.floor(w.rnd() * GEMS.length)], hit: false});
-        s.spawn = 0.9 + w.rnd() * 0.8;
+        s.spawn = (0.9 + w.rnd() * 0.8) * (1 - 0.06 * (s.lvl - 1));
       }
       for (i = s.things.length - 1; i >= 0; i--) {
         var th = s.things[i];
@@ -367,14 +420,15 @@ var Dinos = (function () {
         else if (th.kind === 'log' && !th.over) { th.over = true; s.jumps++; }
       }
       if (s.t >= DASH_TIME) {
-        s.done = true; w.save.dashes++;
+        s.done = true;
+        var more = after(w, w.save.dashes++);
         w.give(5, 640, 300); w.point(); w.sound('yay'); w.confetti();
-        w.say(w.fill(DASH_DONE, s.got) + ' ' + w.L(AGAIN));
+        w.say(w.fill(DASH_DONE, s.got) + more + ' ' + w.L(AGAIN));
       }
     },
     draw: function (w) { drawDash(w); }
   };
-  function newDash() { return {t: 0, y: 0, vy: 0, scroll: 0, spawn: 1, things: [], got: 0, bumps: 0, jumps: 0, slow: 0, done: false}; }
+  function newDash(w) { return {lvl: level(w.save.dashes), t: 0, y: 0, vy: 0, scroll: 0, spawn: 1, things: [], got: 0, bumps: 0, jumps: 0, slow: 0, done: false}; }
   function drawDash(w) {
     w0 = w;
     var d = D(), s = w.s, t = w.clock, i;
@@ -396,7 +450,7 @@ var Dinos = (function () {
     d.box(tx, 118, tw, 16, 8, 'rgba(255,255,255,0.7)'); d.box(tx, 118, tw * k, 16, 8, '#3FA34D');
     d.line(tx + tw + 14, 92, tx + tw + 14, 136, 4, INK); d.poly([tx + tw + 16, 92, tx + tw + 50, 102, tx + tw + 16, 112], '#FF5A5A');
     dino('rex', tx + tw * k, 130, 0.3, COLOURS.rex, t * 2, 1);
-    w.title(w.L(PLACES[1].name));
+    w.title(w.L(PLACES[1].name)); stars(s.lvl, 1050, 40, 11);
     w.jar(1220, 78);
     w.particles();
     if (s.done) { w.card(w.fill(DASH_DONE, s.got), w.L(CHEERS[2]), ''); w.keys([{k: 'ok', pic: runPic}, {k: 'back'}]); }
@@ -417,7 +471,11 @@ var Dinos = (function () {
     [0, 9, 0, 11, 0, 13, 0, 15, 0],
     [1, 2, 3, 4, 5, 6, 7, 8, 1],
     [9, 12, 15, 10, 13, 16, 11, 14, 9],
-    [0, 1, 9, 10, 2, 0, 5, 13, 14, 6, 0]];
+    [0, 1, 9, 10, 2, 0, 5, 13, 14, 6, 0],
+    // Bigger webs for the higher levels.
+    [9, 1, 2, 10, 11, 3, 4, 12, 13, 5, 6, 14, 9],
+    [0, 1, 9, 16, 8, 0, 4, 12, 13, 5, 0, 7, 15, 0],
+    [9, 10, 11, 12, 13, 14, 15, 16, 9, 1, 3, 5, 7, 1]];
   function nearestDot(from, k, LEFT, UP, RIGHT, DOWN) {
     var dx = k === LEFT ? -1 : k === RIGHT ? 1 : 0, dy = k === UP ? -1 : k === DOWN ? 1 : 0, best = -1, score = 1e9;
     for (var i = 0; i < DOTS.length; i++) {
@@ -433,7 +491,7 @@ var Dinos = (function () {
     open: function (w) { w.s = newWeb(w.save.webs); },
     key: function (w, k) {
       var s = w.s;
-      if (s.done) { if (k === w.OK) { w.save.webs++; w.store(); w.s = newWeb(w.save.webs); w.sound('pop'); w.say(w.L(WEB_TALK)); } return; }
+      if (s.done) { if (k === w.OK) { w.s = newWeb(w.save.webs); w.sound('pop'); w.say(w.L(WEB_TALK)); } return; }
       if (k === w.OK) { w.sound('pick'); return; }
       var to = nearestDot(s.at, k, w.LEFT, w.UP, w.RIGHT, w.DOWN);
       if (to < 0) return;
@@ -443,12 +501,13 @@ var Dinos = (function () {
         s.n++; w.note(392 + s.n * 40, 0.25, 'sine', 0.1);
         if (s.n <= 12) w.give(1, DOTS[to][0], DOTS[to][1] - 40);
         if (s.n >= WEBS[s.web].length) {
-          s.done = true; w.give(8, WCX, WCY); w.point(); w.sound('yay'); w.confetti(); w.say(w.L(WEB_DONE) + ' ' + w.L(AGAIN));
+          s.done = true;
+          var more = after(w, w.save.webs++);
+          w.give(8, WCX, WCY); w.point(); w.sound('yay'); w.confetti(); w.say(w.L(WEB_DONE) + more + ' ' + w.L(AGAIN));
         }
       }
     },
     step: function (w, dt) { var s = w.s; s.t += dt; if (s.move) s.move = Math.max(0, s.move - dt * 5); },
-    back: function (w) { if (w.s.done) { w.save.webs++; w.store(); } },
     draw: function (w) { drawWeb(w); }
   };
   function newWeb(n) { var web = n % WEBS.length; return {web: web, n: 0, at: WEBS[web][0] === 0 ? 16 : 0, threads: [], move: 0, done: false, t: 0}; }
@@ -476,7 +535,7 @@ var Dinos = (function () {
     spider(DOTS[s.at][0], DOTS[s.at][1] + 40, 0.6, '#9E7BFF', t);
     // Webs spun, as little webs.
     for (i = 0; i < Math.min(10, w.save.webs); i++) webPic(640 - (Math.min(10, w.save.webs) - 1) * 22 + i * 44, 620, 0.7);
-    w.title(w.L(PLACES[2].name));
+    w.title(w.L(PLACES[2].name)); stars(level(s.done ? w.save.webs - 1 : w.save.webs), 1050, 40, 11);
     w.jar(1220, 78);
     w.particles();
     if (s.done) { w.card(w.L(WEB_DONE), w.L(CHEERS[1]), ''); w.keys([{k: 'ok', pic: function (x, y) { webPic(x, y, 1.2); }}, {k: 'back'}]); }
@@ -508,11 +567,11 @@ var Dinos = (function () {
         e.warm += 12; s.wob = 1; w.sound('pop');
         if (s.earned < 10) { s.earned++; w.give(1, eggX(s.at), 470); }
         if (e.warm >= 100) {
-          sv.hatched++; sv.babies[e.kind] = (sv.babies[e.kind] || 0) + 1;
+          var more = after(w, sv.hatched++); sv.babies[e.kind] = (sv.babies[e.kind] || 0) + 1;
           s.baby = {kind: e.kind, t: 0, at: s.at};
           sv.eggs[s.at] = freshEgg(s.at, sv.hatched);
           w.give(6, eggX(s.at), 420); w.point(); w.sound('roar'); w.confetti();
-          w.say(w.fill(HATCHED, w.L(DINO_NAMES[e.kind])));
+          w.say(w.fill(HATCHED, w.L(DINO_NAMES[e.kind])) + more);
         } else if (e.warm > 70) w.say(w.L(WIGGLE), false);
         w.store();
       }
@@ -547,7 +606,90 @@ var Dinos = (function () {
     w.jar(1220, 78);
     w.particles();
     if (owner) { var nm = w.fill(NEST_OF, owner); d.box(40, 96, d.width(nm, 28, '800') + 60, 54, 27, WHITE); d.text(nm, 70, 123, 28, '#3FA34D', 'left', '800'); }
-    else { w.title(w.L(PLACES[3].name)); w.banner(); w.keys([{k: 'lr', pic: function (x, y) { egg(x, y + 4, 18, '#4CA8FF', 0); }}, {k: 'ok', pic: warmPic}, {k: 'back'}]); }
+    else { w.title(w.L(PLACES[3].name)); stars(level(sv.hatched), 1050, 40, 11); w.banner(); w.keys([{k: 'lr', pic: function (x, y) { egg(x, y + 4, 18, '#4CA8FF', 0); }}, {k: 'ok', pic: warmPic}, {k: 'back'}]); }
+  }
+
+  // MARK: - Volcano Catch (wakes once the other four games are played, ADR 0117)
+
+  // Five lanes: left and right move the basket one lane, and the volcano throws each gem into a lane.
+  var VTIME = 40, LANES = 5, CATCH_Y = 600, CRATER = [640, 190];
+  function laneX(i) { return 640 + (i - (LANES - 1) / 2) * 200; }
+  function newVolcano(w) { return {lvl: level(w.save.volcanos), t: 0, lane: 2, bx: laneX(2), spawn: 1.2, things: [], got: 0, eggs: 0, done: false, puff: 0}; }
+  var VOLCANO = {
+    open: function (w) { w.s = newVolcano(w); w.sound('roar'); },
+    key: function (w, k) {
+      var s = w.s;
+      if (s.done) { if (k === w.OK) { w.s = newVolcano(w); w.sound('pop'); w.say(w.L(VOLCANO_TALK)); } return; }
+      if (k === w.LEFT && s.lane > 0) { s.lane--; w.sound('step'); }
+      else if (k === w.RIGHT && s.lane < LANES - 1) { s.lane++; w.sound('step'); }
+      else if (k === w.OK) w.sound('pick');
+    },
+    step: function (w, dt) {
+      var s = w.s, i;
+      s.t += dt; s.puff = Math.max(0, s.puff - dt * 2);
+      s.bx += (laneX(s.lane) - s.bx) * Math.min(1, dt * 14);
+      if (s.done) return;
+      s.spawn -= dt;
+      if (s.spawn <= 0 && s.t < VTIME - 2) {
+        var lane = Math.floor(w.rnd() * LANES), gold = w.rnd() < 0.08;
+        s.things.push({lane: lane, k: 0, dur: 1.9 - 0.15 * (s.lvl - 1), gold: gold, col: GEMS[Math.floor(w.rnd() * GEMS.length)], kind: KINDS[Math.floor(w.rnd() * KINDS.length)]});
+        s.spawn = (1.5 - 0.15 * (s.lvl - 1)) * (0.8 + w.rnd() * 0.4);
+        s.puff = 1; w.sound('whoosh');
+      }
+      for (i = s.things.length - 1; i >= 0; i--) {
+        var th = s.things[i];
+        th.k += dt / th.dur;
+        if (th.k < 1) continue;
+        s.things.splice(i, 1);
+        var x = laneX(th.lane);
+        if (th.lane !== s.lane) { for (var p = 0; p < 5; p++) w.part(x, CATCH_Y + 40, (w.rnd() - 0.5) * 200, -80 - w.rnd() * 120, 0.5, th.gold ? GOLD : th.col, 5, 0, 500); w.sound('plop'); continue; }
+        if (th.gold) {
+          s.eggs++; w.save.babies[th.kind] = (w.save.babies[th.kind] || 0) + 1;
+          w.give(5, x, CATCH_Y - 60); w.sound('friend'); w.confetti(); w.say(w.L(GOLD_EGG), false);
+        } else { s.got++; w.give(1, x, CATCH_Y - 60); w.sound('coin'); w.burst(x, CATCH_Y - 20, 8, 150, 1); }
+      }
+      if (s.t >= VTIME && !s.things.length) {
+        s.done = true;
+        var more = after(w, w.save.volcanos++);
+        w.give(6, 640, 300); w.point(); w.sound('yay'); w.confetti();
+        w.say(w.fill(VOLCANO_DONE, s.got) + more + ' ' + w.L(AGAIN));
+      }
+    },
+    draw: function (w) { drawVolcano(w); }
+  };
+  /** Where a thrown gem is, k from 0 (in the crater) to 1 (at the basket): a hop up, then down into its lane. */
+  function thrown(th) { var k = th.k; return [CRATER[0] + (laneX(th.lane) - CRATER[0]) * k, CRATER[1] - 300 * k + (CATCH_Y - CRATER[1] + 300) * k * k]; }
+  function basket(x, y) { var d = D(); d.poly([x - 60, y - 20, x + 60, y - 20, x + 44, y + 30, x - 44, y + 30], '#C98B4A'); d.line(x - 56, y - 6, x + 56, y - 6, 4, '#A06A34'); d.line(x - 50, y + 10, x + 50, y + 10, 4, '#A06A34'); d.box(x - 66, y - 28, 132, 12, 6, '#A06A34'); }
+  function drawVolcano(w) {
+    w0 = w;
+    var d = D(), s = w.s, t = w.clock, i, c = d.ctx();
+    d.sky('#FFB86B', '#FFE3B3');
+    d.poly([300, 680, 560, CRATER[1], 720, CRATER[1], 980, 680], '#8A6A52');
+    d.poly([560, CRATER[1], 720, CRATER[1], 690, CRATER[1] + 40, 590, CRATER[1] + 40], '#FF7A3C');
+    for (i = 0; i < 3; i++) d.line(600 + i * 40, CRATER[1] + 30, 560 + i * 60 + Math.sin(t + i) * 10, CRATER[1] + 160 + i * 30, 12, 'rgba(255,122,60,0.8)');
+    for (i = 0; i < 5; i++) { var ph = (t * 0.4 + i * 0.2) % 1; c.save(); c.globalAlpha = (1 - ph) * (0.6 + s.puff * 0.4); d.disc(CRATER[0] + Math.sin(i * 2) * 30, CRATER[1] - 20 - ph * 140, 24 + ph * 36, WHITE); c.restore(); }
+    d.box(0, 650, w.W, w.H - 650, 0, '#7CC96A');
+    // The five lanes, as soft rings on the ground: the bright one is where the basket is.
+    for (i = 0; i < LANES; i++) d.oval(laneX(i), CATCH_Y + 50, 70, 14, i === s.lane ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.4)');
+    for (i = 0; i < s.things.length; i++) {
+      var th = s.things[i], at = thrown(th);
+      if (th.gold) { d.disc(at[0], at[1], 34, 'rgba(255,220,90,0.5)'); egg(at[0], at[1], 24, GOLD, Math.sin(t * 8) * 0.1); }
+      else gem(at[0], at[1], 22, th.col);
+      // Where it will land, glowing, so it's easy to get under it.
+      if (th.k > 0.4) d.oval(laneX(th.lane), CATCH_Y + 50, 50 * th.k, 10 * th.k, th.gold ? 'rgba(255,201,60,0.95)' : 'rgba(255,240,90,0.9)');
+    }
+    dino('rex', s.bx, CATCH_Y + 50, 0.7, COLOURS.rex, t * 2, 1);
+    basket(s.bx, CATCH_Y - 40);
+    // How long is left, as a picture: the dino walks along the track to the flag.
+    var k = Math.min(1, s.t / VTIME), tx = 340, tw = 600;
+    d.box(tx, 118, tw, 16, 8, 'rgba(255,255,255,0.7)'); d.box(tx, 118, tw * k, 16, 8, '#FF7A3C');
+    d.line(tx + tw + 14, 92, tx + tw + 14, 136, 4, INK); d.poly([tx + tw + 16, 92, tx + tw + 50, 102, tx + tw + 16, 112], '#FF5A5A');
+    dino('rex', tx + tw * k, 130, 0.3, COLOURS.rex, t * 2, 1);
+    w.title(w.L(VOLCANO_NAME)); stars(s.lvl, 1050, 40, 11);
+    w.jar(1220, 78);
+    w.particles();
+    if (s.done) { w.card(w.fill(VOLCANO_DONE, s.got), w.L(CHEERS[0]), ''); w.keys([{k: 'ok', pic: function (x, y) { gem(x, y, 18, GEMS[0]); }}, {k: 'back'}]); }
+    else { w.banner(); w.keys([{k: 'lr', pic: function (x, y) { c.save(); c.translate(x, y + 6); c.scale(0.4, 0.4); basket(0, 0); c.restore(); }}, {k: 'back'}]); }
   }
 
   // MARK: - The world itself
@@ -555,19 +697,20 @@ var Dinos = (function () {
   PLACES[0].talk = talk(DIG_TALK); PLACES[1].talk = talk(DASH_TALK); PLACES[2].talk = talk(WEB_TALK); PLACES[3].talk = NEST_TALK;
   PLACES[0].open = DIG.open; PLACES[0].key = DIG.key; PLACES[0].step = DIG.step; PLACES[0].draw = DIG.draw;
   PLACES[1].open = DASH.open; PLACES[1].key = DASH.key; PLACES[1].step = DASH.step; PLACES[1].draw = DASH.draw;
-  PLACES[2].open = WEB.open; PLACES[2].key = WEB.key; PLACES[2].step = WEB.step; PLACES[2].draw = WEB.draw; PLACES[2].back = WEB.back;
+  PLACES[2].open = WEB.open; PLACES[2].key = WEB.key; PLACES[2].step = WEB.step; PLACES[2].draw = WEB.draw;
   PLACES[3].open = NEST.open; PLACES[3].key = NEST.key; PLACES[3].step = NEST.step; PLACES[3].draw = NEST.draw;
+  PLACES[4].talk = talk(VOLCANO_TALK); PLACES[4].open = VOLCANO.open; PLACES[4].key = VOLCANO.key; PLACES[4].step = VOLCANO.step; PLACES[4].draw = VOLCANO.draw;
 
   var world = WorldKit.make({
     id: 'dinos', cls: 'bt-dinos', title: TITLE, coin: COIN, pitch: 0.95, young: true,
     colours: {ink: INK, accent: '#3FA34D', soft: AMBER},
     burst: GEMS.concat([GOLD, BONE]),
-    places: PLACES, visitAt: [620, 470], gateAt: [900, 360],
+    places: PLACES, visitAt: [380, 450], gateAt: [900, 360],
     friends: FRIENDS, friendSpots: [[1180, 600], [100, 650], [340, 520], [560, 690], [900, 690], [1230, 470], [740, 500], [60, 520]],
     drawFriend: friend, drawMap: drawMap, drawPlace: drawPlace, drawPlayer: player,
     drawVisit: function (w, sv, name) { drawNest(w, sv, null, name); },
     notes: NOTES, stickers: STICKERS, drawSticker: sticker, hello: HELLO, cheers: CHEERS,
-    fresh: function () { return {dinos: {}, babies: {}, eggs: [], digs: 0, dashes: 0, webs: 0, hatched: 0}; },
+    fresh: function () { return {dinos: {}, babies: {}, eggs: [], digs: 0, dashes: 0, webs: 0, hatched: 0, volcanos: 0, volcanoSeen: false}; },
     tidy: function (out, s) {
       var i, k;
       for (k = 0; k < 2; k++) {
@@ -582,10 +725,10 @@ var Dinos = (function () {
   });
 
   var rules = world.rules;
-  rules.KINDS = KINDS; rules.BONES = BONES; rules.WEBS = WEBS; rules.DOTS = DOTS; rules.FRIENDS = FRIENDS; rules.NOTES = NOTES; rules.warmUp = warmUp;
+  rules.KINDS = KINDS; rules.BONES = BONES; rules.WEBS = WEBS; rules.DOTS = DOTS; rules.FRIENDS = FRIENDS; rules.NOTES = NOTES; rules.warmUp = warmUp; rules.level = level; rules.volcanoAwake = volcanoAwake;
   rules.words = function () {
     var out = [TITLE, COIN, FOUND_BONE, FOUND_GEM, BONES_LEFT, WOKE, TO_NEST, OOPS, DASH_DONE,
-      WEB_DONE, WIGGLE, HATCHED, NEST_OF, DIG_TALK, DASH_TALK, WEB_TALK, NEST_TALK, LOOK_HERE, AGAIN].concat(HELLO, CHEERS, NOTES);
+      WEB_DONE, WIGGLE, HATCHED, NEST_OF, DIG_TALK, DASH_TALK, WEB_TALK, NEST_TALK, LOOK_HERE, AGAIN, VOLCANO_NAME, VOLCANO_ABOUT, VOLCANO_LOCKED, VOLCANO_OPEN, VOLCANO_TALK, VOLCANO_DONE, GOLD_EGG, LEVEL_UP].concat(HELLO, CHEERS, NOTES);
     for (var i = 0; i < KINDS.length; i++) out.push(DINO_NAMES[KINDS[i]]);
     for (i = 0; i < FRIENDS.length; i++) out.push(FRIENDS[i].kind);
     return out;

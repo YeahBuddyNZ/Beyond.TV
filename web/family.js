@@ -1036,7 +1036,7 @@ var Family = (function () {
   return {
     request: request,
     tidyInvite: tidyInvite,
-    // Any call as this TV, for link.js (notes and games between the house's TVs, ADR 0117): talk(method, path, body, done).
+    // Any call as this TV, for link.js (notes and games between the house's TVs, ADR 0118): talk(method, path, body, done).
     talk: call,
     linked: linked,
     listening: listening,

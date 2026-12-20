@@ -174,7 +174,7 @@ Moved to `docs/history/sections.md` (section "Adapting it to another TV"). Read 
   `FamilyPhotos`, `PhotosActivity`, ADR 0061) are Android only; the TV listens only while that screen is open.
 - What's new (`docs/whats-new.json` on GitHub Pages, `web/whatsnew.js`, `WhatsNew.java`, ADR 0076): every feature people
   can see adds a line there (newest first, all five languages) in the same PR; `tests/whatsnew.test.js` checks it.
-- Between TVs (ADR 0117): kids' world notes, save copies and two-TV games (Four in a row, `web/fourrow.js`) go through Beyond Family only via `web/link.js` (`/tv/worlds`, `/tv/play`); on Google TV `TableActivity.family` passes on just those paths. Unlinked, everything stays on the TV.
+- Between TVs (ADR 0118): kids' world notes, save copies and two-TV games (Four in a row, `web/fourrow.js`) go through Beyond Family only via `web/link.js` (`/tv/worlds`, `/tv/play`); on Google TV `TableActivity.family` passes on just those paths. Unlinked, everything stays on the TV.
 - Te reo word of the day: `web/kupu.js` and `Kupu.java` hold the same list and pick by the same local day, so every
   TV in a house shows the same kupu. Change one, change both. On Android it leads the quotes row (`HomeView.kupuFor`,
   measured once a day, never in the frame loop); *Te reo word of the day* in Home Settings turns it off.
