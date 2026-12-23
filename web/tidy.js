@@ -5,9 +5,11 @@
  * than one face, Who's tidying?: everyone ticked, OK takes someone out, then Go.
  *
  * At the time and on the days a grown-up set in Beyond Family (TV > Tidy-up alarm), never while they're away, if
- * Beyond TV is open then; or straight away from the remote in Beyond Family. Opened by the alarm, if nobody presses a
- * button within 5 minutes the TV turns itself off (Sleep.now: LG turns off, Samsung goes dark), ADR 0064. On LG and Samsung the app can't switch the TV on by itself, so it starts only
- * when the TV is on (Google TV turns itself on: Tidy.java). Same as TidyActivity.java.
+ * Beyond TV is open then; or straight away from the remote in Beyond Family. On LG and Samsung the app can't switch
+ * the TV on by itself, so it starts only when the TV is already on (Google TV turns itself on: Tidy.java). Only a TV
+ * the alarm turned on turns itself back off when nobody comes (ADR 0119, replacing that part of ADR 0064), so here the
+ * TV always stays on: somebody had it on. start(minutes, true) is the turn-off, kept for a TV that can wake itself.
+ * Same as TidyActivity.java.
  * Plain ES5, like the rest of web/.
  */
 var Tidy = (function () {
@@ -15,7 +17,7 @@ var Tidy = (function () {
 
   var open = null, setting = null, lastDay = '';
   var LONGEST = 60 * 60000;   // left open an hour, the race was forgotten
-  var OFF_AFTER = 5 * 60000;   // opened by the alarm and nobody pressed a button: the TV turns off
+  var OFF_AFTER = 5 * 60000;   // the alarm turned the TV on and nobody pressed a button: the TV turns off
 
   /** 2026-11-23 for a Date's own day. */
   function dayOf(d) {
@@ -194,7 +196,7 @@ var Tidy = (function () {
     lastDay = day;
     if (!goesOff(setting, d)) return;
     if (window.Bedtime && Bedtime.on()) return;
-    start(setting.minutes, true);
+    start(setting.minutes, false);   // the TV was already on: never turn it off (ADR 0119)
   }, 20000);
 
   return {start: start, set: set, on: function () { return !!open; }, rules: {goesOff: goesOff, day: dayOf, OFF_AFTER: OFF_AFTER}};

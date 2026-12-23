@@ -95,8 +95,9 @@ public class HomeActivity extends Activity implements Family.Screen {
             // Who's watching? When there's more than one person: whenever the TV comes on, and after a long break.
             boolean on = justOn;
             justOn = false;
-            if (Tidy.takeDue(this)) {
-                TidyActivity.open(this, Tidy.minutes(this), true);   // the tidy-up alarm woke the TV, or sent it home
+            int due = Tidy.takeDue(this);
+            if (due != Tidy.NOT_DUE) {
+                Tidy.openDue(this, due);   // the tidy-up alarm woke the TV, or sent it home
                 return;
             }
             pressedAt = android.os.SystemClock.elapsedRealtime();
@@ -142,7 +143,8 @@ public class HomeActivity extends Activity implements Family.Screen {
         super.onNewIntent(intent);
         if (home != null) home.reset(true);
         // Home pressed by the tidy-up alarm while the home screen was already up.
-        if (home != null && Tidy.takeDue(this)) TidyActivity.open(this, Tidy.minutes(this), true);
+        int due = home == null ? Tidy.NOT_DUE : Tidy.takeDue(this);
+        if (due != Tidy.NOT_DUE) Tidy.openDue(this, due);
     }
 
     private final BroadcastReceiver woke = new BroadcastReceiver() {

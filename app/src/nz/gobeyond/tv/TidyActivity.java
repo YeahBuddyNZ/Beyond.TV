@@ -27,8 +27,8 @@ import java.util.List;
  * (29/10/2026): a count up, not a count down, so nobody runs out of time. Left open an hour, it closes. First, with
  * more than one face, Who's tidying?: everyone ticked, OK takes someone out, then Go. Same as web/tidy.js. Opened by
  * the nightly alarm (Tidy), a "tidy" command from Beyond Family, or the home screen when the alarm couldn't open it.
- * Opened by the alarm, it turns the TV back off if nobody presses a button within 5 minutes (ADR 0064), so a TV that
- * woke itself in an empty house doesn't stay on.
+ * When the alarm turned the TV on for it, it turns the TV back off if nobody presses a button within 5 minutes (ADR 0064,
+ * ADR 0119), so a TV that woke itself in an empty house doesn't stay on. A TV that was already on stays on.
  */
 public class TidyActivity extends Activity {
     private static final String MINUTES = "minutes", ALARM = "alarm";
@@ -40,7 +40,7 @@ public class TidyActivity extends Activity {
         open(c, minutes, false);
     }
 
-    /** alarm: opened by the tidy-up alarm, so nobody may be home (the 5 minute turn-off). */
+    /** alarm: the tidy-up alarm turned the TV on for this, so nobody may be home (the 5 minute turn-off, ADR 0119). */
     static void open(Context c, int minutes, boolean alarm) {
         c.startActivity(new Intent(c, TidyActivity.class).putExtra(MINUTES, minutes).putExtra(ALARM, alarm)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
@@ -157,7 +157,7 @@ public class TidyActivity extends Activity {
         bp.topMargin = Math.round(50 * k);
         column.addView(close, bp);
 
-        // Opened by the alarm: a quiet line, and the TV turns off if nobody comes.
+        // The alarm turned the TV on: a quiet line, and the TV turns off if nobody comes.
         nobody = FeedbackActivity.text(this, "", Ui.regular, 26 * k, 0x99FFFFFF);
         nobody.setGravity(Gravity.CENTER);
         nobody.setVisibility(View.GONE);
