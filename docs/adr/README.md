@@ -127,3 +127,4 @@ Each file is one decision: what we chose, why, and what it rules out. Short, pla
 | [0117](0117-volcano-levels-and-your-own-character.md) | The Dino World's volcano wakes once its four games are played, levels for every Dino World game, a mailbox that stands out, and your own character in another world |
 | [0118](0118-notes-and-games-between-tvs.md) | Kind notes and save copies reach the house's other TVs through Beyond™ Family; Four in a row plays between two TVs |
 | [0119](0119-tidy-off-only-when-the-alarm-turned-it-on.md) | Tidy-up alarm: the TV turns back off only when the alarm turned it on (replaces that part of 0064) |
+| [0120](0120-christmas-crackers.md) | Christmas crackers on the Beyond™ Christmas screen: three tugs, a bang, a crown, a toy and a terrible joke read aloud where the TV can |

@@ -2,6 +2,15 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "christmas-crackers",
+      "date": "2026-12-23",
+      "en": ["Christmas crackers", "Pull one with OK on the Christmas screen for a crown, a toy and a truly terrible joke"],
+      "pt": ["Crackers de Natal", "Puxe um com OK na tela de Natal: coroa, brinquedo e uma piada terrível"],
+      "es": ["Petardos de Navidad", "Tira de uno con OK en la pantalla de Navidad: corona, juguete y un chiste malísimo"],
+      "de": ["Knallbonbons", "Zieh einen mit OK auf dem Weihnachtsbildschirm: Krone, Spielzeug und ein schlimmer Witz"],
+      "ru": ["Рождественские хлопушки", "Потяните хлопушку кнопкой OK: корона, игрушка и ужасная шутка"]
+    },
+    {
       "id": "dino-volcano",
       "date": "2026-12-21",
       "en": ["A volcano and levels in Dino World", "Wake the volcano, catch its gems, and keep your own look in every world"],

@@ -10,6 +10,7 @@
  *   midnight there, and the screen counts down to him reaching this house (midnight on the TV's own clock).
  * - The advent calendar: 24 doors, one more each day of December, each with a surprise: a Kiwi Christmas fact, a
  *   riddle, something to do together or something kind (a few for Mum, the queen of the house).
+ * - Christmas crackers (web/cracker.js, ADR 0120): three tugs with OK, a bang, a paper crown, a toy and a terrible joke.
  *
  * Nothing is sent anywhere. Kept on the TV: the scene picked and which doors are open. Same file on Google TV
  * (TableActivity, start "xmas"), LG and Samsung. Words in all five languages. Plain ES5.
@@ -359,6 +360,8 @@ var Xmas = (function () {
           {e: '🎁', title: L(ADVENT_T), sub: door ? fill(ADVENT_TODAY, door) : new Date(t).getMonth() === 11 ? L(ADVENT_DONE) : L(ADVENT_SOON),
             run: function () { advent(); }, glow: !!door}
         ];
+        // Christmas crackers (cracker.js, ADR 0120)
+        if (window.Cracker) cards.push({e: '🎉', title: L(Cracker.words.title), sub: L(Cracker.words.sub), run: function () { Cracker.open(); }});
         for (var i = 0; i < cards.length; i++) {
           var c = cards[i], card = el('div', 'xm-card' + (c.glow ? ' xm-glow' : ''), row);
           var art = el('div', 'xm-art', card);
@@ -710,7 +713,7 @@ var Xmas = (function () {
   }
 
   /** The page is going away (Google TV paused the screen, or the tab was hidden): stop drawing. */
-  function away() { stopAnim(); }
+  function away() { stopAnim(); if (window.Cracker) Cracker.quiet(); }
   if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', function () { if (document.hidden) away(); });
 
   return {open: open, scenes: scenes, watch: watch, advent: advent, away: away,
