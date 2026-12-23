@@ -17,8 +17,8 @@ import java.util.Calendar;
 /**
  * The tidy-up alarm, at the time and on the days a grown-up set in Beyond Family (TV > Tidy-up alarm), never while
  * they're away (ADR 0064, TidyDays). At that time the TV turns itself on if it was asleep (when they said so), and the
- * race starts (TidyActivity). If nobody presses a button within 5 minutes the TV turns itself back off, unless they
- * switched that off. Same as web/tidy.js.
+ * race starts (TidyActivity). If the alarm turned the TV on and nobody presses a button within 5 minutes, the TV turns
+ * itself back off, unless they switched that off; a TV that was already on stays on (ADR 0119). Same as web/tidy.js.
  *
  * The time comes from Beyond Family and is kept in a file here, so the alarm still goes off with the internet down and
  * after a restart. Turning on uses the TV's own ADB with the key it already allowed (never asking from here), as the
@@ -94,14 +94,23 @@ final class Tidy {
         return Math.max(5, Math.min(20, m));
     }
 
-    /** True once, within a few minutes of the alarm: the home screen opens the race. */
-    static boolean takeDue(Context c) {
+    /** takeDue: no race due, a race due, or a race due on a TV the alarm itself turned on (ADR 0119). */
+    static final int NOT_DUE = 0, DUE = 1, DUE_WOKE = 2;
+
+    /** Once, within a few minutes of the alarm: the home screen opens the race. */
+    static int takeDue(Context c) {
         File f = file(c, "tidy-due");
-        if (!f.exists()) return false;
+        if (!f.exists()) return NOT_DUE;
         boolean fresh = System.currentTimeMillis() - f.lastModified() < DUE_FOR;
+        boolean woke = read(f).endsWith(" woke");
         //noinspection ResultOfMethodCallIgnored
         f.delete();
-        return fresh;
+        return !fresh ? NOT_DUE : woke ? DUE_WOKE : DUE;
+    }
+
+    /** The race the home screen found due: the 5 minute turn-off only when the alarm turned the TV on. */
+    static void openDue(Context c, int due) {
+        TidyActivity.open(c, minutes(c), due == DUE_WOKE);
     }
 
     static void clearDue(Context c) {
@@ -121,6 +130,9 @@ final class Tidy {
             final PendingResult done = goAsync();
             final Context app = c.getApplicationContext();
             new Thread(() -> {
+                // Only a TV the alarm turned on may turn itself back off: a TV that was already on has somebody
+                // watching it (ADR 0119, after it switched off Kyle's TV mid-show on 22 and 23/12/2026).
+                boolean woke = false;
                 try {
                     boolean wake = t.optBoolean("wake", true);
                     boolean old = Build.VERSION.SDK_INT < 29;
@@ -131,15 +143,17 @@ final class Tidy {
                                 Thread.sleep(2500);
                                 if (!Sleep.awake(adb)) adb.shell("input keyevent 26");   // TVs that only know power
                                 Thread.sleep(3000);
+                                woke = true;
+                                write(file(app, "tidy-due"), System.currentTimeMillis() + " woke");
                             }
                             if (!old && Sleep.awake(adb)) adb.shell("input keyevent 3");   // home: Beyond TV opens the race
                         }
                     }
-                    if (old) TidyActivity.open(app, minutes(app), true);
+                    if (old) TidyActivity.open(app, minutes(app), woke);
                 } catch (Throwable e) {
                     Checkin.error(app, "tidy", String.valueOf(e.getMessage()));
                     if (Build.VERSION.SDK_INT < 29) {
-                        try { TidyActivity.open(app, minutes(app), true); } catch (RuntimeException ignored) {}
+                        try { TidyActivity.open(app, minutes(app), woke); } catch (RuntimeException ignored) {}
                     }
                 } finally {
                     done.finish();
