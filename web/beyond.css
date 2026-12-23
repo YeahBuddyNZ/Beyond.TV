@@ -625,6 +625,13 @@
 .xm-glow .xm-art { box-shadow: inset 0 0 0 4px #E8A33D; }
 .xm-ctitle { margin: 34px 36px 0; font-family: 'Sora', 'Inter', Arial, sans-serif; font-size: 40px; font-weight: 700; }
 .xm-csub { margin: 12px 36px 0; font-size: 27px; line-height: 36px; color: rgba(247, 246, 242, 0.75); }
+/* Five cards once the dancing scenes and crackers join (ADR 0120). */
+.xm-many .xm-card { width: 304px; margin-right: 40px; }
+.xm-many .xm-card:last-child { margin-right: 0; }
+.xm-many .xm-art { height: 260px; }
+.xm-many .xm-emoji { top: 60px; font-size: 120px; line-height: 140px; }
+.xm-many .xm-ctitle { margin: 28px 26px 0; font-size: 32px; line-height: 40px; }
+.xm-many .xm-csub { margin: 10px 26px 0; font-size: 24px; line-height: 32px; }
 .bt-layer .xm-mum { position: absolute; left: 0; right: 0; bottom: 70px; text-align: center; font-size: 32px; font-weight: 600; color: #F2C35B; }
 
 .bt-layer .xm-fx { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }

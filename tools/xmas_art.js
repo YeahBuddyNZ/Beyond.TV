@@ -8,6 +8,11 @@
  * Everything here is drawn by us in code, so it is ours to share. The top right corner stays quiet: the screensaver's
  * clock card sits there. Four scenes: a Kiwi beach under a pōhutukawa, a cosy fireplace and tree, a snowy night and a
  * kiwi in a Santa hat in the bush.
+ *
+ * The Light show's Christmas scenes (ADR 0121) dance to the music, so the parts that move (flames, stockings, the cat,
+ * presents, gulls, the sleigh, the snowman, the kiwi) are marked with part(). Each scene is also drawn without them as
+ * docs/art/christmas/<scene>-stage.jpg, and each part on its own as <scene>-<part>.png, cut to its size; web/xmasscenes.js
+ * says where each one goes, where it swings from and how it moves.
  */
 const fs = require('fs');
 const path = require('path');
@@ -22,6 +27,15 @@ function rng(seed) {
   return function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 }
 const f1 = (n) => n.toFixed(1);
+
+/**
+ * A part of the picture that moves to the music (ADR 0121): drawn as usual in the full picture, left out of the stage,
+ * and cut out on its own. (px, py) is where it swings or bounces from; m is how it moves on the TV: sway, hop, breathe,
+ * flame, flap, fly, wash or tap (web/lights.js).
+ */
+function part(name, body, px, py, m) {
+  return `<!--P ${name} ${Math.round(px)} ${Math.round(py)} ${m}-->${body}<!--/P-->`;
+}
 
 function stars(seed, n, maxY, colour, minX) {
   const r = rng(seed);
@@ -105,11 +119,12 @@ function fir(lights, cx, base, h, seed, opts) {
   return s;
 }
 
-function present(x, y, w, h, c, ribbon) {
-  return `<g><ellipse cx="${x + w / 2}" cy="${y + h}" rx="${w * 0.6}" ry="10" fill="#000" opacity="0.25" filter="url(#blur6)"/>
+function present(x, y, w, h, c, ribbon, name) {
+  const g = `<g><ellipse cx="${x + w / 2}" cy="${y + h}" rx="${w * 0.6}" ry="10" fill="#000" opacity="0.25" filter="url(#blur6)"/>
     <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${c}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="url(#boxshade)"/>
     <rect x="${x + w / 2 - 7}" y="${y}" width="14" height="${h}" fill="${ribbon}"/><rect x="${x}" y="${y + h * 0.3}" width="${w}" height="12" fill="${ribbon}" opacity="0.9"/>
     <path d="M${x + w / 2} ${y}c-22-26-44-6-24 4zM${x + w / 2} ${y}c22-26 44-6 24 4z" fill="${ribbon}" stroke="#0002" stroke-width="1"/></g>`;
+  return name ? part(name, g, x + w / 2, y + h, 'hop') : g;
 }
 
 /** A pōhutukawa bloom: a pom-pom of crimson stamens with gold tips. */
@@ -134,8 +149,9 @@ function leafCluster(x, y, s, seed, dark) {
 }
 
 /** A seagull: a soft M. */
-function gull(x, y, s) {
-  return `<path transform="translate(${x} ${y}) scale(${s})" d="M-20 0q10-12 20 0q10-12 20 0" stroke="#3A3F4A" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+function gull(x, y, s, name) {
+  const g = `<path transform="translate(${x} ${y}) scale(${s})" d="M-20 0q10-12 20 0q10-12 20 0" stroke="#3A3F4A" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  return name ? part(name, g, x, y, 'flap') : g;
 }
 
 const DEFS = `
@@ -186,23 +202,23 @@ function beach() {
   }
   // Waves breaking on the shore, then wet and dry sand.
   s += `<path d="M0 830C300 800 600 860 960 836S1600 800 1920 830V1080H0z" fill="#CFE9DF"/>`;
-  s += `<path d="M0 846C320 818 640 872 980 850S1620 818 1920 846" stroke="#fff" stroke-width="7" fill="none" opacity="0.9"/>`;
+  s += part('foam', `<path d="M0 846C320 818 640 872 980 850S1620 818 1920 846" stroke="#fff" stroke-width="7" fill="none" opacity="0.9"/>`, 960, 846, 'wash');
   s += `<path d="M0 858C320 834 640 890 980 866S1620 832 1920 862V1080H0z" fill="#D8BE8E"/>`;
   s += `<path d="M0 880C360 860 700 910 1010 892S1640 860 1920 884V1080H0z" fill="url(#bsand)"/>`;
   for (let i = 0; i < 500; i++) s += `<circle cx="${f1(r() * W)}" cy="${f1(890 + r() * 190)}" r="${f1(0.8 + r() * 1.6)}" fill="${r() < 0.5 ? '#C9A46E' : '#FFF4DA'}" opacity="0.55"/>`;
   // Gulls.
-  s += gull(900, 300, 1.3) + gull(980, 260, 1) + gull(1530, 220, 0.9) + gull(1610, 250, 0.7);
+  s += gull(900, 300, 1.3, 'gull1') + gull(980, 260, 1, 'gull2') + gull(1530, 220, 0.9, 'gull3') + gull(1610, 250, 0.7, 'gull4');
   // On the sand: a towel, jandals, a chilly bin and a sandcastle in a Santa hat.
   s += `<g transform="translate(1180 950) rotate(-6)"><rect x="-150" y="-40" width="300" height="96" rx="8" fill="#378ADD"/><rect x="-150" y="-12" width="300" height="16" fill="#FFF6E0"/><rect x="-150" y="24" width="300" height="10" fill="#E8A33D"/></g>`;
-  s += `<g transform="translate(1440 990) rotate(14)"><ellipse rx="24" ry="52" fill="#D85A30"/><path d="M0 -26l-14 22M0 -26l14 22" stroke="#FFF6E0" stroke-width="5" stroke-linecap="round"/></g>`;
-  s += `<g transform="translate(1500 1000) rotate(24)"><ellipse rx="24" ry="52" fill="#D85A30"/><path d="M0 -26l-14 22M0 -26l14 22" stroke="#FFF6E0" stroke-width="5" stroke-linecap="round"/></g>`;
-  s += `<g><ellipse cx="1660" cy="1006" rx="110" ry="14" fill="#000" opacity="0.2" filter="url(#blur6)"/><rect x="1560" y="900" width="200" height="104" rx="14" fill="#2F7D6D"/><rect x="1550" y="884" width="220" height="34" rx="12" fill="#FFF6E0"/><rect x="1630" y="868" width="60" height="18" rx="9" fill="#FFF6E0"/><rect x="1560" y="900" width="200" height="104" rx="14" fill="url(#boxshade)"/></g>`;
+  s += part('jandal1', `<g transform="translate(1440 990) rotate(14)"><ellipse rx="24" ry="52" fill="#D85A30"/><path d="M0 -26l-14 22M0 -26l14 22" stroke="#FFF6E0" stroke-width="5" stroke-linecap="round"/></g>`, 1440, 1040, 'tap');
+  s += part('jandal2', `<g transform="translate(1500 1000) rotate(24)"><ellipse rx="24" ry="52" fill="#D85A30"/><path d="M0 -26l-14 22M0 -26l14 22" stroke="#FFF6E0" stroke-width="5" stroke-linecap="round"/></g>`, 1500, 1050, 'tap');
+  s += part('chillybin', `<g><ellipse cx="1660" cy="1006" rx="110" ry="14" fill="#000" opacity="0.2" filter="url(#blur6)"/><rect x="1560" y="900" width="200" height="104" rx="14" fill="#2F7D6D"/><rect x="1550" y="884" width="220" height="34" rx="12" fill="#FFF6E0"/><rect x="1630" y="868" width="60" height="18" rx="9" fill="#FFF6E0"/><rect x="1560" y="900" width="200" height="104" rx="14" fill="url(#boxshade)"/></g>`, 1660, 1004, 'hop');
   // Sandcastle.
-  s += `<g transform="translate(860 960)"><ellipse cy="40" rx="130" ry="16" fill="#000" opacity="0.18" filter="url(#blur6)"/>
+  s += part('castle', `<g transform="translate(860 960)"><ellipse cy="40" rx="130" ry="16" fill="#000" opacity="0.18" filter="url(#blur6)"/>
     <path d="M-110 40v-70h40v-20h20v20h20v-60h60v60h20v-20h20v20h40v70z" fill="#E6C48C"/>
     <path d="M-110 40v-70h40v-20h20v20h20v-60h60v60h20v-20h20v20h40v70z" fill="url(#boxshade)"/>
     <rect x="-12" y="-6" width="24" height="46" rx="12" fill="#B9935C"/>
-    <path d="M-34 -78q34-70 74-40q-26-6-30 30z" fill="#D8303A"/><rect x="-36" y="-84" width="74" height="14" rx="7" fill="#FFF8EE"/><circle cx="40" cy="-118" r="11" fill="#FFF8EE"/></g>`;
+    <path d="M-34 -78q34-70 74-40q-26-6-30 30z" fill="#D8303A"/><rect x="-36" y="-84" width="74" height="14" rx="7" fill="#FFF8EE"/><circle cx="40" cy="-118" r="11" fill="#FFF8EE"/></g>`, 860, 1000, 'breathe');
   // A little potted tree, lit, beside the towel.
   s += fir(lights, 1010, 930, 250, 31, { pot: '#E8A33D' });
   // The pōhutukawa: a great leaning trunk from the left with arms reaching over the sand.
@@ -266,9 +282,9 @@ function fireside() {
   s += `<path d="M${fx - 170} ${fy}V${fy - 220}Q${fx} ${fy - 330} ${fx + 170} ${fy - 220}V${fy}z" fill="#1A0E0A"/>`;
   s += `<ellipse cx="${fx}" cy="${fy - 60}" rx="150" ry="70" fill="#FF8A2E" opacity="0.4" filter="url(#blur20)"/>`;
   s += `<g><rect x="${fx - 120}" y="${fy - 46}" width="240" height="30" rx="15" fill="#5A3622" transform="rotate(-6 ${fx} ${fy - 30})"/><rect x="${fx - 110}" y="${fy - 40}" width="220" height="28" rx="14" fill="#4A2C1B" transform="rotate(8 ${fx} ${fy - 30})"/></g>`;
-  for (const [dx, h, wd] of [[-60, 150, 60], [0, 200, 80], [60, 140, 60], [-20, 110, 50], [30, 120, 50]]) {
-    s += `<path d="M${fx + dx - wd} ${fy - 30}C${fx + dx - wd} ${fy - 30 - h * 0.5} ${fx + dx - wd * 0.2} ${fy - 30 - h * 0.6} ${fx + dx} ${fy - 30 - h}C${fx + dx + wd * 0.3} ${fy - 30 - h * 0.6} ${fx + dx + wd} ${fy - 30 - h * 0.45} ${fx + dx + wd} ${fy - 30}z" fill="url(#flame)" opacity="0.9"/>`;
-  }
+  [[-60, 150, 60], [0, 200, 80], [60, 140, 60], [-20, 110, 50], [30, 120, 50]].forEach(([dx, h, wd], i) => {
+    s += part('flame' + (i + 1), `<path d="M${fx + dx - wd} ${fy - 30}C${fx + dx - wd} ${fy - 30 - h * 0.5} ${fx + dx - wd * 0.2} ${fy - 30 - h * 0.6} ${fx + dx} ${fy - 30 - h}C${fx + dx + wd * 0.3} ${fy - 30 - h * 0.6} ${fx + dx + wd} ${fy - 30 - h * 0.45} ${fx + dx + wd} ${fy - 30}z" fill="url(#flame)" opacity="0.9"/>`, fx + dx, fy - 30, 'flame');
+  });
   s += `<rect x="${fx - 190}" y="${fy}" width="380" height="24" fill="#3A2A22"/>`;
   // Garland along the mantel with lights, stockings in Beyond's four colours, two candles.
   const my = fy - 460;
@@ -280,17 +296,17 @@ function fireside() {
   }
   DOTS.forEach((c, i) => {
     const x = fx - 225 + i * 150, y = my + 40;
-    s += `<g transform="translate(${x} ${y}) scale(0.78)"><path d="M-26 0h52v110q0 30 30 34q34 6 30 30q-6 30-60 20q-52-10-52-74z" fill="${c}"/><path d="M-26 0h52v110q0 30 30 34q34 6 30 30q-6 30-60 20q-52-10-52-74z" fill="url(#boxshade)"/><rect x="-32" y="-8" width="64" height="30" rx="8" fill="#FFF8EE"/></g>`;
+    s += part('stocking' + (i + 1), `<g transform="translate(${x} ${y}) scale(0.78)"><path d="M-26 0h52v110q0 30 30 34q34 6 30 30q-6 30-60 20q-52-10-52-74z" fill="${c}"/><path d="M-26 0h52v110q0 30 30 34q34 6 30 30q-6 30-60 20q-52-10-52-74z" fill="url(#boxshade)"/><rect x="-32" y="-8" width="64" height="30" rx="8" fill="#FFF8EE"/></g>`, x, y - 6, 'sway');
   });
   for (const x of [fx - 300, fx + 290]) s += `<rect x="${x - 10}" y="${my - 90}" width="20" height="70" rx="4" fill="#FFF3DE"/><ellipse cx="${x}" cy="${my - 104}" rx="7" ry="14" fill="#FFD27A"/><circle cx="${x}" cy="${my - 104}" r="34" fill="#FFD27A" opacity="0.35" filter="url(#blur6)"/>`;
   lights.push([fx - 300, my - 104, '#FFD27A', 1], [fx + 290, my - 104, '#FFD27A', 1]);
   // A rug, an armchair with a blanket and a sleeping cat.
   s += `<ellipse cx="${fx}" cy="930" rx="460" ry="90" fill="#7E2F3A"/><ellipse cx="${fx}" cy="930" rx="420" ry="74" fill="none" stroke="#E8A33D" stroke-width="6" opacity="0.6"/>`;
-  s += `<g transform="translate(${fx - 30} 900)"><ellipse rx="70" ry="30" fill="#E3A15B"/><circle cx="58" cy="-12" r="26" fill="#E3A15B"/><path d="M44 -32l6 -20 10 16zM66 -34l8 -18 6 18z" fill="#E3A15B"/><path d="M-60 6q-40 10-30 30" stroke="#E3A15B" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M50 -12q6 4 12 0M64 -12q6 4 12 0" stroke="#5A3622" stroke-width="2.5" fill="none"/><path d="M-30 -20q20-10 40 0" stroke="#C9844A" stroke-width="5" fill="none"/></g>`;
+  s += part('cat', `<g transform="translate(${fx - 30} 900)"><ellipse rx="70" ry="30" fill="#E3A15B"/><circle cx="58" cy="-12" r="26" fill="#E3A15B"/><path d="M44 -32l6 -20 10 16zM66 -34l8 -18 6 18z" fill="#E3A15B"/><path d="M-60 6q-40 10-30 30" stroke="#E3A15B" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M50 -12q6 4 12 0M64 -12q6 4 12 0" stroke="#5A3622" stroke-width="2.5" fill="none"/><path d="M-30 -20q20-10 40 0" stroke="#C9844A" stroke-width="5" fill="none"/></g>`, fx - 30, 930, 'breathe');
   s += `<g transform="translate(250 760)"><rect x="-130" y="-40" width="260" height="200" rx="40" fill="#2F7D6D"/><rect x="-160" y="-150" width="80" height="250" rx="40" fill="#276A5C"/><rect x="80" y="-150" width="80" height="250" rx="40" fill="#276A5C"/><rect x="-110" y="-240" width="220" height="230" rx="50" fill="#2F7D6D"/><path d="M-100 -40h200l-20 170h-160z" fill="#E8A33D" opacity="0.9"/><path d="M-100 0h200M-96 40h192M-92 80h184" stroke="#FFF3DE" stroke-width="5" opacity="0.6"/></g>`;
   // The tree, big and bright, with presents underneath.
   s += fir(lights, 1460, 860, 640, 57);
-  s += present(1230, 790, 130, 90, '#D85A30', '#FFF3DE') + present(1350, 820, 100, 64, '#378ADD', '#F2C35B') + present(1560, 800, 120, 84, '#2F7D6D', '#F2C35B') + present(1670, 830, 90, 56, '#B9A0FF', '#FFF3DE') + present(1440, 838, 80, 50, '#E8A33D', '#D85A30');
+  s += present(1230, 790, 130, 90, '#D85A30', '#FFF3DE', 'present1') + present(1350, 820, 100, 64, '#378ADD', '#F2C35B', 'present2') + present(1560, 800, 120, 84, '#2F7D6D', '#F2C35B', 'present3') + present(1670, 830, 90, 56, '#B9A0FF', '#FFF3DE', 'present4') + present(1440, 838, 80, 50, '#E8A33D', '#D85A30', 'present5');
   s += `<rect width="${W}" height="${H}" fill="url(#vignette)"/>`;
   return { file: 'fireside', svg: svg(s, defs), lights, fx: { fire: [fx, fy - 30, 340, 220] } };
 }
@@ -313,10 +329,10 @@ function snow() {
   s += `<circle cx="520" cy="270" r="20" fill="#DCD2B0" opacity="0.5"/><circle cx="610" cy="340" r="28" fill="#DCD2B0" opacity="0.45"/><circle cx="590" cy="250" r="10" fill="#DCD2B0" opacity="0.5"/>`;
   // Santa's sleigh and reindeer crossing the moon.
   const deer = (x, y) => `<g transform="translate(${x} ${y})"><path d="M0 0q14-6 30 0l6 -10 4 4 -4 8q4 2 2 8l-6 2 4 14-4 0-4-12h-20l-4 12h-4l2-14q-10-4-6-12z" fill="#17142A"/><path d="M36 -10l-2 -8M36 -10l6 -6M38 -14l4 -2" stroke="#17142A" stroke-width="2"/></g>`;
-  s += `<g transform="translate(380 320) rotate(-8)">${deer(0, 0)}${deer(52, -6)}${deer(104, -12)}${deer(156, -18)}
+  s += part('sleigh', `<g transform="translate(380 320) rotate(-8)">${deer(0, 0)}${deer(52, -6)}${deer(104, -12)}${deer(156, -18)}
     <path d="M-12 6Q-40 10 -60 8" stroke="#17142A" stroke-width="2"/>
     <path d="M-150 -6h80q10 0 10 14v12h-76q-20 0-24-14z" fill="#17142A"/><path d="M-158 26h100q12 0 14 -8" stroke="#17142A" stroke-width="4" fill="none"/>
-    <circle cx="-110" cy="-16" r="12" fill="#17142A"/><path d="M-128 -14q16 -26 36 -6z" fill="#17142A"/><circle cx="-80" cy="-14" r="10" fill="#17142A"/></g>`;
+    <circle cx="-110" cy="-16" r="12" fill="#17142A"/><path d="M-128 -14q16 -26 36 -6z" fill="#17142A"/><circle cx="-80" cy="-14" r="10" fill="#17142A"/></g>`, 380, 320, 'fly');
   lights.push([548, 300, '#FF6B5A']);
   // Far hills, forest, near hills.
   s += `<path d="M0 640C260 590 520 620 760 600S1300 560 1920 610V1080H0z" fill="url(#snow1)" opacity="0.7"/>`;
@@ -358,7 +374,7 @@ function snow() {
   s += `<path d="M${cx - 40} ${cy + 10}C${cx - 60} 900 ${cx - 260} 980 ${cx - 420} 1080H${cx - 120}C${cx - 40} 980 ${cx + 20} 900 ${cx + 40} ${cy + 10}z" fill="#ABA4DD" opacity="0.6"/>`;
   for (let i = 0; i < 14; i++) s += pine(r() < 0.5 ? r() * 700 : 1700 + r() * 220, 900 + r() * 150, 200 + r() * 120, true, '#18203F');
   // A snowman.
-  s += `<g transform="translate(420 930)"><ellipse cy="70" rx="90" ry="14" fill="#8E88C8" opacity="0.6"/><circle cy="20" r="70" fill="#F7F6FF"/><circle cy="-80" r="50" fill="#F7F6FF"/><circle cy="-160" r="36" fill="#F7F6FF"/><path d="M-4 -160l40 6-40 6z" fill="#E8A33D"/><circle cx="-12" cy="-172" r="5" fill="#22221F"/><circle cx="12" cy="-172" r="5" fill="#22221F"/><path d="M-40 -126q40 20 80 0v20q-40 14-80 0z" fill="#D85A30"/><path d="M22 -112v50h20v-46z" fill="#D85A30"/><path d="M-30 -196h60l-6 -50h-48z" fill="#22221F"/><rect x="-44" y="-200" width="88" height="10" rx="4" fill="#22221F"/><path d="M50 -80l70 -40M-50 -80l-70 -30" stroke="#5A3A22" stroke-width="7" stroke-linecap="round"/><circle cy="-80" r="6" fill="#22221F"/><circle cy="-56" r="6" fill="#22221F"/></g>`;
+  s += part('snowman', `<g transform="translate(420 930)"><ellipse cy="70" rx="90" ry="14" fill="#8E88C8" opacity="0.6"/><circle cy="20" r="70" fill="#F7F6FF"/><circle cy="-80" r="50" fill="#F7F6FF"/><circle cy="-160" r="36" fill="#F7F6FF"/><path d="M-4 -160l40 6-40 6z" fill="#E8A33D"/><circle cx="-12" cy="-172" r="5" fill="#22221F"/><circle cx="12" cy="-172" r="5" fill="#22221F"/><path d="M-40 -126q40 20 80 0v20q-40 14-80 0z" fill="#D85A30"/><path d="M22 -112v50h20v-46z" fill="#D85A30"/><path d="M-30 -196h60l-6 -50h-48z" fill="#22221F"/><rect x="-44" y="-200" width="88" height="10" rx="4" fill="#22221F"/><path d="M50 -80l70 -40M-50 -80l-70 -30" stroke="#5A3A22" stroke-width="7" stroke-linecap="round"/><circle cy="-80" r="6" fill="#22221F"/><circle cy="-56" r="6" fill="#22221F"/></g>`, 420, 1000, 'sway');
   // Snowflakes resting in the air (the TV adds falling ones).
   for (let i = 0; i < 160; i++) s += `<circle cx="${f1(r() * W)}" cy="${f1(r() * H)}" r="${f1(1 + r() * 3)}" fill="#fff" opacity="${(0.3 + r() * 0.5).toFixed(2)}"/>`;
   return { file: 'snow', svg: svg(s, defs), lights, fx: { snow: 1 } };
@@ -425,7 +441,7 @@ function kiwi() {
   // The kiwi, in a Santa hat, beside a present, in a pool of warm light from the tree.
   const kx = 780, ky = 900;
   s += `<ellipse cx="${kx + 60}" cy="${ky + 40}" rx="300" ry="60" fill="url(#pool)"/>`;
-  s += `<g transform="translate(${kx} ${ky})">
+  s += part('kiwi', `<g transform="translate(${kx} ${ky})">
     <ellipse cy="108" rx="120" ry="16" fill="#000" opacity="0.35" filter="url(#blur6)"/>
     <path d="M-30 60l-8 44h-24M-38 104l-6 6M14 60l6 44h24M20 104l4 6" stroke="#C9A06A" stroke-width="8" stroke-linecap="round" fill="none"/>
     <ellipse rx="110" ry="80" fill="url(#kbody)"/>
@@ -435,8 +451,8 @@ function kiwi() {
     <circle cx="112" cy="-54" r="6" fill="#121212"/><circle cx="114" cy="-56" r="2" fill="#fff"/>
     <path d="M70 -76Q90 -150 170 -150Q130 -110 132 -80z" fill="#D8303A"/>
     <rect x="60" y="-88" width="84" height="20" rx="10" fill="#FFF8EE"/><circle cx="176" cy="-150" r="14" fill="#FFF8EE"/>
-  </g>`;
-  s += present(560, 930, 120, 84, '#D85A30', '#F2C35B') + present(1040, 950, 96, 66, '#378ADD', '#FFF3DE');
+  </g>`, kx, ky + 108, 'hop');
+  s += present(560, 930, 120, 84, '#D85A30', '#F2C35B', 'present1') + present(1040, 950, 96, 66, '#378ADD', '#FFF3DE', 'present2');
   return { file: 'kiwi', svg: svg(s, defs), lights, fx: { glow: 1 } };
 }
 
@@ -448,16 +464,33 @@ const SCENES = [beach, fireside, snow, kiwi];
   const dir = path.join(ROOT, 'docs/art/christmas');
   fs.mkdirSync(dir, { recursive: true });
   const meta = [];
+  // The stage and the parts are for the TV's own 1920 x 1080 canvas: drawn at that size, pixel for pixel.
+  const flat = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+  const PART = /<!--P (\S+) (-?\d+) (-?\d+) (\w+)-->([\s\S]*?)<!--\/P-->/g;
   for (const make of SCENES) {
     const sc = make();
     await page.setContent(`<html><body style="margin:0">${sc.svg}</body></html>`);
     await page.screenshot({ path: path.join(dir, sc.file + '.jpg'), type: 'jpeg', quality: 86 });
-    meta.push({ id: sc.file, lights: sc.lights, fx: sc.fx });
-    console.log('drew', sc.file, sc.lights.length, 'lights');
+    await flat.setContent(`<html><body style="margin:0">${sc.svg.replace(PART, '')}</body></html>`);
+    await flat.screenshot({ path: path.join(dir, sc.file + '-stage.jpg'), type: 'jpeg', quality: 82 });
+    const defs = sc.svg.match(/<defs>[\s\S]*?<\/defs>/)[0], parts = [];
+    for (const m of sc.svg.matchAll(PART)) {
+      const [, name, px, py, move, body] = m;
+      await flat.setContent(`<html><body style="margin:0;background:transparent"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${defs}<g id="p">${body}</g></svg></body></html>`);
+      // getBBox leaves out strokes and soft shadows, so a margin round it keeps them.
+      const b = await flat.evaluate(() => { const r = document.getElementById('p').getBBox(); return [r.x, r.y, r.width, r.height]; });
+      const x = Math.max(0, Math.floor(b[0] - 24)), y = Math.max(0, Math.floor(b[1] - 24));
+      const w = Math.min(W, Math.ceil(b[0] + b[2] + 24)) - x, h = Math.min(H, Math.ceil(b[1] + b[3] + 24)) - y;
+      await flat.screenshot({ path: path.join(dir, `${sc.file}-${name}.png`), clip: { x, y, width: w, height: h }, omitBackground: true });
+      parts.push([name, x, y, w, h, +px, +py, move]);
+    }
+    meta.push({ id: sc.file, lights: sc.lights, fx: sc.fx, parts });
+    console.log('drew', sc.file, sc.lights.length, 'lights', parts.length, 'parts');
   }
   await browser.close();
   const js = '/*\n * Made by tools/xmas_art.js (ADR 0089): never edit by hand, run the tool again. Where each Christmas scene\'s lights,\n' +
-    ' * fire, sea and glow-worms are, in 1920 x 1080, so web/xmas.js can bring the picture to life. Plain ES5.\n */\n' +
+    ' * fire, sea and glow-worms are, in 1920 x 1080, so web/xmas.js can bring the picture to life, and the parts the Light show\n' +
+    ' * moves to the music (ADR 0121): [name, x, y, width, height, swing x, swing y, how it moves]. Plain ES5.\n */\n' +
     'var XmasScenes = ' + JSON.stringify(meta) + ';\n';
   fs.writeFileSync(path.join(ROOT, 'web/xmasscenes.js'), js);
 })();

@@ -10,7 +10,11 @@ var vm = require('vm');
 var sandbox = {window: {}, navigator: {}, tr: function (pt, en) { return en; }, UI: {}, Math: Math, Date: Date, JSON: JSON,
   Uint8Array: Uint8Array, Float32Array: Float32Array, console: console};
 vm.createContext(sandbox);
-vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'web', 'lights.js'), 'utf8'), sandbox, {filename: 'lights.js'});
+['xmasscenes.js', 'lights.js'].forEach(function (f) {
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'web', f), 'utf8'), sandbox, {filename: f});
+});
+// The Christmas scenes' lights come from here, as on the TV.
+sandbox.window.XmasScenes = sandbox.XmasScenes;
 var L = sandbox.Lights.core;
 
 var failed = 0, passed = 0;
@@ -122,7 +126,7 @@ check('a few slow frames are not enough', !L.tooSlow(slow.slice(0, 10)));
 var calls = 0, trace = [];
 var ctx = {setTransform: function () {}};
 ['beginPath', 'closePath', 'fill', 'stroke'].forEach(function (m) { ctx[m] = function () { calls++; }; });
-['moveTo', 'lineTo', 'arc', 'ellipse', 'fillRect', 'fillText'].forEach(function (m) {
+['moveTo', 'lineTo', 'arc', 'ellipse', 'fillRect', 'fillText', 'drawImage'].forEach(function (m) {
   ctx[m] = function () { calls++; trace.push(m + Array.prototype.slice.call(arguments, 0, 4).map(function (v) { return Math.round(v); }).join(',')); };
 });
 
@@ -184,7 +188,7 @@ check('calm lights draw without throwing' + (calmThrew ? ': ' + calmThrew : ''),
 
 check('the looks drew something', calls > 1000);
 check('every look has a name', L.LOOKS.concat([L.CALM]).every(function (l) { return typeof l.name() === 'string' && l.name().length > 0; }));
-check('thirty-four looks', L.LOOKS.length === 34);
+check('thirty-eight looks', L.LOOKS.length === 38);
 
 // ADR 0071. Piano notes: a played note is named right, from the levels and the wave, and silence names nothing.
 function tone(hz) {
@@ -301,6 +305,39 @@ L.drawRipples(quietF, rq);
 check('ripples spread faster with music', rp[0].r > rq[0].r);
 for (i = 0; i < 100; i++) L.drawRipples(quietF, rq);
 check('and fade away', rq.length === 0);
+
+// The Christmas scenes (ADR 0121): four looks, each with its lights and moving parts, only in the season.
+var xl = L.LOOKS.filter(function (l) { return l.xmas; });
+check('four Christmas scene looks', xl.length === 4 && xl.map(function (l) { return l.id; }).join() === 'xfireside,xbeach,xsnow,xkiwi');
+check('every scene has moving parts', sandbox.XmasScenes.every(function (sc) { return sc.parts && sc.parts.length >= 2; }));
+check('every part says how it moves', sandbox.XmasScenes.every(function (sc) {
+  return sc.parts.every(function (q) { return ['sway', 'hop', 'breathe', 'flame', 'flap', 'fly', 'wash', 'tap'].indexOf(q[7]) >= 0 && q[3] > 0 && q[4] > 0; });
+}));
+check('the fireside has its fire, stockings, cat and presents', ['flame1', 'stocking1', 'stocking4', 'cat', 'present1'].every(function (n) {
+  return sandbox.XmasScenes[1].parts.some(function (q) { return q[0] === n; });
+}));
+check('every part has its picture', sandbox.XmasScenes.every(function (sc) {
+  return fs.existsSync(path.join(__dirname, '..', 'docs/art/christmas', sc.id + '-stage.jpg')) && sc.parts.every(function (q) {
+    return fs.existsSync(path.join(__dirname, '..', 'docs/art/christmas', sc.id + '-' + q[0] + '.png'));
+  });
+}));
+check('in the season the scenes are in the looks', L.order([]).length === 38);
+sandbox.window.Festive = {on: function () { return false; }};
+check('outside it they are not, even as favourites', L.order(['xfireside', 'bars']).length === 34 && L.order(['xfireside']).every(function (i) { return !L.LOOKS[i].xmas; }));
+delete sandbox.window.Festive;
+
+// Christmas carols on the piano: every tune parses, its bars match its chords, and no note is out of the piano's reach.
+vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'web', 'carols.js'), 'utf8'), sandbox, {filename: 'carols.js'});
+var C = sandbox.Carols;
+check('five carols', C.songs.length === 5);
+C.songs.forEach(function (song) {
+  var p = C.parse(song), bad = p.notes.filter(function (n) { return n.m !== -1 && (n.m < 48 || n.m > 84); });
+  check(song.id + ': no note it cannot play', bad.length === 0 && p.notes.every(function (n) { return n.len > 0; }));
+  check(song.id + ': a chord for every bar', (p.beats - (song.lead || 0)) / song.bar === song.chords.split(' ').length);
+  check(song.id + ': a name in five languages', song.name.length === 5 && song.name.every(function (n) { return n && n.indexOf('—') < 0; }));
+  check(song.id + ': the left hand stays low', C.left(song).every(function (n) { return n.m >= 28 && n.m < 64; }));
+});
+check('a note name is a MIDI number', C.midi('A4') === 69 && C.midi('C4') === 60 && C.midi('F#4') === 66 && C.midi('r') === -1);
 
 // Leaving the TV for Home or another app ends the show (TableActivity.onPause, a hidden page): nothing runs behind.
 check('away is there for the TV to call', typeof sandbox.Lights.away === 'function' && typeof sandbox.Lights.running === 'function');

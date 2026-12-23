@@ -7,12 +7,13 @@
  * The sound is only read as how loud each pitch is and the shape of the wave, frame by frame, on the TV: never
  * recorded, kept or sent.
  *
- * Thirty-four looks, changed with left and right: Bars, Sound wave, Ring of light, Shooting stars, and since ADR 0070
+ * Thirty-eight looks, changed with left and right: Bars, Sound wave, Ring of light, Shooting stars, and since ADR 0070
  * Fireworks, Dance floor, Tunnel, Kaleidoscope, Lava lamp and Galaxy, Piano notes (ADR 0071), gobeyond.nz's Beyond core,
  * Constellations and Circuit board with Southern lights, Warp speed, Hologram globe and Koru (ADR 0103), the wild
  * ones to shout and sing into, Dragon's breath, Volcano, T-rex stomp, Thunderstorm, Voice rocket, Talking robot and Deep sea
  * (ADR 0104), Kyle's own picks Wind turbines, Wall of fire (ADR 0107), Party people, Great white, Santa's sleigh, Snowflakes and
- * Present pop (ADR 0105), the Chicken jump game (ADR 0106), and Christmas tree (ADR 0083). Up hearts a look for whoever is watching (their
+ * Present pop (ADR 0105), the Chicken jump game (ADR 0106), Christmas tree (ADR 0083), and in December Beyond™ Christmas's
+ * four scenes dancing (ADR 0121), with Christmas carols on the piano (carols.js) as a sound of their own. Up hearts a look for whoever is watching (their
  * favourites come first), down shows every look in a row. OK skips to the next song, Back leaves. A TV that can't keep up drops to the light mode by itself (half the pixels, fewer bars, no glow);
  * Google TV says so up front on its older and 1 GB TVs.
  *
@@ -414,6 +415,25 @@ var Lights = (function () {
     play();
   }
 
+  /**
+   * Christmas carols on the piano (carols.js, ADR 0121): the TV plays them itself, through the analyser to the
+   * speakers, so the looks dance to them with no microphone.
+   */
+  function hasCarols() { return typeof window !== 'undefined' && !!window.Carols; }
+
+  function playCarols(done) {
+    var c = context();
+    if (!c || !hasCarols()) { done(false); return; }
+    var into = c.createGain();
+    if (!hook(into, true)) { done(false); return; }
+    source = 'carols';
+    var lang = window.I18N && I18N.lang;
+    Carols.start(c, into, function (song) {
+      if (onSong) onSong({title: '🎹  ' + Carols.name(song, lang), artist: say('Canções de Natal no piano', 'Christmas carols on the piano', 'Villancicos al piano')});
+    });
+    done(true);
+  }
+
   function getMic(ok, fail) {
     var md = navigator.mediaDevices;
     var want = {audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}, video: false};
@@ -504,6 +524,7 @@ var Lights = (function () {
   }
 
   function silence() {
+    if (source === 'carols' && hasCarols()) Carols.stop();
     if (audio) { try { audio.pause(); audio.removeAttribute('src'); audio.load(); } catch (e) {} }
     if (mic) stopStream(mic);
     if (analyser) { try { analyser.disconnect(); } catch (e) {} }
@@ -663,7 +684,7 @@ var Lights = (function () {
   // Piano notes: the note on show, one that may replace it, how long it has held, the fade, the last few, the names.
   var keyNow = null, keyNext = null, keyHeld = 0, keyFade = 0, keyTrail = [], keyNames = null;
   function resetLooks() { stars = []; rockets = []; rings = []; twist = 0; gap = 0; keyNow = null; keyNext = null; keyHeld = 0; keyFade = 0; keyTrail = []; keyNames = null;
-    coreSpin = 0; ringSpin = 0; blasts = []; floorZ = 0; auroraT = 0; globeSpin = 0; scanY = 0; koruSway = 0; layOut(); resetWild(); resetMore(); }
+    coreSpin = 0; ringSpin = 0; blasts = []; floorZ = 0; auroraT = 0; globeSpin = 0; scanY = 0; koruSway = 0; layOut(); resetWild(); resetMore(); resetXmas(); }
 
   // The lava lamp's blobs and the galaxy's stars, laid out once (a fixed seed, so every TV draws the same galaxy).
   var BLOBS = [], GALAXY = [];
@@ -1217,6 +1238,192 @@ var Lights = (function () {
       val = new Float32Array(count); peak = new Float32Array(count); target = new Float32Array(count);
     }
     follow(val, peak, barLevels(f.lv, ranges, target));
+  }
+
+  // MARK: - Christmas scenes that dance (ADR 0121)
+
+  // Beyond™ Christmas's four scenes (tools/xmas_art.js) as looks: the scene without its moving parts as a still stage,
+  // then each part drawn on its own, moved by its own pitch, and the fairy lights lit by pitch from the floor up. The
+  // pictures come from GitHub Pages, like the Christmas scenes screen; without them the lights still play on the
+  // scene's own sky colour. Shown 1 to 26 December only, unless Christmas touches are off (Festive.on).
+  var XART = (typeof window !== 'undefined' && window.XMAS_ART) || 'https://yeahbuddynz.github.io/Beyond.TV/art/christmas/';
+  var XSKY = {beach: '#5FB2EA', fireside: '#3A1F2A', snow: '#2C2458', kiwi: '#14343A'};
+  var xpics = {}, xglow = {}, xkick = [], xbeats = 0, xflakes = [], xembers = [], xlast = 0;
+
+  function resetXmas() {
+    xkick = []; xbeats = 0; xembers = []; xlast = 0;
+    xflakes = [];
+    var seed = 5;
+    for (var i = 0; i < 110; i++) {
+      seed = (seed * 16807) % 2147483647; var a = seed / 2147483647;
+      seed = (seed * 16807) % 2147483647; var b = seed / 2147483647;
+      xflakes.push({x: a * W, y: b * H, r: 1.5 + ((i * 7) % 10) / 3, w: i * 0.7});
+    }
+  }
+
+  function xmeta(id) {
+    var all = (typeof window !== 'undefined' && window.XmasScenes) || [];
+    for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+    return {lights: [], fx: {}, parts: []};
+  }
+
+  function xpic(url) {
+    if (typeof Image === 'undefined') return null;
+    var im = new Image();
+    im.onload = function () { im.ok = true; };
+    im.src = url;
+    return im;
+  }
+
+  /** A scene's pictures, asked for once, and each light's pitch: the lowest lights get the lowest notes. */
+  function xscene(id) {
+    if (xpics[id]) return xpics[id];
+    var m = xmeta(id), p = {stage: xpic(XART + id + '-stage.jpg'), parts: [], lights: m.lights, fx: m.fx || {}, band: []}, i, top = 1e9, low = -1e9;
+    for (i = 0; i < (m.parts || []).length; i++) {
+      var q = m.parts[i];
+      p.parts.push({img: xpic(XART + id + '-' + q[0] + '.png'), x: q[1], y: q[2], w: q[3], h: q[4], px: q[5], py: q[6], m: q[7]});
+    }
+    for (i = 0; i < m.lights.length; i++) { top = Math.min(top, m.lights[i][1]); low = Math.max(low, m.lights[i][1]); }
+    for (i = 0; i < m.lights.length; i++) p.band.push(Math.max(0, Math.min(11, Math.floor((low - m.lights[i][1]) / Math.max(1, low - top) * 11.99))));
+    return (xpics[id] = p);
+  }
+
+  /** A soft round glow in one colour, made once: far cheaper to draw than a gradient each frame. */
+  function glowOf(c) {
+    if (xglow[c] !== undefined) return xglow[c];
+    if (typeof document === 'undefined' || !document.createElement) return (xglow[c] = null);
+    var cv = document.createElement('canvas'), n = 64;
+    cv.width = cv.height = n;
+    var g = cv.getContext('2d'), grd = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
+    grd.addColorStop(0, '#FFFFFF');
+    grd.addColorStop(0.18, c);
+    grd.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = grd;
+    g.fillRect(0, 0, n, n);
+    return (xglow[c] = cv);
+  }
+
+  function glowAt(x, y, size, c) {
+    var g = glowOf(c);
+    if (g) c2.drawImage(g, x - size / 2, y - size / 2, size, size);
+    else disc(x, y, size / 5, c);
+  }
+
+  /** A part drawn turned by ang about its swing point, stretched by sx and sy from there, and moved by dx, dy. */
+  function placed(q, ang, sx, sy, dx, dy) {
+    var S = light ? 0.5 : 1, cs = Math.cos(ang), sn = Math.sin(ang);
+    var a = cs * sx, b = sn * sx, c = -sn * sy, d = cs * sy;
+    var e = q.px + dx - (a * q.px + c * q.py), f = q.py + dy - (b * q.px + d * q.py);
+    c2.setTransform(S * a, S * b, S * c, S * d, S * e, S * f);
+    c2.drawImage(q.img, q.x, q.y, q.w, q.h);
+  }
+
+  function xmasScene(f, id) {
+    var p = xscene(id), S = light ? 0.5 : 1, t = f.t, b = f.b, i, v, k, q;
+    var dt = xlast ? Math.min(0.1, (t - xlast) / 1000) : 0.033;
+    xlast = t;
+    bars(f, 12);
+    if (f.hit) xbeats++;
+    // Each part has its own pitch (spread over the twelve) and its own kick, which on a beat goes up to one and dies
+    // away; every other part kicks on every other beat, so they take turns.
+    for (i = 0; i < p.parts.length; i++) {
+      if (xkick[i] === undefined) xkick[i] = 0;
+      if (f.hit && (xbeats + i) % 2 === 0) xkick[i] = 1;
+      else xkick[i] *= 0.86;
+      if (xkick[i] < 0.01) xkick[i] = 0;
+    }
+    c2.globalCompositeOperation = 'source-over';
+    c2.globalAlpha = 1;
+    if (p.stage && p.stage.ok) c2.drawImage(p.stage, 0, 0, W, H);
+    else { c2.fillStyle = XSKY[id] || VOID; c2.fillRect(0, 0, W, H); }
+    var fx = p.fx;
+    if (fx.fire && !light) {
+      c2.globalCompositeOperation = 'lighter';
+      c2.globalAlpha = 0.2 + b.bass * 0.55;
+      glowAt(fx.fire[0], fx.fire[1] - 90, 620 + b.bass * 260, '#FF8A2E');
+      c2.globalCompositeOperation = 'source-over';
+      c2.globalAlpha = 1;
+    }
+    for (i = 0; i < p.parts.length; i++) {
+      q = p.parts[i];
+      if (!q.img || !q.img.ok) continue;
+      v = val[(i * 5) % 12]; k = xkick[i];
+      var up = k * (1 - k) * 4, side = i % 2 ? 1 : -1;
+      if (q.m === 'flame') {
+        var lick = Math.sin(t * 0.031 + i * 2.1) * 0.5 + Math.sin(t * 0.013 + i) * 0.5;
+        v = Math.max(v, b.bass);
+        placed(q, v * lick * 0.09, 0.92 + v * 0.14 + v * lick * 0.05, 0.62 + v * 0.7 + k * 0.25 + v * lick * 0.12, 0, 0);
+      } else if (q.m === 'sway') placed(q, Math.sin(t * 0.0026 + i * 1.3) * v * 0.3 + up * 0.14 * side, 1, 1 + v * 0.05, 0, 0);
+      else if (q.m === 'hop') placed(q, up * 0.05 * side, 1 + up * 0.03, 1 + v * 0.06 - up * 0.03, 0, -up * 46 - v * 6);
+      else if (q.m === 'breathe') placed(q, 0, 1 + v * 0.05 + up * 0.03, 1 + v * 0.1 + up * 0.1, 0, -up * 10);
+      else if (q.m === 'flap') placed(q, 0, 1, 1 - v * 0.6 * Math.abs(Math.sin(t * 0.012 + i)), v * 26 * Math.sin(t * 0.002 + i), -v * 30 - up * 24);
+      else if (q.m === 'fly') placed(q, v * 0.07 * Math.sin(t * 0.003), 1, 1, v * 90 * Math.sin(t * 0.0013), -v * 46 - up * 34 + v * 12 * Math.sin(t * 0.005));
+      else if (q.m === 'wash') placed(q, 0, 1, 1, v * 34 * Math.sin(t * 0.002), -v * 20 - up * 10);
+      else if (q.m === 'tap') placed(q, up * 0.3 * side + v * 0.1 * Math.sin(t * 0.006 + i), 1, 1, 0, -up * 8);
+      else placed(q, 0, 1, 1, 0, 0);
+    }
+    c2.setTransform(S, 0, 0, S, 0, 0);
+    // The lights, by pitch: the lowest on the tree with the lows, up to the star. Stars and candles glow with the
+    // whole sound and flare on the beat, lit windows with the level, glow-worms with the highs.
+    c2.globalCompositeOperation = 'lighter';
+    var flare = 0;
+    for (i = 0; i < xkick.length; i++) if (xkick[i] > flare) flare = xkick[i];
+    for (i = 0; i < p.lights.length; i++) {
+      var L1 = p.lights[i], kind = L1[3] || 0, size, a;
+      if (kind === 1) { a = 0.25 + b.level * 0.6 + flare * 0.3; size = 90 + b.level * 90 + flare * 50; }
+      else if (kind === 2) { a = 0.3 + b.level * 0.5; size = 150 + b.level * 60; }
+      else if (kind === 3) { a = 0.2 + b.high * (0.5 + 0.5 * Math.sin(i * 2.7)); size = 14 + b.high * 14; }
+      else {
+        v = val[p.band[i]];
+        a = 0.18 + v * 0.8;
+        size = 26 + v * 34;
+        // On a beat a quarter of the lights, taking turns, flash white.
+        if (flare > 0.5 && i % 4 === xbeats % 4) { a = 1; L1 = [L1[0], L1[1], '#FFFFFF']; }
+      }
+      if (light && kind !== 1) size *= 0.8;
+      c2.globalAlpha = Math.min(1, a);
+      glowAt(L1[0], L1[1], size, L1[2]);
+    }
+    if (fx.glitter) {
+      for (i = 0; i < 30; i++) {
+        var gy = fx.glitter[1] + 8 + ((i * 37) % 150) * ((i * 37) % 150) / 150, gx = fx.glitter[0] + Math.sin(i * 12.9898) * (40 + (gy - fx.glitter[1]) * 2.2);
+        c2.globalAlpha = Math.max(0, Math.sin(i * 1.3 + val[11 - (i % 6)] * 4)) * Math.min(1, b.high * 2);
+        if (c2.globalAlpha > 0.01) glowAt(gx, gy, 18 + b.high * 20, '#FFF8DC');
+      }
+    }
+    // Embers up the chimney on the beat; they rise and go out, so silence ends with none.
+    if (fx.fire) {
+      if (f.hit) for (i = 0; i < 6; i++) xembers.push({x: fx.fire[0] + (Math.sin(t + i * 7.1)) * fx.fire[2] * 0.25, y: fx.fire[1] - 120, v: 70 + i * 18, life: 1.2});
+      for (i = xembers.length - 1; i >= 0; i--) {
+        var em = xembers[i];
+        em.life -= dt; em.y -= em.v * dt; em.x += Math.sin(em.y * 0.05 + i) * 0.8;
+        if (em.life <= 0) { xembers.splice(i, 1); continue; }
+        c2.globalAlpha = Math.min(1, em.life);
+        glowAt(em.x, em.y, 12, '#FFB347');
+      }
+    }
+    c2.globalCompositeOperation = 'source-over';
+    // Snow falls with the music and blows sideways on the beat; with no sound it hangs in the air.
+    if (fx.snow) {
+      c2.fillStyle = PAPER;
+      var fall = b.level * 170, gust = flare * 60 * (xbeats % 2 ? 1 : -1);
+      for (i = 0; i < xflakes.length; i++) {
+        var fl = xflakes[i];
+        fl.y += (fall * (0.5 + fl.r / 6)) * dt;
+        fl.x += (Math.sin(t * 0.0008 + fl.w) * b.mid * 40 + gust) * dt;
+        if (fl.y > H + 10) fl.y = -10;
+        if (fl.x > W + 10) fl.x = -10; else if (fl.x < -10) fl.x = W + 10;
+        c2.globalAlpha = 0.55 + fl.r / 10;
+        disc(fl.x, fl.y, fl.r * (1 + flare * 0.4), PAPER);
+      }
+    }
+    c2.globalAlpha = 1;
+  }
+
+  /** Is Christmas on: 1 to 26 December, and nobody has turned Christmas touches off. With no festive.js, always. */
+  function festive() {
+    var F = typeof window !== 'undefined' && window.Festive;
+    return !F || !F.on || F.on(new Date());
   }
 
   var LOOKS = [
@@ -2365,6 +2572,11 @@ var Lights = (function () {
       c2.fillText(say('Recorde', 'Best', 'Récord') + ' ' + g.best, W - 80, 130);
       caption(say('Grite ou bata palmas para pular. Continue fazendo barulho para correr.', 'Shout or clap to jump. Keep making noise to run.', 'Grita o aplaude para saltar. Sigue haciendo ruido para correr.'));
     }},
+    // ADR 0121: Beyond™ Christmas's own scenes, dancing. Only in December (see festive()).
+    {id: 'xfireside', icon: '🧦', xmas: true, name: function () { return say('Natal junto à lareira', 'Christmas by the fire', 'Navidad junto a la chimenea'); }, draw: function (f) { xmasScene(f, 'fireside'); }},
+    {id: 'xbeach', icon: '🏖️', xmas: true, name: function () { return say('Natal na praia', 'Christmas at the beach', 'Navidad en la playa'); }, draw: function (f) { xmasScene(f, 'beach'); }},
+    {id: 'xsnow', icon: '⛄', xmas: true, name: function () { return say('Noite de Natal com neve', 'A snowy Christmas night', 'Noche navideña con nieve'); }, draw: function (f) { xmasScene(f, 'snow'); }},
+    {id: 'xkiwi', icon: '🥝', xmas: true, name: function () { return say('Natal do kiwi no mato', 'Kiwi Christmas in the bush', 'Navidad del kiwi en el bosque'); }, draw: function (f) { xmasScene(f, 'kiwi'); }},
     // ADR 0083: a Christmas tree of fairy lights. Each row of bulbs is a pitch (the lows at the bottom), so the tree
     // lights up from its roots to the star; the star glows with the beat. Dim and still in silence, like the others.
     {id: 'tree', icon: '🎄', name: function () { return say('Árvore de Natal', 'Christmas tree', 'Árbol de Navidad'); }, draw: function (f) {
@@ -2501,7 +2713,7 @@ var Lights = (function () {
   }
 
   function helpText() {
-    if (kind === 'music') return say('◀ ▶ outro visual  ·  ▲ ♥ favorito  ·  ▼ todos  ·  OK próxima música  ·  Voltar para sair', '◀ ▶ another look  ·  ▲ ♥ favourite  ·  ▼ all the looks  ·  OK next song  ·  Back to leave', '◀ ▶ otro efecto  ·  ▲ ♥ favorito  ·  ▼ todos  ·  OK siguiente canción  ·  Atrás para salir');
+    if (kind === 'music' || kind === 'carols') return say('◀ ▶ outro visual  ·  ▲ ♥ favorito  ·  ▼ todos  ·  OK próxima música  ·  Voltar para sair', '◀ ▶ another look  ·  ▲ ♥ favourite  ·  ▼ all the looks  ·  OK next song  ·  Back to leave', '◀ ▶ otro efecto  ·  ▲ ♥ favorito  ·  ▼ todos  ·  OK siguiente canción  ·  Atrás para salir');
     if (kind === 'lights') return say('Voltar para sair', 'Back to leave', 'Atrás para salir');
     if (kind === 'beat') return say('◀ ▶ outro visual  ·  ▲ ♥ favorito  ·  ▼ todos  ·  OK no ritmo  ·  Voltar para sair', '◀ ▶ another look  ·  ▲ ♥ favourite  ·  ▼ all the looks  ·  OK in time with the music  ·  Back to leave', '◀ ▶ otro efecto  ·  ▲ ♥ favorito  ·  ▼ todos  ·  OK al ritmo  ·  Atrás para salir');
     return say('◀ ▶ outro visual  ·  ▲ ♥ favorito  ·  ▼ todos  ·  Voltar para sair', '◀ ▶ another look  ·  ▲ ♥ favourite  ·  ▼ all the looks  ·  Back to leave', '◀ ▶ otro efecto  ·  ▲ ♥ favorito  ·  ▼ todos  ·  Atrás para salir');
@@ -2561,7 +2773,8 @@ var Lights = (function () {
   /** The looks in the order ◀ ▶ and the row go through: favourites first, each group in the usual order. */
   function order(favs) {
     var first = [], rest = [];
-    for (var i = 0; i < LOOKS.length; i++) (favs.indexOf(LOOKS[i].id) >= 0 ? first : rest).push(i);
+    var xmas = festive();
+    for (var i = 0; i < LOOKS.length; i++) if (xmas || !LOOKS[i].xmas) (favs.indexOf(LOOKS[i].id) >= 0 ? first : rest).push(i);
     return first.concat(rest);
   }
 
@@ -2684,6 +2897,7 @@ var Lights = (function () {
         }
         if (k === TV.keys.ok) {
           if (source === 'music') next();
+          else if (source === 'carols') Carols.next();
           else show(kind === 'lights' ? CALM.name() : lookName(look));
           UI.setClass(help, 'shown', true);
           hideAt = Date.now() + 5000;
@@ -2700,6 +2914,9 @@ var Lights = (function () {
     });
     faves = loadFaves(whoId());
     if (faves.length) look = order(faves)[0];
+    // Opened from a Christmas scene: start on that scene, wherever it is in the favourites.
+    for (var w = 0; startLook && w < LOOKS.length; w++) if (LOOKS[w].id === startLook) look = w;
+    startLook = '';
     var b = window.BeyondTable;
     setLight(!!(b && b.lowPower && b.lowPower()));
     beat = beats();
@@ -2711,7 +2928,7 @@ var Lights = (function () {
     prev = 0;
     hideAt = Date.now() + 6000;
     clear(1);
-    if (which === 'music') {
+    if (which === 'music' || which === 'carols') {
       onSong = function (s) { show((s.title || '') + (s.artist ? '  ·  ' + s.artist : '')); };
       if (songs.length) onSong(songs[at % songs.length]);
     } else if (which === 'beat') {
@@ -2753,7 +2970,7 @@ var Lights = (function () {
     if (which === 'lights') { pick.close(); run('lights'); return; }
     if (which === 'beat') { pick.close(); keepBeat(); run('beat'); return; }
     UI.toast(say('Um momento…', 'Just a moment…', 'Un momento…'));
-    (which === 'music' ? playMusic : which === 'tv' ? hearTv : listen)(function (ok) {
+    (which === 'music' ? playMusic : which === 'carols' ? playCarols : which === 'tv' ? hearTv : listen)(function (ok) {
       if (ok) { pick.close(); run(which); return; }
       silence();
       UI.toast(which === 'music'
@@ -2778,8 +2995,15 @@ var Lights = (function () {
     return canListen() ? 'usb' : '';
   }
 
-  /** The Light show button in Games: where the sound comes from. */
-  function open() {
+  var startLook = '';
+
+  /**
+   * The Light show button in Games: where the sound comes from. opts.look starts on that look (the Christmas scenes
+   * screen passes its scene, ADR 0121), and in December Christmas carols on the piano come first.
+   */
+  function open(opts) {
+    startLook = opts && opts.look || '';
+    var carols = hasCarols() && (festive() || !!startLook);
     UI.open({
       cls: 'bt-outside bt-party-pick bt-games bt-lights-pick',
       build: function (l, a) {
@@ -2791,6 +3015,7 @@ var Lights = (function () {
           a.add(UI.button(row, icon + '  ' + text, null, first ? 'primary' : ''), function () { start(which, a); }, {first: first});
           first = false;
         }
+        if (carols) add('🎹', say('Canções de Natal no piano', 'Christmas carols on the piano', 'Villancicos al piano'), 'carols');
         if (hasMusic()) add('🎵', say('A nossa música', 'Our music', 'Nuestra música'), 'music');
         if (canHearTv()) add('📺', say('O som da TV', "The TV's sound", 'El sonido de la tele'), 'tv');
         if (canListen()) add('🎙', say('Ouvir a sala', 'Listen to the room', 'Escuchar la sala'), 'room');
@@ -2819,7 +3044,7 @@ var Lights = (function () {
     });
   }
 
-  return {open: open, away: away, running: function () { return !!show$; }, answer: answer, cameraAnswer: cameraAnswer, core: {gate: gate, bands: bands, logBands: logBands, barLevels: barLevels, follow: follow,
+  return {open: open, away: away, festive: festive, running: function () { return !!show$; }, answer: answer, cameraAnswer: cameraAnswer, core: {gate: gate, bands: bands, logBands: logBands, barLevels: barLevels, follow: follow,
     beats: beats, quiet: quiet, shuffle: shuffle, tooSlow: tooSlow, unpack: unpack, LOOKS: LOOKS, CALM: CALM,
     sleepy: sleepy, tapper: tapper, order: order, toggled: toggled, pitch: pitch, noteOf: noteOf, loadFaves: loadFaves, saveFaves: saveFaves, beatFrame: beatFrame, motion: motion, drawRipples: function (f, list) { ripples = list; drawRipples(f); return ripples; },
     // For the tests: a stand-in canvas to draw on, and light mode without one.

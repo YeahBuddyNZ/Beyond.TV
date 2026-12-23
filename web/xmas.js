@@ -38,9 +38,13 @@ var Xmas = (function () {
   var ADVENT_SOON = ['As portas abrem em 1 de dezembro', 'The doors open on 1 December', 'Las puertas se abren el 1 de diciembre',
     'Die Türchen gehen am 1. Dezember auf', 'Дверцы откроются 1 декабря'];
   var CLOSE = ['Fechar', 'Close', 'Cerrar', 'Schließen', 'Закрыть'];
-  var BACK_HINT = ['◀ ▶ outra cena   ·   OK mostra o nome   ·   Voltar sai', '◀ ▶ another scene   ·   OK shows the name   ·   Back to leave',
-    '◀ ▶ otra escena   ·   OK muestra el nombre   ·   Atrás para salir', '◀ ▶ anderes Bild   ·   OK zeigt den Namen   ·   Zurück zum Verlassen',
-    '◀ ▶ другая картина   ·   OK название   ·   Назад выход'];
+  var BACK_HINT = ['◀ ▶ outra cena   ·   OK dança com a música   ·   Voltar sai', '◀ ▶ another scene   ·   OK to dance to the music   ·   Back to leave',
+    '◀ ▶ otra escena   ·   OK baila con la música   ·   Atrás para salir', '◀ ▶ anderes Bild   ·   OK tanzt zur Musik   ·   Zurück zum Verlassen',
+    '◀ ▶ другая картина   ·   OK танцует под музыку   ·   Назад выход'];
+  // ADR 0121: the scenes dance in the Light show.
+  var DANCE_T = ['Cenas que dançam', 'Dancing scenes', 'Escenas que bailan', 'Tanzende Bilder', 'Танцующие картины'];
+  var DANCE_S = ['Com o microfone ou canções de Natal no piano', 'To the room, or Christmas carols on the piano', 'Con la sala o villancicos al piano',
+    'Zum Raum oder zu Weihnachtsliedern am Klavier', 'Под звуки комнаты или рождественские песни на пианино'];
   var OFFLINE = ['A imagem precisa de internet. As luzes continuam.', 'The picture needs the internet. The lights carry on.',
     'La imagen necesita internet. Las luces siguen.', 'Das Bild braucht Internet. Die Lichter leuchten weiter.', 'Для картинки нужен интернет. Огоньки горят дальше.'];
 
@@ -359,6 +363,8 @@ var Xmas = (function () {
           {e: '🎁', title: L(ADVENT_T), sub: door ? fill(ADVENT_TODAY, door) : new Date(t).getMonth() === 11 ? L(ADVENT_DONE) : L(ADVENT_SOON),
             run: function () { advent(); }, glow: !!door}
         ];
+        if (window.Lights && Lights.open) cards.splice(1, 0, {e: '🎶', title: L(DANCE_T), sub: L(DANCE_S), run: function () { dance(SCENES[load().scene % SCENES.length].id); }});
+        if (cards.length > 3) row.className += ' xm-many';
         for (var i = 0; i < cards.length; i++) {
           var c = cards[i], card = el('div', 'xm-card' + (c.glow ? ' xm-glow' : ''), row);
           var art = el('div', 'xm-art', card);
@@ -402,6 +408,9 @@ var Xmas = (function () {
     return (sprites[c] = cv);
   }
 
+  /** ADR 0121: this scene in the Light show, dancing to the room or to Christmas carols on the piano. */
+  function dance(id) { Lights.open({look: 'x' + id}); }
+
   function sceneMeta(id) {
     var all = window.XmasScenes || [];
     for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
@@ -426,7 +435,7 @@ var Xmas = (function () {
         label = el('div', 'xm-label', layer);
         hint = el('div', 'xm-hint', layer, L(BACK_HINT));
         off = el('div', 'xm-off', layer, L(OFFLINE));
-        api.add(img, function () { show(); }, {first: true,
+        api.add(img, function () { if (window.Lights && Lights.open) dance(SCENES[at].id); else show(); }, {first: true,
           left: function () { go(-1); }, right: function () { go(1); }});
         put();
         run(cv);
@@ -719,7 +728,7 @@ var Xmas = (function () {
       all: function () {
         var out = [TITLE, SCENES_T, SCENES_S, SANTA_T, ADVENT_T, ADVENT_TODAY, ADVENT_DONE, ADVENT_SOON, CLOSE, BACK_HINT, OFFLINE, GROWN_UPS,
           S_READY, S_LIVE, S_TAKEOFF, S_FLYING, S_AT, S_HOME, S_NOW, S_PRESENTS, S_HOUSE, S_IN, S_NEAR, S_BEEN, S_ASLEEP, S_NEXT, S_POLE, S_YOU, S_FIRST,
-          DOOR, ANSWER, LOCKED, SLEEPS];
+          DOOR, ANSWER, LOCKED, SLEEPS, DANCE_T, DANCE_S];
         var k;
         for (k in KINDS) out.push(KINDS[k]);
         for (k in GO) out.push(GO[k]);
