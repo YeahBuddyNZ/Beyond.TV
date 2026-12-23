@@ -3015,7 +3015,7 @@ var Lights = (function () {
           a.add(UI.button(row, icon + '  ' + text, null, first ? 'primary' : ''), function () { start(which, a); }, {first: first});
           first = false;
         }
-        if (carols) add('🎹', say('Canções de Natal no piano', 'Christmas carols on the piano', 'Villancicos al piano'), 'carols');
+        if (carols) add('🎹', say('Canções de Natal', 'Piano carols', 'Villancicos'), 'carols');
         if (hasMusic()) add('🎵', say('A nossa música', 'Our music', 'Nuestra música'), 'music');
         if (canHearTv()) add('📺', say('O som da TV', "The TV's sound", 'El sonido de la tele'), 'tv');
         if (canListen()) add('🎙', say('Ouvir a sala', 'Listen to the room', 'Escuchar la sala'), 'room');

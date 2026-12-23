@@ -2,6 +2,15 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "christmas-dance",
+      "date": "2026-12-23",
+      "en": ["Christmas scenes that dance", "The fire, the beach, the snow and the kiwi move to the room or to piano carols"],
+      "pt": ["Cenas de Natal que dançam", "A lareira, a praia, a neve e o kiwi dançam com a sala ou com canções no piano"],
+      "es": ["Escenas de Navidad que bailan", "La chimenea, la playa, la nieve y el kiwi bailan con la sala o con villancicos al piano"],
+      "de": ["Weihnachtsbilder, die tanzen", "Kamin, Strand, Schnee und Kiwi tanzen zum Raum oder zu Weihnachtsliedern am Klavier"],
+      "ru": ["Танцующие рождественские сцены", "Камин, пляж, снег и киви танцуют под звуки комнаты или песни на пианино"]
+    },
+    {
       "id": "christmas-crackers",
       "date": "2026-12-23",
       "en": ["Christmas crackers", "Pull one with OK on the Christmas screen for a crown, a toy and a truly terrible joke"],

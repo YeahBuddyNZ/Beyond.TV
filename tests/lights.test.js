@@ -334,7 +334,7 @@ C.songs.forEach(function (song) {
   var p = C.parse(song), bad = p.notes.filter(function (n) { return n.m !== -1 && (n.m < 48 || n.m > 84); });
   check(song.id + ': no note it cannot play', bad.length === 0 && p.notes.every(function (n) { return n.len > 0; }));
   check(song.id + ': a chord for every bar', (p.beats - (song.lead || 0)) / song.bar === song.chords.split(' ').length);
-  check(song.id + ': a name in five languages', song.name.length === 5 && song.name.every(function (n) { return n && n.indexOf('—') < 0; }));
+  check(song.id + ': a name in five languages', song.name.length === 5 && song.name.every(function (n) { return n && n.indexOf('\u2014') < 0; }));
   check(song.id + ': the left hand stays low', C.left(song).every(function (n) { return n.m >= 28 && n.m < 64; }));
 });
 check('a note name is a MIDI number', C.midi('A4') === 69 && C.midi('C4') === 60 && C.midi('F#4') === 66 && C.midi('r') === -1);
