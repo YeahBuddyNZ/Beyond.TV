@@ -129,3 +129,4 @@ Each file is one decision: what we chose, why, and what it rules out. Short, pla
 | [0119](0119-tidy-off-only-when-the-alarm-turned-it-on.md) | Tidy-up alarm: the TV turns back off only when the alarm turned it on (replaces that part of 0064) |
 | [0120](0120-christmas-crackers.md) | Christmas crackers on the Beyond™ Christmas screen: three tugs, a bang, a crown, a toy and a terrible joke read aloud where the TV can |
 | [0121](0121-christmas-scenes-that-dance.md) | The four Christmas scenes dance in the Light show to the room or to piano carols played on the TV, from 1 to 26 December |
+| [0122](0122-a-truer-piano-and-more-carols.md) | The carols piano is worked out like a real one (strings, overtones, hammer, room) and there are twelve carols, with OK for the next |

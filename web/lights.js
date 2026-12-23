@@ -428,8 +428,9 @@ var Lights = (function () {
     if (!hook(into, true)) { done(false); return; }
     source = 'carols';
     var lang = window.I18N && I18N.lang;
-    Carols.start(c, into, function (song) {
-      if (onSong) onSong({title: '🎹  ' + Carols.name(song, lang), artist: say('Canções de Natal no piano', 'Christmas carols on the piano', 'Villancicos al piano')});
+    Carols.start(c, into, function (song, n, of) {
+      // Which of how many, so it is plain there are more to come with OK.
+      if (onSong) onSong({title: '🎹  ' + Carols.name(song, lang) + (of ? '   ' + n + ' / ' + of : ''), artist: say('OK para a próxima', 'OK for the next one', 'OK para la siguiente')});
     });
     done(true);
   }
@@ -2713,6 +2714,7 @@ var Lights = (function () {
   }
 
   function helpText() {
+    if (source === 'carols') return say('OK próxima canção de Natal  ·  ◀ ▶ outro visual  ·  ▲ ♥ favorito  ·  ▼ todos  ·  Voltar para sair', 'OK next carol  ·  ◀ ▶ another look  ·  ▲ ♥ favourite  ·  ▼ all the looks  ·  Back to leave', 'OK siguiente villancico  ·  ◀ ▶ otro efecto  ·  ▲ ♥ favorito  ·  ▼ todos  ·  Atrás para salir');
     if (kind === 'music' || kind === 'carols') return say('◀ ▶ outro visual  ·  ▲ ♥ favorito  ·  ▼ todos  ·  OK próxima música  ·  Voltar para sair', '◀ ▶ another look  ·  ▲ ♥ favourite  ·  ▼ all the looks  ·  OK next song  ·  Back to leave', '◀ ▶ otro efecto  ·  ▲ ♥ favorito  ·  ▼ todos  ·  OK siguiente canción  ·  Atrás para salir');
     if (kind === 'lights') return say('Voltar para sair', 'Back to leave', 'Atrás para salir');
     if (kind === 'beat') return say('◀ ▶ outro visual  ·  ▲ ♥ favorito  ·  ▼ todos  ·  OK no ritmo  ·  Voltar para sair', '◀ ▶ another look  ·  ▲ ♥ favourite  ·  ▼ all the looks  ·  OK in time with the music  ·  Back to leave', '◀ ▶ otro efecto  ·  ▲ ♥ favorito  ·  ▼ todos  ·  OK al ritmo  ·  Atrás para salir');

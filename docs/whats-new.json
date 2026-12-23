@@ -2,6 +2,15 @@
   "about": "What's new on Beyond TV, newest first. The TV reads this from GitHub Pages (ADR 0076): the newest line shows in Today at home until someone opens What's new, for three weeks at most. Add a line here with every feature people can see, in all five languages, short and plain, no em dashes. tests/whatsnew.test.js checks it.",
   "items": [
     {
+      "id": "piano-carols",
+      "date": "2026-12-24",
+      "en": ["Twelve carols on a truer piano", "Carol of the Bells and more, on a piano that rings like real strings. OK for the next carol"],
+      "pt": ["Doze canções num piano mais real", "Canção dos sinos e mais, num piano que soa como cordas de verdade. OK para a próxima"],
+      "es": ["Doce villancicos en un piano más real", "Villancico de las campanas y más, en un piano que suena a cuerdas de verdad. OK para el siguiente"],
+      "de": ["Zwölf Lieder am echteren Klavier", "Glockenlied und mehr, auf einem Klavier, das wie echte Saiten klingt. OK für das nächste"],
+      "ru": ["Двенадцать песен на настоящем пианино", "Щедрик и другие песни на пианино, которое звучит как настоящие струны. OK для следующей"]
+    },
+    {
       "id": "christmas-dance",
       "date": "2026-12-23",
       "en": ["Christmas scenes that dance", "The fire, the beach, the snow and the kiwi move to the room or to piano carols"],
