@@ -329,7 +329,7 @@ delete sandbox.window.Festive;
 // Christmas carols on the piano: every tune parses, its bars match its chords, and no note is out of the piano's reach.
 vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'web', 'carols.js'), 'utf8'), sandbox, {filename: 'carols.js'});
 var C = sandbox.Carols;
-check('five carols', C.songs.length === 5);
+check('twelve carols', C.songs.length === 12);
 C.songs.forEach(function (song) {
   var p = C.parse(song), bad = p.notes.filter(function (n) { return n.m !== -1 && (n.m < 48 || n.m > 84); });
   check(song.id + ': no note it cannot play', bad.length === 0 && p.notes.every(function (n) { return n.len > 0; }));
