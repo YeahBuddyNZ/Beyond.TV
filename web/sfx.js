@@ -1,6 +1,6 @@
 /*
  * The games' sounds, made on the TV with Web Audio (nothing to download, nothing licensed): Snap's card, match and
- * slap, Ludo's dice and hops, the arcade's, and Remote Control Land's crashes, jumps and motor (ADR 0046). Quiet when
+ * slap, Ludo's dice and hops, the arcade's, and Remote Control Land's crashes, jumps and motor (ADR 0046), and the Christmas crackers' bang (ADR 0120). Quiet when
  * Home Settings > Sounds is off, and on old TVs without Web Audio. ADR 0031. Plain ES5, like the rest of web/.
  */
 var Sfx = (function () {
@@ -76,6 +76,10 @@ var Sfx = (function () {
       else if (kind === 'boost') { beep(200, 0, 0.5, 'sawtooth', 0.08, 900); noise(0, 0.4, 0.15, 1500, 0.8); }
       else if (kind === 'splash') { noise(0, 0.5, 0.35, 1200, 0.4); noise(0.1, 0.3, 0.2, 3000, 1); }
       else if (kind === 'slam') { noise(0, 0.5, 0.5, 250, 0.5); beep(70, 0, 0.4, 'sine', 0.35, 35); }
+      // Christmas crackers (cracker.js): a tug's creak, the bang, and the groaner's ba-dum-tss
+      else if (kind === 'creak') { beep(120 + Math.random() * 40, 0, 0.18, 'sawtooth', 0.05, 90); noise(0, 0.12, 0.08, 1800, 2); }
+      else if (kind === 'bang') { noise(0, 0.35, 0.6, 1400, 0.4); noise(0, 0.6, 0.35, 300, 0.6); beep(90, 0, 0.3, 'sine', 0.35, 40); }
+      else if (kind === 'tss') { beep(140, 0, 0.12, 'sine', 0.3, 90); beep(110, 0.18, 0.14, 'sine', 0.3, 70); noise(0.36, 0.5, 0.25, 7000, 0.8); }
       else if (kind === 'combo') { beep(1047, 0, 0.08, 'triangle', 0.1); beep(1568, 0.05, 0.14, 'triangle', 0.1); }
     } catch (e) {}
   }
