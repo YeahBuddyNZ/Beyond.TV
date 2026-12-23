@@ -613,7 +613,7 @@
 .xm-title { font-family: 'Sora', 'Inter', Arial, sans-serif; font-size: 60px; font-weight: 700; letter-spacing: -0.015em; white-space: nowrap; }
 .xm-sub { margin-top: 10px; font-size: 30px; font-weight: 500; color: rgba(247, 246, 242, 0.78); white-space: nowrap; }
 .bt-layer .xm-cards { position: absolute; left: 120px; top: 330px; width: 1680px; height: 560px; }
-.xm-card { position: relative; float: left; width: 520px; height: 540px; margin-right: 60px; border-radius: 28px; background: rgba(13, 12, 24, 0.78);
+.xm-card { position: relative; float: left; width: 390px; height: 540px; margin-right: 40px; border-radius: 28px; background: rgba(13, 12, 24, 0.78);
   -webkit-transition: -webkit-transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.25s; transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.25s; }
 .xm-card:last-child { margin-right: 0; }
 .xm-card.focus { -webkit-transform: scale(1.05); transform: scale(1.05); box-shadow: 0 0 0 5px #F7F6F2, 0 0 0 10px #9E7BFF, 0 30px 60px rgba(0, 0, 0, 0.6); background: rgba(44, 36, 88, 0.92); }
@@ -623,9 +623,9 @@
 .xm-emoji { position: absolute; left: 0; right: 0; top: 70px; text-align: center; font-size: 140px; line-height: 160px; }
 .xm-card:first-child .xm-emoji { display: none; }
 .xm-glow .xm-art { box-shadow: inset 0 0 0 4px #E8A33D; }
-.xm-ctitle { margin: 34px 36px 0; font-family: 'Sora', 'Inter', Arial, sans-serif; font-size: 40px; font-weight: 700; }
-.xm-csub { margin: 12px 36px 0; font-size: 27px; line-height: 36px; color: rgba(247, 246, 242, 0.75); }
-/* Five cards once the dancing scenes and crackers join (ADR 0120). */
+.xm-ctitle { margin: 30px 30px 0; font-family: 'Sora', 'Inter', Arial, sans-serif; font-size: 34px; line-height: 42px; font-weight: 700; }
+.xm-csub { margin: 10px 30px 0; font-size: 25px; line-height: 33px; color: rgba(247, 246, 242, 0.75); }
+/* Five cards once the dancing scenes join the crackers (ADR 0121). */
 .xm-many .xm-card { width: 304px; margin-right: 40px; }
 .xm-many .xm-card:last-child { margin-right: 0; }
 .xm-many .xm-art { height: 260px; }
@@ -664,6 +664,49 @@
 .xm-pic { position: absolute; left: 0; right: 0; top: 86px; text-align: center; font-size: 88px; line-height: 110px; }
 
 .bt-xmas-gift { background: rgba(13, 12, 24, 0.75); }
+
+/* Christmas crackers (cracker.js, ADR 0120) */
+.bt-cracker { background: #0D0C18; background: -webkit-radial-gradient(50% 45%, circle, #2C2458, #0D0C18 75%); background: radial-gradient(circle at 50% 45%, #2C2458, #0D0C18 75%); }
+.bt-layer .ck-fx { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+.bt-layer .ck-stage { position: absolute; left: 0; top: 300px; width: 1920px; height: 340px; }
+.bt-layer .ck-cracker { position: absolute; left: 360px; top: 80px; width: 1200px; height: 180px; }
+.ck-half { position: absolute; top: 0; width: 600px; height: 180px; -webkit-transition: -webkit-transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.6s; transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.6s; }
+.ck-left { left: 0; } .ck-right { left: 600px; }
+.ck-end { position: absolute; top: 30px; width: 170px; height: 120px; background: #D85A30; border-radius: 16px; box-shadow: inset 0 -12px 0 rgba(0, 0, 0, 0.18); }
+.ck-left .ck-end { left: 0; } .ck-right .ck-end { right: 0; }
+.ck-body { position: absolute; top: 0; width: 430px; height: 180px; background: #2F7D6D; box-shadow: inset 0 -20px 0 rgba(0, 0, 0, 0.18), inset 0 16px 0 rgba(255, 255, 255, 0.12); }
+.ck-left .ck-body { left: 170px; border-radius: 24px 0 0 24px; } .ck-right .ck-body { left: 0; border-radius: 0 24px 24px 0; }
+.ck-band { position: absolute; top: 0; width: 34px; height: 180px; background: #E8A33D; }
+.ck-left .ck-band { left: 250px; } .ck-right .ck-band { left: 316px; }
+.ck-cracker.focus .ck-body { box-shadow: inset 0 -20px 0 rgba(0, 0, 0, 0.18), inset 0 16px 0 rgba(255, 255, 255, 0.12), 0 0 0 5px #9E7BFF; }
+.ck-t1 .ck-left { -webkit-transform: translateX(-14px) rotate(-1deg); transform: translateX(-14px) rotate(-1deg); }
+.ck-t1 .ck-right { -webkit-transform: translateX(14px) rotate(1deg); transform: translateX(14px) rotate(1deg); }
+.ck-t2 .ck-left { -webkit-transform: translateX(-34px) rotate(-2deg); transform: translateX(-34px) rotate(-2deg); }
+.ck-t2 .ck-right { -webkit-transform: translateX(34px) rotate(2deg); transform: translateX(34px) rotate(2deg); }
+.ck-t1, .ck-t2 { -webkit-animation: ck-shake 0.35s; animation: ck-shake 0.35s; }
+@-webkit-keyframes ck-shake { 0%, 100% { -webkit-transform: translateY(0); } 25% { -webkit-transform: translateY(-10px); } 75% { -webkit-transform: translateY(8px); } }
+@keyframes ck-shake { 0%, 100% { transform: translateY(0); } 25% { transform: translateY(-10px); } 75% { transform: translateY(8px); } }
+.ck-snap .ck-left { -webkit-transform: translateX(-380px) rotate(-24deg); transform: translateX(-380px) rotate(-24deg); opacity: 0; }
+.ck-snap .ck-right { -webkit-transform: translateX(380px) rotate(24deg); transform: translateX(380px) rotate(24deg); opacity: 0; }
+.bt-layer .ck-bang { position: absolute; left: 0; right: 0; top: 70px; text-align: center; font-family: 'Sora', 'Inter', Arial, sans-serif; font-size: 170px; font-weight: 800; color: #F2C35B;
+  text-shadow: 0 10px 40px rgba(232, 163, 61, 0.7); -webkit-animation: xm-pop 0.4s ease-out; animation: xm-pop 0.4s ease-out; }
+.bt-layer .ck-say { position: absolute; left: 0; right: 0; top: 700px; text-align: center; font-family: 'Sora', 'Inter', Arial, sans-serif; font-size: 64px; font-weight: 700; }
+.bt-layer .ck-hint { position: absolute; left: 0; right: 0; top: 800px; text-align: center; font-size: 30px; color: rgba(247, 246, 242, 0.75); }
+.bt-layer .ck-card { position: absolute; left: 260px; top: 210px; width: 1400px; padding: 50px 90px 50px; box-sizing: border-box; border-radius: 36px;
+  background: #F7F6F2; color: #22221F; text-align: center; box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6); -webkit-animation: xm-pop 0.5s ease-out; animation: xm-pop 0.5s ease-out; }
+.ck-loot { height: 150px; }
+.ck-crown, .ck-toy { float: left; width: 120px; height: 120px; border-radius: 60px; font-size: 70px; line-height: 120px; text-align: center; background: rgba(110, 61, 219, 0.12); }
+.ck-lline { float: left; width: 470px; height: 120px; padding-left: 20px; box-sizing: border-box; text-align: left; font-size: 28px; line-height: 36px; font-weight: 600; color: #55534B;
+  display: -webkit-box; display: flex; -webkit-box-align: center; align-items: center; }
+.ck-q { clear: both; margin-top: 10px; font-family: 'Sora', 'Inter', Arial, sans-serif; font-size: 52px; line-height: 66px; font-weight: 700; }
+.ck-a { margin-top: 30px; min-height: 76px; font-family: 'Sora', 'Inter', Arial, sans-serif; font-size: 60px; line-height: 76px; font-weight: 800; color: #2F7D6D; opacity: 0; }
+.ck-a.ck-shown { opacity: 1; -webkit-animation: xm-pop 0.5s ease-out; animation: xm-pop 0.5s ease-out; }
+.ck-groan { margin-top: 14px; font-size: 26px; color: #55534B; }
+.ck-foot { margin-top: 40px; }
+.ck-foot .bt-button { margin: 0 14px; }
+.bt-cracker .ck-card .bt-button { background: rgba(34, 34, 31, 0.08); color: #22221F; }
+.bt-cracker .ck-card .bt-button.primary { background: #6E3DDB; color: #FFF; }
+.bt-cracker .ck-card .bt-button.focus { background: #22221F; color: #F7F6F2; }
 .bt-xmas-gift::before { display: none; }
 .bt-layer .xm-gift { position: absolute; left: 360px; top: 200px; width: 1200px; min-height: 0; padding: 60px 90px 50px; box-sizing: border-box; border-radius: 36px;
   background: #F7F6F2; color: #22221F; text-align: center; box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6); overflow: hidden; }

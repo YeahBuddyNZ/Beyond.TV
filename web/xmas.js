@@ -10,6 +10,9 @@
  *   midnight there, and the screen counts down to him reaching this house (midnight on the TV's own clock).
  * - The advent calendar: 24 doors, one more each day of December, each with a surprise: a Kiwi Christmas fact, a
  *   riddle, something to do together or something kind (a few for Mum, the queen of the house).
+ * - Dancing scenes (ADR 0121): OK on a scene, or its own card, opens it in the Light show (web/lights.js), dancing to
+ *   the room's microphone or Christmas carols on the piano (web/carols.js).
+ * - Christmas crackers (web/cracker.js, ADR 0120): three tugs with OK, a bang, a paper crown, a toy and a terrible joke.
  *
  * Nothing is sent anywhere. Kept on the TV: the scene picked and which doors are open. Same file on Google TV
  * (TableActivity, start "xmas"), LG and Samsung. Words in all five languages. Plain ES5.
@@ -364,7 +367,9 @@ var Xmas = (function () {
             run: function () { advent(); }, glow: !!door}
         ];
         if (window.Lights && Lights.open) cards.splice(1, 0, {e: '🎶', title: L(DANCE_T), sub: L(DANCE_S), run: function () { dance(SCENES[load().scene % SCENES.length].id); }});
-        if (cards.length > 3) row.className += ' xm-many';
+        // Christmas crackers (cracker.js, ADR 0120)
+        if (window.Cracker) cards.push({e: '🎉', title: L(Cracker.words.title), sub: L(Cracker.words.sub), run: function () { Cracker.open(); }});
+        if (cards.length > 4) row.className += ' xm-many';
         for (var i = 0; i < cards.length; i++) {
           var c = cards[i], card = el('div', 'xm-card' + (c.glow ? ' xm-glow' : ''), row);
           var art = el('div', 'xm-art', card);
@@ -435,7 +440,8 @@ var Xmas = (function () {
         label = el('div', 'xm-label', layer);
         hint = el('div', 'xm-hint', layer, L(BACK_HINT));
         off = el('div', 'xm-off', layer, L(OFFLINE));
-        api.add(img, function () { if (window.Lights && Lights.open) dance(SCENES[at].id); else show(); }, {first: true,
+        // OK: this scene dances in the Light show (ADR 0121). The still scene closes first, so only one draws.
+        api.add(img, function () { if (window.Lights && Lights.open) { api.close(); dance(SCENES[at].id); } else show(); }, {first: true,
           left: function () { go(-1); }, right: function () { go(1); }});
         put();
         run(cv);
@@ -719,7 +725,7 @@ var Xmas = (function () {
   }
 
   /** The page is going away (Google TV paused the screen, or the tab was hidden): stop drawing. */
-  function away() { stopAnim(); }
+  function away() { stopAnim(); if (window.Cracker) Cracker.quiet(); }
   if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', function () { if (document.hidden) away(); });
 
   return {open: open, scenes: scenes, watch: watch, advent: advent, away: away,
